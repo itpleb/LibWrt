@@ -4,10 +4,7 @@
 name: Auto-Clean
 
 on:
-  #自动清理：每天早上5点
-  schedule:
-    - cron: 21 21 * * *
-  #手动清理
+  #仅手动触发（已取消每日定时清理）
   workflow_dispatch:
 
 permissions: write-all

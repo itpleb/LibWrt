@@ -131,7 +131,7 @@
 <html lang="<%=luci.i18n.context.lang%>">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=0,viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <link rel="manifest" href="<%=media%>/manifest.json">
     <title><%=striptags( (boardinfo.hostname or "?") .. ( (node and node.title) and ' - ' .. translate(node.title) or '')) %> - LuCI</title>
     <meta name="format-detection" content="telephone=no, email=no"/>
@@ -150,8 +150,15 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-touch-fullscreen" content="yes" /> 
     <link rel="stylesheet" href="<%=media%>/css/style.css?v=<%= ver.luciversion %>">
-	<meta name="theme-color" media="(prefers-color-scheme: light)" content="white">
-	<meta name="theme-color" media="(prefers-color-scheme: dark)" content="black">
+	<link rel="stylesheet" href="<%=media%>/css/design-plus.css?v=<%= ver.luciversion %>">
+	<meta name="theme-color" content="#f1f4f5">
+	<!-- 三态主题控制器：默认浅色，避免系统深色导致界面全黑；同时兼容 quickstart -->
+	<script>window.__designUciMode = "<%= (mode == 'normal') and 'light' or mode %>";</script>
+	<script src="<%=media%>/js/theme.js?v=<%= ver.luciversion %>"></script>
+	<!-- LuCI base prototypes (String.prototype.format etc.). Without this,
+	     luci.js require() throws on CBI pages and they stay at "Loading view…".
+	     Bootstrap/other stock themes load cbi.js in <head>; this theme omitted it. -->
+	<script src="<%=resource%>/cbi.js?v=<%= ver.luciversion %>"></script>
 
     <link rel="shortcut icon" href="<%=media%>/favicon.ico">
     <% if node and node.css then %>
@@ -166,24 +173,16 @@
 	<script src="<%=media%>/js/design.js?v=<%= ver.luciversion %>"></script>
 </head>
 
-<body class="lang_<%=luci.i18n.context.lang%> <%- if node then %><%= striptags( node.title ) %><%- end %> <% if luci.dispatcher.context.authsession then %>logged-in<% end %>"
-	<% if mode ~= 'normal' then %>
-	data-theme = "<%= mode %>"
-	<% end -%>
-	>
+<body class="lang_<%=luci.i18n.context.lang%> <%- if node then %><%= striptags( node.title ) %><%- end %> <% if luci.dispatcher.context.authsession then %>logged-in<% end %>">
+
+<!-- theme.js runs in <head> where <body> does not exist yet; copy the resolved
+     theme onto <body> before the first content paints to avoid a flash of the
+     un-themed stock colours (faint grey text in light, black-on-black in dark) -->
+<script>
+(function(){var h=document.documentElement,t=h.getAttribute('data-theme');if(!t)return;var p=h.getAttribute('data-theme-pref'),b=document.body;b.setAttribute('data-theme',t);b.setAttribute('theme',p==='auto'?'normal':t);b.setAttribute('data-quickstart-theme',t);})();
+</script>
 
 <header>
-	<% if mode == 'normal' then %>
-	<script>
-		function setTheme() {
-			let color_scheme = window.matchMedia('(prefers-color-scheme: dark)');
-			document.body.setAttribute('data-theme', color_scheme.matches? 'dark': 'light');
-		}
-		setTheme();
-		window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', setTheme);
-	</script>	
-	<% end -%>	
-	
 <% if navbar == 'display' then %>
 <style>
 	:root {

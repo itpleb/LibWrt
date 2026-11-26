@@ -1,0 +1,20 @@
+/* 潮汐 TIDES — mobile adjunct (loaded only on <=854px devices) */
+
+/* compact touch targets and readable tables on phones */
+#maincontent .th,#maincontent .td,#maincontent table td,#maincontent table th{padding:8px 8px}
+#maincontent table{font-size:12.5px}
+.cbi-value{padding:10px 14px}
+.cbi-section,.cbi-section-node{padding:12px 2px 2px}
+
+/* forms stack label above field */
+.cbi-value > .cbi-value-title,.cbi-value label.cbi-value-title{flex-basis:auto;width:100%}
+
+/* page actions stretch */
+.cbi-page-actions{justify-content:stretch}
+.cbi-page-actions > *{flex:1 1 auto}
+
+/* topbar simplifies */
+.td-clock{display:none}
+
+/* tables may scroll inside their panel instead of the viewport */
+.cbi-section-node{overflow-x:auto}

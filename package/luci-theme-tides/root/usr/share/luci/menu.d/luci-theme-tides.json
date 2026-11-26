@@ -1,0 +1,10 @@
+{
+  "admin/status/tides": {
+    "title": "潮汐总览",
+    "order": 2,
+    "action": {
+      "type": "view",
+      "path": "tides/dashboard"
+    }
+  }
+}

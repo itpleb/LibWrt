@@ -1,0 +1,185 @@
+{#
+	潮汐 TIDES - main page shell (header)
+	Copyright (C) 2026 Tides Theme Project - Apache-2.0
+
+	LuCI renders in three parts:
+	  base header.ut -> include('themes/tides/header')    [OPENS containers]
+	  view           -> <div id="view"> ... </div>        [injected BETWEEN]
+	  base footer.ut -> include('themes/tides/footer')    [CLOSES containers]
+
+	Hard-coded LuCI hooks kept intact:
+	  #maincontent  (save/reset/notifications)
+	  #topmenu      (menu-tides.js vertical rail)
+	  #tabmenu      (menu-tides.js tabs)
+	  #modemenu     (menu-tides.js breadcrumb, in footer)
+	  #indicators   (ui.js status indicators)
+-#}
+
+{%
+	import { getuid, getspnam } from 'luci.core';
+
+	const boardinfo = ubus.call('system', 'board');
+	const sysinfo = ubus.call('system', 'info');
+	const hostname = striptags(boardinfo?.hostname ?? '?');
+	const page_path = length(ctx.path) > length(ctx.request_path) ? ctx.path : ctx.request_path;
+
+	let upstr = '';
+	if (sysinfo?.uptime) {
+		const upd = Math.floor(sysinfo.uptime / 86400);
+		const uph = Math.floor((sysinfo.uptime % 86400) / 3600);
+		upstr = `${upd} ${_('days')} ${uph} ${_('hours')}`;
+	}
+
+	http.prepare_content('text/html; charset=UTF-8');
+-%}
+
+<!DOCTYPE html>
+<html lang="{{ dispatcher.lang }}" data-theme="dark">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+		<meta name="darkreader-lock">
+		<meta name="theme-color" content="#0b0e14">
+		<title>{{ striptags(`${hostname}${dispatched?.title ? ` · ${_(dispatched.title)}` : ''}`) }}</title>
+
+		<link rel="icon" href="{{ media }}/logo.svg" sizes="any">
+		<link rel="apple-touch-icon" href="{{ media }}/logo.svg">
+		<link rel="stylesheet" href="{{ media }}/cascade.css?v={{ version.luciversion }}">
+		<link rel="stylesheet" media="only screen and (max-device-width: 854px)" href="{{ media }}/mobile.css?v={{ version.luciversion }}">
+
+		{% if (node?.css): %}
+		<link rel="stylesheet" href="{{ resource }}/{{ node.css }}">
+		{% elif (dispatched?.css): %}
+		<link rel="stylesheet" href="{{ resource }}/{{ dispatched.css }}">
+		{% endif %}
+		{% if (css): %}
+		<style type="text/css">{{ css }}</style>
+		{% endif %}
+
+		<script src="{{ dispatcher.build_url('admin/translations', dispatcher.lang) }}?v={{ version.luciversion }}"></script>
+		<script src="{{ resource }}/cbi.js?v={{ version.luciversion }}"></script>
+
+		<!-- TIDES prefs: apply theme + adaptive scale before first paint -->
+		<script>
+		(function () {
+			var d = document.documentElement, s;
+			try { s = JSON.parse(localStorage.getItem('tides-prefs') || '{}'); } catch (e) { s = {}; }
+			var qs = new URLSearchParams(location.search);
+			['theme', 'scale'].forEach(function (k) { if (qs.has(k)) s[k] = qs.get(k); });
+			function eff(t) {
+				if (t === 'auto') return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+				return t === 'dark' ? 'dark' : 'light';
+			}
+			function autoScale() {
+				var w = Math.max(window.innerWidth || 1600, 960);
+				if (w <= 1600) return 1;
+				var t = Math.min((w - 1600) / (3840 - 1600), 1);
+				var v = 1 + t * 0.7;
+				if (w > 3840) v += Math.min((w - 3840) / 3840, 1) * 0.25;
+				return Math.min(Math.round(Math.min(v, 2) * 100) / 100, 2);
+			}
+			function scale() {
+				var sp = s.scale || 'auto';
+				return sp === 'auto' ? autoScale() : Math.max(0.9, Math.min(2.2, Number(sp) || 1));
+			}
+			function apply() {
+				var th = eff(s.theme || 'auto');
+				d.setAttribute('data-theme', th);
+				d.setAttribute('data-darkmode', th === 'dark' ? 'true' : 'false');
+				d.style.setProperty('--ui-scale', String(scale()));
+				window.__tdState = { pref: s.theme || 'auto', eff: th };
+				var m = document.querySelector('meta[name="theme-color"]');
+				if (m) m.setAttribute('content', th === 'dark' ? '#0b0e14' : '#f3f5f8');
+			}
+			apply();
+			window.__tidesPrefs = { get: function () { return s; }, eff: eff, apply: apply, scale: scale, autoScale: autoScale };
+			window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', apply);
+		})();
+		</script>
+	</head>
+
+	<body class="lang_{{ dispatcher.lang }} {{ entityencode(striptags(node?.title ?? ''), true) }} {% if (ctx.authsession): %}logged-in{% endif %}"
+		data-page="{{ entityencode(join('-', page_path), true) }}">
+
+		<script>
+		/* Plugin bridge: quickstart and friends read body[data-theme] in
+		   light/dark vocabulary, plus body[theme] and body[data-quickstart-theme];
+		   the head script runs before <body> exists, so mirror the resolved
+		   theme here before any view script initialises. */
+		(function () {
+			var h = document.documentElement, t = h.getAttribute('data-theme');
+			if (!t) return;
+			var st = window.__tdState || { pref: 'auto' };
+			var b = document.body;
+			b.setAttribute('data-theme', t);
+			b.setAttribute('theme', st.pref === 'auto' ? 'normal' : t);
+			b.setAttribute('data-quickstart-theme', t);
+		})();
+		</script>
+
+		{% if (!blank_page): %}
+		<div class="td-shell">
+
+			<!-- ===== 侧栏 ===== -->
+			<nav class="td-rail" id="tdRail" aria-label="{{ entityencode(_('Main menu'), true) }}">
+				<div class="td-brand">
+					<a href="{{ dispatcher.build_url('admin/status/tides') }}" class="td-brand-link">
+						<img class="td-brand-mark" src="{{ media }}/logo.svg" alt="Tides">
+						<span class="td-brand-txt"><b>{{ hostname }}</b><small>潮汐 · 家用网关</small></span>
+					</a>
+				</div>
+				<ul class="td-nav" id="topmenu" style="display:none"></ul>
+				<div class="td-rail-foot">
+					<b>{{ entityencode(version.distversion ?? '', true) }}</b><br>
+					<span id="tdUptime">{{ upstr }}</span>
+				</div>
+			</nav>
+
+			<div class="td-rail-mask" id="tdMask"></div>
+
+			<!-- ===== 主区(footer.ut 闭合) ===== -->
+			<div class="td-main">
+				<header class="td-topbar">
+					<button type="button" class="td-icon-btn td-menu-btn" id="tdMenuBtn" aria-label="{{ entityencode(_('Menu'), true) }}">
+						<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+					</button>
+					<h1>{{ _(dispatched?.title ?? hostname) }}</h1>
+					<div class="td-topbar-right">
+						<div class="td-indicators" id="indicators"></div>
+						<span class="td-clock num" id="tdClock">--:--:--</span>
+						<button type="button" class="td-icon-btn" id="tdThemeBtn" title="{{ entityencode(_('Toggle display mode'), true) }}" aria-label="{{ entityencode(_('Toggle display mode'), true) }}">
+							<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+						</button>
+					</div>
+				</header>
+
+				<div class="td-content" id="maincontent">
+					{% if (getuid() == 0 && getspnam('root')?.pwdp === ''): %}
+					<div class="alert-message warning">
+						<h4>{{ _('No password set!') }}</h4>
+						<p>{{ _('There is no password set on this router. Please configure a root password to protect the web interface.') }}</p>
+						{% if (dispatcher.lookup('admin/system/admin')): %}
+						<div class="right"><a class="btn" href="{{ dispatcher.build_url('admin/system/admin') }}">{{ _('Go to password configuration...') }}</a></div>
+						{% endif %}
+					</div>
+					{% endif %}
+
+					{% if (boardinfo?.rootfs_type == 'initramfs'): %}
+					<div class="alert-message warning">
+						<h4>{{ _('System running in recovery (initramfs) mode.') }}</h4>
+						<p>{{ _('No changes to settings will be stored and are lost after rebooting. This mode should only be used to install a firmware upgrade') }}</p>
+						{% if (dispatcher.lookup('admin/system/flash')): %}
+						<div class="right"><a class="btn" href="{{ dispatcher.build_url('admin/system/flash') }}">{{ _('Go to firmware upgrade...') }}</a></div>
+						{% endif %}
+					</div>
+					{% endif %}
+
+					<noscript>
+						<div class="alert-message warning">
+							<h4>{{ _('JavaScript required!') }}</h4>
+							<p>{{ _('You must enable JavaScript in your browser or LuCI will not work properly.') }}</p>
+						</div>
+					</noscript>
+
+					<!-- 二级标签菜单,由 menu-tides.js 填充 -->
+					<div class="td-tabmenu" id="tabmenu" style="display:none"></div>

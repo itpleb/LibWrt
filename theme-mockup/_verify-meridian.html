@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<!-- MERIDIAN theme verification harness: static rendering of header.ut +
+     footer.ut markup with the REAL cascade.css/mobile.css and the REAL
+     meridian-appearance.js / menu-meridian.js modules (wrapped with LuCI
+     stubs). Served from repo root by the mockup server. Not shipped. -->
+<html lang="zh" data-theme="paper" data-accent="vermilion" data-density="normal" data-darkmode="false">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>meridian verify — shell</title>
+<link rel="icon" href="/package/luci-theme-meridian/htdocs/luci-static/meridian/logo.svg" sizes="any">
+<meta name="theme-color" content="#f2f3ee">
+<link rel="stylesheet" href="/package/luci-theme-meridian/htdocs/luci-static/meridian/cascade.css?v=test">
+<link rel="stylesheet" media="only screen and (max-device-width: 854px)" href="/package/luci-theme-meridian/htdocs/luci-static/meridian/mobile.css?v=test">
+<script>
+/* verbatim logic from header.ut head script */
+(function () {
+	var d = document.documentElement, s;
+	try { s = JSON.parse(localStorage.getItem('meridian-prefs') || '{}'); } catch (e) { s = {}; }
+	var qs = new URLSearchParams(location.search);
+	['theme','accent','density','scale'].forEach(function (k) { if (qs.has(k)) s[k] = qs.get(k); });
+	function eff(t) {
+		if (t === 'auto') return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'ink' : 'paper';
+		return (t === 'ink' || t === 'dark') ? 'ink' : 'paper';
+	}
+	function autoScale() {
+		var w = Math.max(window.innerWidth || 1600, 960);
+		if (w <= 1600) return 1;
+		var t = Math.min((w - 1600) / (3840 - 1600), 1), v = 1 + t * 0.8;
+		if (w > 3840) v += Math.min((w - 3840) / 3840, 1) * 0.2;
+		return Math.min(Math.round(Math.min(v, 2) * 100) / 100, 2);
+	}
+	function scale() {
+		var sp = s.scale || 'auto';
+		return sp === 'auto' ? autoScale() : Math.max(0.9, Math.min(2.2, Number(sp) || 1));
+	}
+	function apply() {
+		var th = eff(s.theme || 'paper');
+		d.setAttribute('data-theme', th);
+		d.setAttribute('data-darkmode', th === 'ink' ? 'true' : 'false');
+		d.setAttribute('data-accent', s.accent || 'vermilion');
+		d.setAttribute('data-density', s.density || 'normal');
+		d.style.setProperty('--ui-scale', String(scale()));
+		window.__mdState = { pref: s.theme || 'paper', eff: th };
+		var m = document.querySelector('meta[name="theme-color"]');
+		if (m) m.setAttribute('content', th === 'ink' ? '#0b100e' : '#f2f3ee');
+	}
+	apply();
+	window.__meridianPrefs = {
+		get: function () { return s; }, eff: eff, apply: apply, scale: scale,
+		autoScale: autoScale
+	};
+	window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', apply);
+})();
+</script>
+</head>
+
+<body class="lang_zh logged-in" data-page="admin-status-overview">
+
+<script>
+/* verbatim body-bridge from header.ut */
+(function () {
+	var h = document.documentElement, t = h.getAttribute('data-theme');
+	if (!t) return;
+	var st = window.__mdState || { pref: 'paper' };
+	var ld = (t === 'ink') ? 'dark' : 'light';
+	var b = document.body;
+	b.setAttribute('data-theme', ld);
+	b.setAttribute('theme', st.pref === 'auto' ? 'normal' : ld);
+	b.setAttribute('data-quickstart-theme', ld);
+})();
+window.__probeBodyTheme = document.body.getAttribute('data-theme');
+window.__probeQuickstart = document.body.getAttribute('data-quickstart-theme');
+</script>
+
+<!-- RULER -->
+<header class="md-ruler">
+	<div class="md-r-mark num">M</div>
+	<a class="md-r-brand" href="#">LibWrt</a>
+	<div class="md-r-sys">SYS / LibWrt 25.12 · TEST SHELL · LUCI</div>
+	<div class="md-r-spacer"></div>
+	<div class="md-r-live"><span class="md-r-dot"></span> ONLINE</div>
+	<button type="button" class="md-r-btn" id="mdThemeBtn" title="切换主题">Ink</button>
+	<button type="button" class="md-r-btn" id="mdCfgBtn" title="外观设置">Opts</button>
+	<div class="md-r-clock" id="mdClock">00:00:00</div>
+	<div class="md-r-indicators" id="indicators"></div>
+</header>
+
+<div class="md-shell">
+	<aside class="md-rail" id="mdRail">
+		<div class="md-rail-head">
+			<div class="md-rail-kicker">Index / 菜单</div>
+			<div class="md-rail-title">Console</div>
+			<div class="md-rail-sub">vol. I</div>
+		</div>
+		<nav class="md-rail-nav" aria-label="主菜单">
+			<ul class="md-nav-list" id="topmenu" style="display:none"></ul>
+		</nav>
+		<div class="md-rail-foot">
+			<b>MERIDIAN / 子午</b><br>
+			BUILD LibWrt 25.12-SNAPSHOT<br>
+			<div class="md-rail-actions">
+				<a class="md-icon-btn" id="mdLogout" href="#" title="登出">Exit</a>
+			</div>
+		</div>
+	</aside>
+
+	<div class="md-rail-mask" id="mdMask"></div>
+
+	<div class="md-main">
+		<div class="md-content" id="maincontent">
+
+			<div class="md-tabmenu" id="tabmenu" style="display:none"></div>
+
+			<div id="view">
+				<div class="cbi-map">
+					<h2>设备概况 / Overview</h2>
+					<div class="cbi-map-descr">MERIDIAN 验证页 — CBI widget takeover test</div>
+
+					<fieldset class="cbi-section">
+						<legend>常规设置 General</legend>
+						<div class="cbi-section-node">
+							<div class="cbi-value">
+								<label class="cbi-value-title">主机名 Hostname</label>
+								<div class="cbi-value-field">
+									<input type="text" class="cbi-input-text" value="LibWrt">
+									<div class="cbi-value-description">路由器在网络中的标识名称</div>
+								</div>
+							</div>
+							<div class="cbi-value">
+								<label class="cbi-value-title">时区 Timezone</label>
+								<div class="cbi-value-field">
+									<select class="cbi-input-select">
+										<option>Asia/Shanghai (CST-8)</option>
+										<option>UTC</option>
+									</select>
+								</div>
+							</div>
+							<div class="cbi-value">
+								<label class="cbi-value-title">接口绑定</label>
+								<div class="cbi-value-field">
+									<div class="cbi-dropdown" tabindex="0">
+										<ul>
+											<li class="hide-open" display="1" selected><span class="hide-open">br-lan</span></li>
+										</ul>
+									</div>
+								</div>
+							</div>
+							<div class="cbi-value">
+								<label class="cbi-value-title">启用日志</label>
+								<div class="cbi-value-field">
+									<label class="cbi-checkbox"><input type="checkbox" checked></label>
+									<div class="cbi-radio"><label><input type="radio" name="r" checked> A</label><label><input type="radio" name="r"> B</label></div>
+								</div>
+							</div>
+							<div class="cbi-value">
+								<label class="cbi-value-title">动态列表 Dynlist</label>
+								<div class="cbi-value-field">
+									<div class="cbi-dynlist">
+										<div class="item"><span>1.1.1.1</span></div>
+										<div class="item"><span>223.5.5.5</span></div>
+										<div class="add-item"><input type="text" class="cbi-input-text" placeholder="add…"></div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</fieldset>
+
+					<div class="cbi-progressbar" title="48%"><div style="width:48%"></div></div>
+
+					<table class="table">
+						<tr class="tr table-titles">
+							<th class="th">接口 Interface</th>
+							<th class="th">协议 Proto</th>
+							<th class="th">地址 Address</th>
+							<th class="th cbi-section-actions">状态</th>
+						</tr>
+						<tr class="tr">
+							<td class="td">WAN</td>
+							<td class="td">dhcp</td>
+							<td class="td">10.0.0.42</td>
+							<td class="td cbi-section-actions"><span class="label success">Up</span></td>
+						</tr>
+						<tr class="tr cbi-rowstyle-2">
+							<td class="td">LAN</td>
+							<td class="td">static</td>
+							<td class="td">192.168.2.1</td>
+							<td class="td cbi-section-actions"><span class="label important">Up</span></td>
+						</tr>
+					</table>
+
+					<div class="zonebadge">lan
+						<span class="ifacebadge"><img src="/package/luci-theme-design/htdocs/luci-static/design/images/ethernet.png" width="16"> eth0</span>
+					</div>
+
+					<div class="alert-message warning"><h4>警告样本</h4><p>测试警告消息样式。</p></div>
+					<div class="alert-message error"><p>错误样本。</p></div>
+
+					<div class="cbi-page-actions">
+						<button class="cbi-button cbi-button-apply">保存并应用</button>
+						<button class="cbi-button cbi-button-save">保存</button>
+						<button class="cbi-button cbi-button-reset">重置</button>
+					</div>
+
+					<!-- plugin hardcode override probes -->
+					<div id="plugin-probe" style="background-color:#fff; padding:8px; border:1px solid #999; margin-top:12px">
+						<span style="color:#333">passwall-style hardcoded light block</span>
+						<font color="red">red warning text</font>
+					</div>
+				</div>
+			</div>
+
+		</div><!-- /#maincontent -->
+
+		<footer class="md-foot">
+			<span class="md-foot-mark num">M</span>
+			<span class="md-foot-left"><a href="#">LuCI (26.309)</a> · <a href="#">LibWrt 25.12</a> · MERIDIAN / 子午</span>
+			<ul class="md-modemenu" id="modemenu" style="display:none"></ul>
+			<span class="md-foot-right" id="mdFootClock"></span>
+		</footer>
+	</div><!-- /.md-main -->
+</div><!-- /.md-shell -->
+
+<aside class="md-cfg" id="mdCfg" hidden aria-label="外观设置">
+	<div class="md-cfg-mask" id="mdCfgMask"></div>
+	<div class="md-cfg-panel">
+		<div class="md-cfg-head">
+			<strong>Appearance / 外观</strong>
+			<button type="button" class="md-cfg-x" id="mdCfgClose" aria-label="关闭">×</button>
+		</div>
+		<div class="md-cfg-body">
+			<fieldset class="md-fs"><legend>01 / 主题</legend>
+				<label><input type="radio" name="md-theme" value="paper" checked> 纸白 Paper</label>
+				<label><input type="radio" name="md-theme" value="ink"> 墨黑 Ink</label>
+				<label><input type="radio" name="md-theme" value="auto"> 跟随系统</label>
+			</fieldset>
+			<fieldset class="md-fs"><legend>02 / Signal</legend>
+				<div class="md-swatches">
+					<label title="Vermilion"><input type="radio" name="md-accent" value="vermilion" checked><span style="--dot:#e8380d"></span>Vermilion</label>
+					<label title="Cobalt"><input type="radio" name="md-accent" value="cobalt"><span style="--dot:#1d4ed8"></span>Cobalt</label>
+				</div>
+			</fieldset>
+			<fieldset class="md-fs"><legend>03 / 密度</legend>
+				<label><input type="radio" name="md-density" value="tight"> Tight</label>
+				<label><input type="radio" name="md-density" value="normal" checked> Normal</label>
+				<label><input type="radio" name="md-density" value="roomy"> Roomy</label>
+			</fieldset>
+			<fieldset class="md-fs"><legend>04 / 缩放</legend>
+				<label><input type="radio" name="md-scale" value="auto" checked> Auto（按窗口宽度）</label>
+				<label><input type="radio" name="md-scale" value="1"> 100%</label>
+				<label><input type="radio" name="md-scale" value="1.5"> 150%</label>
+			</fieldset>
+		</div>
+	</div>
+</aside>
+
+<script>
+/* ---- LuCI runtime stubs, then load the REAL modules via Function wrap ---- */
+(function () {
+	'use strict';
+	window.E = function (tag, attrs, children) {
+		if (Array.isArray(tag)) return tag.filter(Boolean); /* LuCI E([]) / E([a,b]) */
+		var el = document.createElement(tag);
+		if (attrs) for (var k in attrs) {
+			if (attrs[k] == null) continue;
+			if (k === 'class') el.className = attrs[k];
+			else el.setAttribute(k, attrs[k]);
+		}
+		var add = function (c) {
+			if (c == null) return;
+			if (Array.isArray(c)) { c.forEach(add); return; }
+			if (typeof c === 'object' && c.nodeType) { el.appendChild(c); return; }
+			el.appendChild(document.createTextNode(String(c)));
+		};
+		add(children);
+		return el;
+	};
+	window._ = function (s) { return s; };
+	window.baseclass = { extend: function (props) {
+		function C() { if (this.__init__) this.__init__.apply(this, arguments); }
+		Object.assign(C.prototype, props);
+		return C;
+	} };
+	var MENU = { name: '', title: 'root', children: {
+		admin: { title: 'Admin', children: {
+			status: { title: '状态', children: {
+				overview: { title: '总览' }, routes: { title: '路由表' }, realtime: { title: '实时数据' }
+			} },
+			system: { title: '系统', children: {
+				admin: { title: '管理权' }, reboot: { title: '重启' }
+			} },
+			network: { title: '网络', children: {
+				network: { title: '接口' }, wireless: { title: '无线' }, firewall: { title: '防火墙' }
+			} }
+		} },
+		logout: { title: '退出' }
+	} };
+	window.L = {
+		env: { dispatchpath: ['admin', 'status', 'overview'], requestpath: ['admin', 'status', 'overview'] },
+		url: function () { return '/' + Array.from(arguments).filter(Boolean).join('/'); },
+		bind: function (fn, self) { return fn.bind(self); }
+	};
+	window.ui = {
+		menu: {
+			load: function () { return Promise.resolve(MENU); },
+			getChildren: function (n) {
+				return Object.keys(n.children || {}).map(function (k) {
+					var c = Object.assign({ name: k }, n.children[k]);
+					return c;
+				});
+			}
+		}
+	};
+	function loadModule(path) {
+		return fetch(path).then(function (r) { return r.text(); }).then(function (src) {
+			var factory = new Function('require', 'baseclass', 'ui', 'L', 'E', '_', 'window', 'document', src);
+			return factory(function () {}, window.baseclass, window.ui, window.L, window.E, window._, window, document);
+		});
+	}
+	loadModule('/package/luci-theme-meridian/htdocs/luci-static/resources/meridian-appearance.js')
+		.then(function (Cls) { window.__appearance = new Cls(); })
+		.then(function () { return loadModule('/package/luci-theme-meridian/htdocs/luci-static/resources/menu-meridian.js'); })
+		.then(function (Cls) { window.__menu = new Cls(); })
+		.catch(function (e) { window.__moduleError = String(e); console.error(e); });
+})();
+</script>
+</body>
+</html>
