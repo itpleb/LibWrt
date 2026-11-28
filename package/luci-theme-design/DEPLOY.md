@@ -1,10 +1,10 @@
 # luci-theme-design · 美化 / 三态 / 兼容改造
 
-## 当前状态（r9 已装机；r10 已完成待打包）
+## 当前状态（工作区 r11；设备可能仍为 r9）
 
 - 设备：`192.168.2.1`（qualcommax/ipq60xx，APK 格式），主题 = `/luci-static/design`
-- 已装包：`luci-theme-design-5.8.0.20240106-r9.apk`（签名版，310827 B）
-- 工作区 r10（首屏/无障碍/大屏/移动端优化）尚未打包，重新打包安装后生效
+- 最新工作区：`PKG_RELEASE:=11`（含 r10 体验项 + **r11 LuCI26 全页兼容层**）
+- 打包：`make package/luci-theme-design/compile V=s`，产物 `luci-theme-design-5.8.0.20240106-r11.apk`
 - 另有定版方向：`theme-mockup/meridian-design/`（MERIDIAN/子午 设计语言完整预览，
   瑞士国际主义 × 精密仪表，paper/ink 双模式），待确认后移植
 - 一键重装（如需）：
@@ -40,13 +40,14 @@
   路径恢复为 `www/luci-static/design/`。
 - **防呆**：header 用合法模板语法，`<%`/`%>` 91/91 配对，绝不再出现上次的 `<%--` 解析错误导致回退 bootstrap。
 
-## 改动文件（r10 工作区，未打包）
+## 改动文件（r11 工作区）
 
-| 文件 | 状态 | 大小 |
-|---|---|---|
-| `htdocs/luci-static/design/js/theme.js` | 新增 | 6765 B |
-| `htdocs/luci-static/design/css/design-plus.css` | 新增 | 17225 B |
-| `luasrc/view/themes/design/header.htm` | 修改 | 11215 B |
+| 文件 | 说明 |
+|---|---|
+| `htdocs/luci-static/design/css/design-luci26-compat.css` | **r11 新增** LuCI26 控件兼容 |
+| `htdocs/luci-static/design/js/theme.js` | 三态 + 插件桥接 |
+| `htdocs/luci-static/design/css/design-plus.css` | 对比度/布局/插件覆盖 |
+| `luasrc/view/themes/design/header.htm` | cbi.js + translations + r11 钩子 |
 | `.backup/` | 原文件备份 | — |
 | `dist/*.apk` | r9 签名包（不含 r10 改动，需重新打包） | 310827 B |
 
@@ -121,6 +122,18 @@ CBI view 无法实例化。
    MutationObserver 桥接改为纯发散检查（自证无环）。
 
 注意：工作区 r10 尚未打包，设备上仍是 r9；重新打包安装后生效。
+
+### r11 ——「直改到兼容为止」LuCI 26 全页 + 插件收尾
+
+根因：design 的 `style.css` 缺少 LuCI 26 `ui.js` 依赖的控件样式（`cbi-dropdown` 显示协议、`#modal_overlay`、`.spinning` 等），
+jsview 页（软件包、新版应用页）渲染异常；另缺官方主题的 **translations** 脚本；侧栏菜单 typo `k.query` 导致部分链接 500。
+
+修复：
+- 新增 `design-luci26-compat.css`（dropdown/dynlist/modal/spinner/indicator）
+- `header.htm`：加载 `admin/translations`；`cbi.js` 在 `theme.js` 之前；`#indicators` 钩子
+- 侧栏：`http.build_querystring(nnode.query)`（原为未定义的 `k.query`）
+- `design-plus.css`：扩展插件内联浅色覆盖 + `data-darkmode` + 宽表横向滚动
+- `theme.js`：`body[data-darkmode]` 与 `html` 同步（openclash/passwall）
 
 ### r9 —— 修复"样式乱了：内容挤在左侧、右侧一大片空白"
 

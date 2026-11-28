@@ -323,15 +323,35 @@ body[data-theme="dark"] #app { background: transparent; }
 .theme-selector { z-index: 1001 !important; }
 
 /* --- 5. third-party plugin compatibility -------------------------------- */
-/* passwall / openclash / ssr and friends ship hardcoded inline light styles */
+/* passwall / openclash / ssr / homeproxy ship hardcoded inline light styles */
 html[data-theme="dark"] [style*="background-color:#fff"],
 html[data-theme="dark"] [style*="background-color: white"],
-html[data-theme="dark"] [style*="background:#fff"] {
+html[data-theme="dark"] [style*="background-color:#ffffff"],
+html[data-theme="dark"] [style*="background-color:#f8f8f8"],
+html[data-theme="dark"] [style*="background-color:#f5f5f5"],
+html[data-theme="dark"] [style*="background-color:#f7f7f7"],
+html[data-theme="dark"] [style*="background-color:#fafafa"],
+html[data-theme="dark"] [style*="background-color:rgb(255, 255, 255)"],
+html[data-theme="dark"] [style*="background:#fff"],
+html[data-theme="dark"] [style*="background:#ffffff"],
+body[data-theme="dark"] [style*="background-color:#fff"],
+body[data-theme="dark"] [style*="background:#fff"] {
 	background-color: var(--dp-surface) !important;
 }
 html[data-theme="dark"] [style*="color:#000"],
 html[data-theme="dark"] [style*="color: black"],
-html[data-theme="dark"] [style*="color:#333"] { color: var(--dp-text) !important; }
+html[data-theme="dark"] [style*="color:#333"],
+html[data-theme="dark"] [style*="color:#666"],
+html[data-theme="dark"] [style*="color:#999"],
+html[data-theme="dark"] [style*="color:rgb(51, 51, 51)"],
+body[data-theme="dark"] [style*="color:#333"] { color: var(--dp-text) !important; }
+
+html[data-darkmode="true"] [style*="background-color:#fff"],
+html[data-darkmode="true"] [style*="background:#fff"] {
+	background-color: var(--dp-surface) !important;
+}
+html[data-darkmode="true"] [style*="color:#000"],
+html[data-darkmode="true"] [style*="color:#333"] { color: var(--dp-text) !important; }
 
 /* charts / SVG */
 html[data-theme="dark"] svg text,
@@ -383,6 +403,16 @@ html[data-theme="dark"] code { color: #a5d6ff !important; }
 
 /* zone badges / network iface boxes */
 .zonebadge, .ifacebox { border-radius: var(--dp-radius-sm) !important; }
+
+/* wide plugin tables / dashboards */
+body.logged-in #maincontent .table,
+body.logged-in #view .table { width: 100%; max-width: 100%; }
+body.logged-in #maincontent,
+body.logged-in #view { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* LuCI package manager / istore jsview */
+#view .cbi-map,
+#maincontent .cbi-map { width: 100%; }
 
 /* login refinement */
 .node-main-login body, body[class*="MainLogin"] {

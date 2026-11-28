@@ -79,8 +79,12 @@
 			h.setAttribute('data-theme', eff);
 			h.setAttribute('data-theme-pref', pref);
 			/* openclash & many plugins key their dark palette off this flag */
-			h.setAttribute('data-darkmode', eff === 'dark' ? 'true' : 'false');
+			var dm = eff === 'dark' ? 'true' : 'false';
+			h.setAttribute('data-darkmode', dm);
 			h.style.colorScheme = eff;
+		}
+		if (b) {
+			b.setAttribute('data-darkmode', eff === 'dark' ? 'true' : 'false');
 		}
 
 		/* meta theme-color */
