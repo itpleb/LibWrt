@@ -4,8 +4,11 @@
 
 #移除luci-app-attendedsysupgrade
 find ./feeds/luci/collections/ -type f -name "Makefile" -exec sed -i "/attendedsysupgrade/d" {} +
-#修改默认主题
-find ./feeds/luci/collections/ -type f -name "Makefile" -exec sed -i "s/luci-theme-bootstrap/luci-theme-$WRT_THEME/g" {} +
+# 删除 feeds 中除 package/luci-theme-argon 外的全部主题包，并统一 collection 依赖
+[ -x ./scripts/Prune-Themes.sh ] && ./scripts/Prune-Themes.sh
+#修改默认主题（bootstrap/design/material 等已在 Prune 中改为 argon，此处兜底其它命名）
+find ./feeds/luci/collections/ -type f -name "Makefile" -exec sed -i \
+	"s/luci-theme-bootstrap/luci-theme-$WRT_THEME/g; s/luci-theme-design/luci-theme-$WRT_THEME/g" {} +
 #修改immortalwrt.lan关联IP
 find ./feeds/luci/modules/luci-mod-system/ -type f -name "flash.js" -exec sed -i "s/192\.168\.[0-9]*\.[0-9]*/$WRT_IP/g" {} +
 #添加编译日期标识

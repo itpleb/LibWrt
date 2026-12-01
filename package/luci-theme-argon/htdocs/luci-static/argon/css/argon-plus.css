@@ -1,0 +1,12 @@
+/* LibWrt · argon refinement */
+:root {
+  --ap-font: "SF Pro Text", "HarmonyOS Sans SC", "MiSans", "PingFang SC", -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  --ap-radius: 10px;
+  --ap-shadow: 0 4px 24px rgba(15, 23, 42, 0.06);
+}
+html[data-ap-effective="dark"] { color-scheme: dark; }
+body { font-family: var(--ap-font); -webkit-font-smoothing: antialiased; }
+body.logged-in #maincontent > .container { max-width: min(1440px, 100%); width: 100%; margin: 0 auto; }
+body.logged-in .cbi-section, body.logged-in .panel { border-radius: var(--ap-radius) !important; box-shadow: var(--ap-shadow); }
+html[data-ap-effective="dark"] [style*="background:#fff"] { background-color: #1f2937 !important; }
+html[data-ap-effective="dark"] [style*="color:#333"] { color: #e5e7eb !important; }
