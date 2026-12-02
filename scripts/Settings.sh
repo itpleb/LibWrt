@@ -4,11 +4,11 @@
 
 #移除luci-app-attendedsysupgrade
 find ./feeds/luci/collections/ -type f -name "Makefile" -exec sed -i "/attendedsysupgrade/d" {} +
-# 删除 feeds 中除 package/luci-theme-argon 外的全部主题包，并统一 collection 依赖
+# 删除 feeds 中除 package/luci-theme-design 外的全部主题包，并统一 collection 依赖
 [ -x ./scripts/Prune-Themes.sh ] && ./scripts/Prune-Themes.sh
-#修改默认主题（bootstrap/design/material 等已在 Prune 中改为 argon，此处兜底其它命名）
+#修改默认主题
 find ./feeds/luci/collections/ -type f -name "Makefile" -exec sed -i \
-	"s/luci-theme-bootstrap/luci-theme-$WRT_THEME/g; s/luci-theme-design/luci-theme-$WRT_THEME/g" {} +
+	"s/luci-theme-bootstrap/luci-theme-$WRT_THEME/g; s/luci-theme-argon/luci-theme-$WRT_THEME/g" {} +
 #修改immortalwrt.lan关联IP
 find ./feeds/luci/modules/luci-mod-system/ -type f -name "flash.js" -exec sed -i "s/192\.168\.[0-9]*\.[0-9]*/$WRT_IP/g" {} +
 #添加编译日期标识
@@ -31,8 +31,16 @@ sed -i "s/hostname='.*'/hostname='$WRT_NAME'/g" $CFG_FILE
 echo "CONFIG_PACKAGE_luci=y" >> ./.config
 echo "CONFIG_LUCI_LANG_zh_Hans=y" >> ./.config
 echo "CONFIG_PACKAGE_luci-theme-$WRT_THEME=y" >> ./.config
-echo "CONFIG_PACKAGE_luci-app-$WRT_THEME=y" >> ./.config
-echo "CONFIG_PACKAGE_luci-app-$WRT_THEME-config=y" >> ./.config
+# 仅 Argon 有独立配置插件；design 等主题不写 luci-app-* 避免无效 CONFIG
+if [ "$WRT_THEME" = "argon" ]; then
+	echo "CONFIG_PACKAGE_luci-app-argon=y" >> ./.config
+	echo "CONFIG_PACKAGE_luci-app-argon-config=y" >> ./.config
+fi
+# 固件里只留一个主题包（常见多余主题显式关掉）
+for t in argon aurora bootstrap material openwrt openwrt-2020 footstrap fluent kucat shadcn meridian tides vantage istorenas sora rogue lumen void; do
+	[ "$t" = "$WRT_THEME" ] && continue
+	echo "# CONFIG_PACKAGE_luci-theme-$t is not set" >> ./.config
+done
 
 #引入私有扩展配置
 if [ -f "$GITHUB_WORKSPACE/config/PRIVATE.txt" ]; then

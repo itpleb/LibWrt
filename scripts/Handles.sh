@@ -22,10 +22,10 @@ FIX() {
 	fi
 }
 
-#修改argon主题字体和颜色
-FIX "theme-argon" "$PACKAGE_PATH/luci-app-argon-config" sed -i \
-	"s/primary '.*'/primary '#31a1a1'/g; s/dark_primary '.*'/dark_primary '#1e4d4d'/g; s/'0.2'/'0.35'/g; s/'none'/'bing'/g; s/'600'/'normal'/g" \
-	"$PACKAGE_PATH/luci-app-argon-config/root/etc/config/argon"
+#修改design版本号以兼容APK
+FIX "theme-design" "$PACKAGE_PATH/luci-theme-design" sed -i \
+	"s/^PKG_VERSION:=5\.8\.0-20240106$/PKG_VERSION:=5.8.0.20240106/" \
+	"$PACKAGE_PATH/luci-theme-design/Makefile"
 
 #修改mini-diskmanager菜单位置
 FIX "mini-diskmanager" "$PACKAGE_PATH/luci-app-mini-diskmanager" sed -i "s/services/system/g" \
