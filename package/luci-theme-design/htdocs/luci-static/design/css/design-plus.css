@@ -1,0 +1,439 @@
+/* ==========================================================================
+   luci-theme-design · design-plus.css  (refinement + compatibility layer)
+   Loaded AFTER style.css. Never replaces the base theme; only layers on top.
+   Fixes:
+     - dark mode "all black / unreadable" bug in the stock compressed CSS
+     - hardcoded light-coloured inline styles in third-party plugin pages
+     - quickstart Vue SPA theme attribute compatibility
+   Dual-version safe: the shipped style.css on device is csstidy-minified
+   (lowercase var names like --sectionbgcolor); the source tree uses camelCase
+   (--sectionbgColor). Every base-var reference carries a lowercase fallback.
+   ========================================================================== */
+
+:root {
+	--dp-radius: 10px;
+	--dp-radius-sm: 6px;
+	--dp-ease: cubic-bezier(.4, 0, .2, 1);
+	--dp-accent: #5ea69b;          /* decorative: borders, backgrounds, icons */
+	--dp-accent-strong: #4a8f85;
+	--dp-accent-ink: #2f6f64;      /* legible on light surfaces (~5.3:1 on white) */
+	--dp-bg: #f1f4f5;
+	--dp-surface: #ffffff;
+	--dp-surface-2: #f7f9f9;
+	--dp-text: #2a3234;
+	--dp-text-dim: #6b7779;
+	--dp-border: rgba(0, 0, 0, .09);
+	--dp-shadow: 0 2px 12px -4px rgba(20, 40, 40, .16);
+	--dp-focus: 0 0 0 3px rgba(94, 166, 155, .28);
+	color-scheme: light;
+}
+
+html[data-theme="dark"] {
+	--dp-bg: #101113;
+	--dp-surface: #1b1d20;
+	--dp-surface-2: #22252a;
+	--dp-text: #eceff1;
+	--dp-text-dim: #a3acb0;
+	--dp-border: rgba(255, 255, 255, .08);
+	--dp-shadow: 0 4px 18px -6px rgba(0, 0, 0, .6);
+	--dp-focus: 0 0 0 3px rgba(94, 166, 155, .34);
+	color-scheme: dark;
+}
+
+/* --- 0b. READABLE LIGHT MODE ---------------------------------------------
+   Stock light theme uses --textColor: rgb(132,119,116) (~4.3:1 on white),
+   too faint to read. Force a dark ink colour. Covers both camelCase (source)
+   and lowercase (minified device CSS) variable spellings. */
+html[data-theme="light"] body[data-theme="light"],
+body[data-theme="light"] {
+	--textColor: #2a3234 !important;
+	--textcolor: #2a3234 !important;
+	--inputtextColor: #394245 !important;
+	--inputtextcolor: #394245 !important;
+	--ifaceboxFontColor: #2a3234 !important;
+	--ifaceboxfontcolor: #2a3234 !important;
+	--bttextColor: #2a3234 !important;
+	--bttextcolor: #2a3234 !important;
+	--logo_color: #1f2729 !important;
+	color: #2a3234;
+}
+/* belt-and-braces: any element still inheriting the faint grey */
+html[data-theme="light"] body,
+html[data-theme="light"] .main-left,
+html[data-theme="light"] .main-right,
+html[data-theme="light"] .section,
+html[data-theme="light"] td,
+html[data-theme="light"] th,
+html[data-theme="light"] p,
+html[data-theme="light"] span { color: #2a3234; }
+
+/* --- 0c. LEGIBLE ACCENT-AS-TEXT (light mode) ------------------------------
+   The stock theme paints nav links, h1/h2/h3 and active tabs with
+   --activeColor #5ea69b, which is only 2.84:1 on white — unreadable.
+   Keep the bright teal for backgrounds/borders, but use a darker ink
+   wherever it is used as TEXT. Covers both the source selectors and the
+   minified device selectors. */
+html[data-theme="light"] .main>.main-left>.nav>li a { color: var(--dp-accent-ink) !important; }
+html[data-theme="light"] h1,
+html[data-theme="light"] h2,
+html[data-theme="light"] h3 { color: var(--dp-accent-ink) !important; }
+html[data-theme="light"] .tabs>li[class~="active"]>a,
+html[data-theme="light"] .cbi-tabmenu>li[class~="cbi-tab"] a,
+html[data-theme="light"] #cbi-vsftpd .cbi-map-descr,
+html[data-theme="light"] .notice,
+html[data-theme="light"] #refresh_on { color: var(--dp-accent-ink) !important; }
+/* items sitting on the bright teal active/hover background need DARK ink
+   (white-on-teal is only 2.84:1; #10211f-on-teal is ~5:1) */
+html[data-theme="light"] .main>.main-left>.nav>.slide>.slide-menu>.active>a,
+html[data-theme="light"] .main>.main-left>.nav>.slide>.slide-menu>li:hover>a,
+html[data-theme="light"] .main>.main-left>.nav>.slide>.menu2:hover,
+html[data-theme="light"] .main>.main-left>.nav>li:hover { color: #0d2420 !important; }
+
+/* --- 1. global polish ---------------------------------------------------- */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+/* progressive type scaling for large displays (2K/4K and beyond):
+   the stock theme uses rem units with a fixed 16px root, so UI text stays
+   tiny on high-density screens. Scale the root instead of capping at 4K. */
+@media screen and (min-width: 1920px) { html { font-size: 17px; } }
+@media screen and (min-width: 2560px) { html { font-size: 18.5px; } }
+@media screen and (min-width: 3440px) { html { font-size: 20px; } }
+@media screen and (min-width: 4320px) { html { font-size: 22px; } }
+
+/* Firefox scrollbar theming (the rules above only style WebKit) */
+html { scrollbar-width: thin; scrollbar-color: #c5c5c5 transparent; }
+html[data-theme="dark"] { scrollbar-color: #3a3f45 transparent; }
+
+::selection { background: rgba(94, 166, 155, .30); }
+html[data-theme="dark"] ::selection { background: rgba(94, 166, 155, .38); }
+
+body {
+	transition: background-color .25s var(--dp-ease), color .25s var(--dp-ease);
+}
+
+/* LAYOUT FIX — the stock style.css centres #maincontent with
+   `display:flex; align-items:center; justify-content:center` (meant for the
+   login card). On logged-in CBI pages this shrinks the .container flex item
+   to its content width, squeezing all controls into a narrow column at the
+   left and leaving the rest of the page blank. Restore normal block flow for
+   logged-in pages; keep centring only on the login page. */
+body.logged-in #maincontent {
+	display: block !important;
+	height: auto !important;
+	min-height: 100%;
+	text-align: left !important;
+	align-items: initial !important;
+	align-content: initial !important;
+	justify-content: initial !important;
+}
+body.logged-in #maincontent > .container {
+	width: 100% !important;
+	max-width: none !important;
+	margin: 0 !important;
+	padding: 1.25rem 1.5rem !important;
+}
+body.logged-in #view { width: 100% !important; }
+
+a { transition: color .18s var(--dp-ease); }
+:focus-visible { outline: none; box-shadow: var(--dp-focus); border-radius: var(--dp-radius-sm); }
+
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+	background: var(--scrollbarColor, var(--scrollbarcolor, #c5c5c5));
+	border-radius: 8px; border: 2px solid transparent; background-clip: content-box;
+}
+html[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #3a3f45; background-clip: content-box; }
+
+[hidden] { display: none !important; }
+
+/* shell */
+.main-left, .sidebar, #mainmenu {
+	background: var(--mainleftbgColor, var(--mainleftbgcolor, var(--dp-surface)));
+}
+.section, .panel, .cbi-section, .card {
+	border: 1px solid var(--dp-border) !important;
+	border-radius: var(--dp-radius) !important;
+	box-shadow: var(--dp-shadow);
+}
+
+/* nav */
+.navbar a, .main-left a, .sidebar a {
+	transition: background .18s var(--dp-ease), color .18s var(--dp-ease), transform .18s var(--dp-ease);
+	border-radius: var(--dp-radius-sm);
+}
+.navbar a:hover, .main-left a:hover, .sidebar a:hover {
+	background: rgba(94, 166, 155, .10);
+}
+/* hover transforms only on devices with a real hover pointer; on touch they
+   leave a "stuck" highlighted state after tap */
+@media (hover: hover) {
+	.navbar a:hover, .main-left a:hover, .sidebar a:hover { transform: translateX(2px); }
+}
+
+/* inputs & buttons */
+input[type=text], input[type=password], input[type=number], select, textarea {
+	border-radius: var(--dp-radius-sm) !important;
+	transition: border-color .18s var(--dp-ease), box-shadow .18s var(--dp-ease);
+}
+input:focus, select:focus, textarea:focus {
+	border-color: var(--dp-accent) !important;
+}
+.btn, button.cbi-button, .cbi-button {
+	border-radius: var(--dp-radius-sm) !important;
+	transition: background .18s var(--dp-ease), transform .1s var(--dp-ease), box-shadow .18s var(--dp-ease);
+}
+.btn:active, button.cbi-button:active, .cbi-button:active { transform: translateY(1px); }
+.btn.primary, .cbi-button-action, .btn.cbi-button-action {
+	background: var(--dp-accent) !important;
+	color: #fff !important;
+	border-color: var(--dp-accent) !important;
+}
+.btn.primary:hover, .cbi-button-action:hover { background: var(--dp-accent-strong) !important; }
+
+/* tables */
+table { border-collapse: separate; border-spacing: 0; }
+th, td { border-color: var(--dp-border) !important; }
+thead th { background: var(--dp-surface-2) !important; }
+tbody tr { transition: background .15s var(--dp-ease); }
+tbody tr:hover { background: rgba(94, 166, 155, .07) !important; }
+
+/* tabs / alerts / progress */
+.tabs li a, .cbi-tab, .cbi-tab-disabled { border-radius: var(--dp-radius-sm) var(--dp-radius-sm) 0 0; }
+.alert-message, .cbi-section-error {
+	border-radius: var(--dp-radius-sm);
+	border-left: 3px solid var(--dp-accent);
+}
+
+/* --- 2. theme switcher --------------------------------------------------- */
+.design-theme-toggle {
+	position: fixed;
+	/* --vssrBottom is 50px while the stock bottom icon bar (.navbar, fixed,
+	   full-width, shown at every breakpoint) is visible and 0 when hidden —
+	   sit above it, and respect the iOS home-indicator safe area */
+	right: calc(22px + env(safe-area-inset-right, 0px));
+	bottom: calc(20px + var(--vssrBottom, 0px) + env(safe-area-inset-bottom, 0px));
+	z-index: 9999;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 9px 14px 9px 11px;
+	font: 500 12px/1 system-ui, -apple-system, "PingFang SC", sans-serif;
+	color: var(--dp-text);
+	background: var(--dp-surface);
+	border: 1px solid var(--dp-border);
+	border-radius: 999px;
+	box-shadow: 0 6px 22px -8px rgba(0, 0, 0, .42);
+	cursor: pointer;
+	user-select: none;
+	transition: transform .18s var(--dp-ease), box-shadow .18s var(--dp-ease), background .25s var(--dp-ease);
+}
+@media (hover: hover) {
+	.design-theme-toggle:hover { transform: translateY(-2px); box-shadow: 0 10px 28px -8px rgba(0, 0, 0, .5); }
+	.design-theme-toggle:active { transform: translateY(0); }
+}
+/* compact, icon-only on phones so it never crowds the bottom icon bar */
+@media screen and (max-width: 700px) {
+	.design-theme-toggle { padding: 10px; right: calc(12px + env(safe-area-inset-right, 0px)); }
+	.design-theme-toggle .dt-label { display: none; }
+}
+.design-theme-toggle .dt-ico {
+	display: inline-flex; align-items: center; justify-content: center;
+	width: 18px; height: 18px; color: var(--dp-accent);
+}
+.design-theme-toggle .dt-label { white-space: nowrap; }
+html[data-theme="dark"] .design-theme-toggle { background: #26292e; color: #eceff1; }
+body.node-main-login .design-theme-toggle,
+body[class*="MainLogin"] .design-theme-toggle,
+body[class*="login"] .design-theme-toggle { display: none !important; }
+
+/* --- 3. FIX the stock dark-mode "all black" bug ------------------------- */
+/* The minified base CSS sets near-black backgrounds but leaves several
+   foreground colours dark grey (#404040) / pure black => unreadable.
+   Override them whenever the RESOLVED theme is dark. */
+html[data-theme="dark"] body {
+	background: var(--dp-bg) !important;
+	color: var(--dp-text) !important;
+}
+html[data-theme="dark"] [data-theme="dark"] {
+	--bg: #101113;
+	--bgwhite: #1b1d20;
+	--mainbg: #101113;
+	--mainleftbgcolor: #16181b;
+	--sectionbgcolor: #1b1d20;
+	--sectionbgcolor2: #22252a;
+	--tabbgcolor: #1b1d20;
+	--tabmenubgcolor: #16181b;
+	--inputbgcolor: #26292e;
+	--inputtextcolor: #eceff1;
+	--inputborder: 1px solid #3a3f45;
+	--textcolor: #eceff1;
+	--bttextcolor: #eceff1;
+	--logo_color: #eceff1;
+	--badgebgcolor: #33383e;
+	--ifaceboxfontcolor: #eceff1;   /* was #404040 -> invisible on black */
+	--badgeborder: 1px solid #3a3f45;
+	--alertbackground: #2a2020;
+	--alertcolor: #f0e6e6;
+	--scrollbarcolor: #3a3f45;
+}
+/* lowercase aliases for the minified device stylesheet */
+html[data-theme="dark"] [data-theme="dark"],
+html[data-theme="dark"] body[data-theme="dark"] {
+	--bgwhite: #1b1d20;
+	--mainleftbgcolor: #16181b;
+	--sectionbgcolor: #1b1d20;
+	--sectionbgcolor2: #22252a;
+	--inputbgcolor: #26292e;
+	--inputtextcolor: #eceff1;
+	--textcolor: #eceff1;
+	--bttextcolor: #eceff1;
+	--logo_color: #eceff1;
+	--badgebgcolor: #33383e;
+	--ifaceboxfontcolor: #eceff1;
+	--alertbackground: #2a2020;
+	--alertcolor: #f0e6e6;
+}
+/* soften any hardcoded pure-black containers left in the base CSS */
+html[data-theme="dark"] [style*="background:#000"],
+html[data-theme="dark"] [style*="background-color:#000"],
+html[data-theme="dark"] [style*="background: #000"],
+html[data-theme="dark"] .main-left,
+html[data-theme="dark"] .main-right,
+html[data-theme="dark"] #maincontent {
+	background-color: #16181b !important;
+}
+html[data-theme="dark"] body,
+html[data-theme="dark"] html { background-color: #101113 !important; }
+
+/* force readable text on any element the base theme paints near-black-on-black */
+html[data-theme="dark"] .ifacebox,
+html[data-theme="dark"] .ifacebox *,
+html[data-theme="dark"] [class*="ifacebox"] * { color: #eceff1 !important; }
+html[data-theme="dark"] .badge,
+html[data-theme="dark"] .label { color: #eceff1 !important; }
+
+/* --- 4. quickstart compatibility ---------------------------------------- */
+#app { min-height: 60vh; }
+body[data-theme="dark"] #app { color-scheme: dark; }
+#app:empty { min-height: 0; }
+body[data-theme="light"] #app,
+body[data-theme="dark"] #app { background: transparent; }
+.theme-selector { z-index: 1001 !important; }
+
+/* --- 5. third-party plugin compatibility -------------------------------- */
+/* passwall / openclash / ssr / homeproxy ship hardcoded inline light styles */
+html[data-theme="dark"] [style*="background-color:#fff"],
+html[data-theme="dark"] [style*="background-color: white"],
+html[data-theme="dark"] [style*="background-color:#ffffff"],
+html[data-theme="dark"] [style*="background-color:#f8f8f8"],
+html[data-theme="dark"] [style*="background-color:#f5f5f5"],
+html[data-theme="dark"] [style*="background-color:#f7f7f7"],
+html[data-theme="dark"] [style*="background-color:#fafafa"],
+html[data-theme="dark"] [style*="background-color:rgb(255, 255, 255)"],
+html[data-theme="dark"] [style*="background:#fff"],
+html[data-theme="dark"] [style*="background:#ffffff"],
+body[data-theme="dark"] [style*="background-color:#fff"],
+body[data-theme="dark"] [style*="background:#fff"] {
+	background-color: var(--dp-surface) !important;
+}
+html[data-theme="dark"] [style*="color:#000"],
+html[data-theme="dark"] [style*="color: black"],
+html[data-theme="dark"] [style*="color:#333"],
+html[data-theme="dark"] [style*="color:#666"],
+html[data-theme="dark"] [style*="color:#999"],
+html[data-theme="dark"] [style*="color:rgb(51, 51, 51)"],
+body[data-theme="dark"] [style*="color:#333"] { color: var(--dp-text) !important; }
+
+html[data-darkmode="true"] [style*="background-color:#fff"],
+html[data-darkmode="true"] [style*="background:#fff"] {
+	background-color: var(--dp-surface) !important;
+}
+html[data-darkmode="true"] [style*="color:#000"],
+html[data-darkmode="true"] [style*="color:#333"] { color: var(--dp-text) !important; }
+
+/* charts / SVG */
+html[data-theme="dark"] svg text,
+html[data-theme="dark"] .cbi-chart text { fill: var(--dp-text-dim) !important; }
+html[data-theme="dark"] .rrd-bg,
+html[data-theme="dark"] .graph-bg { background: var(--dp-surface) !important; }
+
+/* --- plugin contrast tunings (both modes) -------------------------------- */
+/* openclash links / stats */
+html[data-theme="dark"] .mihomo-link,
+html[data-theme="dark"] .oc a,
+html[data-theme="dark"] a[href*="skk.moe"] { color: #7cb0ff !important; }
+html[data-theme="light"] .mihomo-link,
+html[data-theme="light"] a[href*="skk.moe"] { color: #1d4ed8 !important; }
+html[data-theme="light"] .stat-num { color: #047857 !important; }
+html[data-theme="dark"] .stat-num { color: #34d399 !important; }
+/* openclash dashboard button — override plugin CSS with max specificity */
+html[data-theme="light"] button.dashboard-btn,
+html[data-theme="dark"] button.dashboard-btn,
+button.dashboard-btn {
+	background-image: none !important;
+	background-color: #1d4ed8 !important;
+	color: #ffffff !important;
+}
+/* passwall / openclash JS links (javascript:void(0)) — force legible link ink */
+html[data-theme="light"] a[href^="javascript:"],
+html[data-theme="light"] a[onclick] { color: #1d4ed8 !important; }
+html[data-theme="dark"] a[href^="javascript:"],
+html[data-theme="dark"] a[onclick] { color: #7cb0ff !important; }
+/* passwall / ssr red warnings: inline style AND the legacy color="red" attribute.
+   Pure #f00 is ~4:1 — too dim; use a legible red in each mode. */
+html[data-theme="dark"] [style*="color:red"],
+html[data-theme="dark"] [style*="color: red"],
+html[data-theme="dark"] [style*="color:#f00"],
+html[data-theme="dark"] [style*="color: #f00"],
+html[data-theme="dark"] [color="red"],
+html[data-theme="dark"] font[color] { color: #ff8080 !important; }
+html[data-theme="light"] [style*="color:red"],
+html[data-theme="light"] [style*="color: red"],
+html[data-theme="light"] [style*="color:#f00"],
+html[data-theme="light"] [style*="color: #f00"],
+html[data-theme="light"] [color="red"],
+html[data-theme="light"] font[color] { color: #c1121f !important; }
+/* code / h4 grey-blue text that plugins hardcode */
+html[data-theme="light"] code,
+html[data-theme="light"] h4,
+html[data-theme="light"] .cbi-map-descr { color: var(--dp-text) !important; }
+html[data-theme="dark"] code { color: #a5d6ff !important; }
+
+/* zone badges / network iface boxes */
+.zonebadge, .ifacebox { border-radius: var(--dp-radius-sm) !important; }
+
+/* wide plugin tables / dashboards */
+body.logged-in #maincontent .table,
+body.logged-in #view .table { width: 100%; max-width: 100%; }
+body.logged-in #maincontent,
+body.logged-in #view { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* LuCI package manager / istore jsview */
+#view .cbi-map,
+#maincontent .cbi-map { width: 100%; }
+
+/* login refinement */
+.node-main-login body, body[class*="MainLogin"] {
+	background: var(--dp-bg) !important;
+}
+
+/* --- 6. print ------------------------------------------------------------ */
+@media print {
+	.design-theme-toggle, .navbar { display: none !important; }
+	.section, .panel, .cbi-section { box-shadow: none !important; border: 1px solid #ccc !important; }
+}
+
+/* --- 7. accessibility: respect prefers-reduced-motion --------------------- */
+/* users who opt out of animation get no transitions, no smooth scrolling,
+   no keyframe animations (covers the stock CSS animations too) */
+@media (prefers-reduced-motion: reduce) {
+	html { scroll-behavior: auto; }
+	*, *::before, *::after {
+		animation-duration: .01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: .01ms !important;
+		transition-delay: 0s !important;
+	}
+}

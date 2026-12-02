@@ -1,0 +1,204 @@
+/* ==========================================================================
+   luci-theme-design · unified theme controller
+   Three modes: light / dark / auto (follow system).
+   - Default is LIGHT so the UI is never unexpectedly dark/unreadable.
+   - Persists user choice in localStorage.
+   - Syncs every attribute third-party apps look at:
+     body[data-theme], body[theme], body[data-quickstart-theme],
+     html[data-theme], color-scheme, meta[theme-color].
+   - MutationObserver bridge keeps quickstart's own selector in sync.
+   Loaded in <head> BEFORE any page script to avoid flash.
+   ========================================================================== */
+(function (w, d) {
+	'use strict';
+
+	var KEY = 'luci-design-theme';
+	var VALID = { light: 1, dark: 1, auto: 1 };
+	var CYCLE = ['light', 'dark', 'auto'];
+	var mql = w.matchMedia ? w.matchMedia('(prefers-color-scheme: dark)') : null;
+
+	/* UCI mode injected by header.htm.
+	   - light/dark -> fixed initial preference
+	   - normal / missing -> LIGHT (never auto-follow on first load, so a
+	     dark OS preference cannot turn the whole UI black unexpectedly)
+	   The user can still cycle into "auto / 跟随系统" via the toggle button.
+	   localStorage always wins. */
+	function uciMode() {
+		var m = w.__designUciMode;
+		if (m === 'light' || m === 'dark') return m;
+		return 'light';
+	}
+
+	function urlPref() {
+		try {
+			var q = new URLSearchParams(w.location.search).get('theme');
+			if (VALID[q]) return q;
+		} catch (e) {}
+		return null;
+	}
+
+	function stored() {
+		var u = urlPref();
+		if (u) return u;
+		try {
+			var v = localStorage.getItem(KEY);
+			if (VALID[v]) return v;
+		} catch (e) {}
+		return uciMode();
+	}
+
+	function effective(pref) {
+		if (pref === 'auto') {
+			return mql && mql.matches ? 'dark' : 'light';
+		}
+		return pref;
+	}
+
+	function save(pref) {
+		try { localStorage.setItem(KEY, pref); } catch (e) {}
+	}
+
+	var currentPref = stored();
+
+	function apply(pref, doSave) {
+		currentPref = pref;
+		if (doSave) save(pref);
+		var eff = effective(pref);
+
+		var b = d.body, h = d.documentElement;
+
+		/* design theme's own attribute = RESOLVED value */
+		if (b) {
+			b.setAttribute('data-theme', eff);
+			b.setAttribute('data-theme-pref', pref);
+			/* quickstart legacy attribute: normal for auto, else resolved */
+			b.setAttribute('theme', pref === 'auto' ? 'normal' : eff);
+			b.setAttribute('data-quickstart-theme', eff);
+		}
+		if (h) {
+			h.setAttribute('data-theme', eff);
+			h.setAttribute('data-theme-pref', pref);
+			/* openclash & many plugins key their dark palette off this flag */
+			var dm = eff === 'dark' ? 'true' : 'false';
+			h.setAttribute('data-darkmode', dm);
+			h.style.colorScheme = eff;
+		}
+		if (b) {
+			b.setAttribute('data-darkmode', eff === 'dark' ? 'true' : 'false');
+		}
+
+		/* meta theme-color */
+		var meta = d.querySelector('meta[name="theme-color"]');
+		if (!meta) {
+			meta = d.createElement('meta');
+			meta.setAttribute('name', 'theme-color');
+			d.head.appendChild(meta);
+		}
+		/* remove any media-scoped theme-color so ours wins */
+		var metas = d.querySelectorAll('meta[name="theme-color"]');
+		for (var i = 0; i < metas.length; i++) {
+			if (metas[i] !== meta && metas[i].getAttribute('media')) {
+				metas[i].setAttribute('data-dp-disabled', '1');
+			}
+		}
+		meta.setAttribute('content', eff === 'dark' ? '#0b0b0c' : '#f1f4f5');
+
+		syncUI(pref, eff);
+
+		try {
+			d.dispatchEvent(new CustomEvent('design-themechange', {
+				detail: { pref: pref, effective: eff }
+			}));
+		} catch (e) {}
+	}
+
+	function syncUI(pref, eff) {
+		var btn = d.getElementById('designThemeToggle');
+		if (!btn) return;
+		var label = btn.querySelector('.dt-label');
+		var ico = btn.querySelector('.dt-ico');
+		var names = { light: '白天', dark: '夜间', auto: '跟随系统' };
+		var icons = {
+			light: 'M12 4V2m0 20v-2m8-8h2M2 12h2m13.66-5.66 1.41-1.41M4.93 19.07l1.41-1.41m0-11.32L4.93 4.93m14.14 14.14-1.41-1.41M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
+			dark: 'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z',
+			auto: 'M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-5.4-5.4c0-1.77.86-3.34 2.18-4.32A9.03 9.03 0 0 0 12 3z'
+		};
+		if (label) label.textContent = names[pref] || pref;
+		if (ico) ico.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + (icons[pref] || icons.auto) + '"/></svg>';
+		btn.setAttribute('data-pref', pref);
+		var desc = '主题：' + (names[pref] || pref) + '（点击切换）';
+		btn.setAttribute('title', desc);
+		btn.setAttribute('aria-label', desc);
+	}
+
+	function buildUI() {
+		if (d.getElementById('designThemeToggle')) return;
+		if (!d.body) return;
+		var btn = d.createElement('button');
+		btn.id = 'designThemeToggle';
+		btn.className = 'design-theme-toggle';
+		btn.type = 'button';
+		btn.innerHTML = '<span class="dt-ico"></span><span class="dt-label"></span>';
+		btn.addEventListener('click', function () {
+			var i = CYCLE.indexOf(currentPref);
+			var next = CYCLE[(i + 1) % CYCLE.length];
+			apply(next, true);
+			/* if quickstart Vue exposed its own selector, notify it too */
+			try {
+				if (w.dispatchEvent) w.dispatchEvent(new Event('resize'));
+			} catch (e) {}
+		});
+		d.body.appendChild(btn);
+		syncUI(currentPref, effective(currentPref));
+	}
+
+	/* quickstart writes body[theme] / data-quickstart-theme itself.
+	   Re-assert our values if it diverges. The divergence check makes this
+	   loop-safe: our own writes never satisfy the "!== wanted" condition. */
+	function bridge() {
+		if (!w.MutationObserver || !d.body) return;
+		var ob = new MutationObserver(function () {
+			var eff = effective(currentPref);
+			var wantTheme = currentPref === 'auto' ? 'normal' : eff;
+			var b = d.body;
+			if (b.getAttribute('theme') !== wantTheme ||
+				b.getAttribute('data-quickstart-theme') !== eff) {
+				b.setAttribute('theme', wantTheme);
+				b.setAttribute('data-quickstart-theme', eff);
+			}
+		});
+		ob.observe(d.body, {
+			attributes: true,
+			attributeFilter: ['theme', 'data-quickstart-theme']
+		});
+	}
+
+	function boot() {
+		apply(currentPref, false);
+		buildUI();
+		bridge();
+	}
+
+	/* system preference changes only matter in auto mode */
+	if (mql) {
+		var onSys = function () {
+			if (currentPref === 'auto') apply('auto', false);
+		};
+		if (mql.addEventListener) mql.addEventListener('change', onSys);
+		else if (mql.addListener) mql.addListener(onSys);
+	}
+
+	if (d.readyState === 'loading') {
+		d.addEventListener('DOMContentLoaded', boot);
+	} else {
+		boot();
+	}
+	/* apply immediately on <head> so body attributes exist ASAP */
+	apply(currentPref, false);
+
+	w.__designTheme = {
+		get: function () { return currentPref; },
+		set: function (p) { if (VALID[p]) apply(p, true); },
+		effective: function () { return effective(currentPref); }
+	};
+})(window, document);
