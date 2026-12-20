@@ -1,6 +1,6 @@
 # OpenWrt 主题项目 · 问题与需求全清单
 
-> 按对话时间线整理，状态截至 **2026-12-19**。  
+> 按对话时间线整理，状态截至 **2026-12-20**。  
 > 主线只有一个：`package/luci-theme-design`（工作区 r12）。打包产物和装机命令见 [DEPLOY.md](./DEPLOY.md)。
 
 ---
@@ -78,21 +78,19 @@
 |--------|------|------|
 | P0 | 安装 r12 并过一遍页面：登录页、首页（quickstart）、接口、系统、OpenClash、PassWall2，白天和夜间各看一次 | 你装机，把不对的页面截图发我 |
 | P1 | 按截图继续调样式 | 我 |
-| P1 | 确认 r12 没问题后提交 | 你确认，我整理提交内容 |
+| P1 | r12 在真机上确认没问题后，推送到远端 | 你 |
 | P3 | 更多第三方应用页面回归 | 按需 |
 
-## 工作区里未提交的改动
+## 提交情况
 
-本轮（12-19）改的：
+已提交（12-20，两个提交）：
 
-- `scripts/Packages.sh`：macOS 上复制插件目录的写法
-- `package/luci-theme-design/htdocs/luci-static/design/js/script.js`：当前节点标记
-- `package/luci-theme-design/dist/luci-theme-design-5.8.0.20240106-r12.apk`：r12 的包
-- `package/luci-theme-design/DEPLOY.md` 和本文件
+- 主题 r12 的全部文件：12-09 的 ucode 页壳、菜单脚本、`theme.js`、`design-plus.css`，
+  加上 12-19 的 `script.js` 修复、`DEPLOY.md`、本文件和 `dist/` 里的 r12 包
+- `scripts/Packages.sh` 在 macOS 上复制插件目录的写法
 
-本轮之前就已经在工作区的：
+仍未提交：
 
-- design r12 其余文件（12-09）：`Makefile`（r12）、`js/theme.js`、`css/design-plus.css`、`ucode/template/themes/design/`、`resources/menu-design.js`
 - `scripts/Packages.sh` 里 OpenClash、PassWall2 两行
 - `config/GENERAL.txt`、`config/TEST.txt`、`confs/.config4JDCloud RE-CS-02`（只编 Passwall2，不编 HomeProxy / Passwall）
 - `package/` 下各插件目录（未跟踪）
