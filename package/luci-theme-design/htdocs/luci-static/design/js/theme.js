@@ -134,28 +134,41 @@
 		setTimeout(function () { applying = false; }, 0);
 	}
 
+	function findSelector() {
+		return d.querySelector('[data-theme-selector], .theme-selector');
+	}
+
+	/* last mode whose label/icon were written into the toggle button */
+	var renderedPref = null;
+
 	function syncUI(pref, eff) {
 		var btn = d.getElementById('designThemeToggle');
 		if (btn) {
-			var label = btn.querySelector('.dt-label');
-			var ico = btn.querySelector('.dt-ico');
-			var names = { light: '白天', dark: '夜间', auto: '跟随系统' };
-			var icons = {
-				light: 'M12 4V2m0 20v-2m8-8h2M2 12h2m13.66-5.66 1.41-1.41M4.93 19.07l1.41-1.41m0-11.32L4.93 4.93m14.14 14.14-1.41-1.41M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
-				dark: 'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z',
-				auto: 'M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-5.4-5.4c0-1.77.86-3.34 2.18-4.32A9.03 9.03 0 0 0 12 3z'
-			};
-			if (label) label.textContent = names[pref] || pref;
-			if (ico) ico.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + (icons[pref] || icons.auto) + '"/></svg>';
-			btn.setAttribute('data-pref', pref);
-			var desc = '主题：' + (names[pref] || pref) + '（点击切换）';
-			btn.setAttribute('title', desc);
-			btn.setAttribute('aria-label', desc);
+			/* Write the label/icon only when the mode changes. Doing so is a DOM
+			   change of its own, and page scripts watching the DOM (including
+			   our own watcher below) would be re-triggered by every rewrite. */
+			if (renderedPref !== pref) {
+				var label = btn.querySelector('.dt-label');
+				var ico = btn.querySelector('.dt-ico');
+				var names = { light: '白天', dark: '夜间', auto: '跟随系统' };
+				var icons = {
+					light: 'M12 4V2m0 20v-2m8-8h2M2 12h2m13.66-5.66 1.41-1.41M4.93 19.07l1.41-1.41m0-11.32L4.93 4.93m14.14 14.14-1.41-1.41M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
+					dark: 'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z',
+					auto: 'M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-5.4-5.4c0-1.77.86-3.34 2.18-4.32A9.03 9.03 0 0 0 12 3z'
+				};
+				if (label) label.textContent = names[pref] || pref;
+				if (ico) ico.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + (icons[pref] || icons.auto) + '"/></svg>';
+				btn.setAttribute('data-pref', pref);
+				var desc = '主题：' + (names[pref] || pref) + '（点击切换）';
+				btn.setAttribute('title', desc);
+				btn.setAttribute('aria-label', desc);
+				renderedPref = pref;
+			}
 			/* 首页右上角已有 ThemeSelector 时隐藏右下角按钮，避免两套开关打架 */
-			btn.style.display = d.querySelector('[data-theme-selector], .theme-selector') ? 'none' : '';
+			btn.style.display = findSelector() ? 'none' : '';
 		}
 
-		var sel = d.querySelector('[data-theme-selector], .theme-selector');
+		var sel = findSelector();
 		if (sel) {
 			sel.setAttribute('data-theme-preference', toQuickstart(pref));
 			sel.setAttribute('data-effective-theme', eff);
@@ -179,6 +192,7 @@
 			} catch (e) {}
 		});
 		d.body.appendChild(btn);
+		renderedPref = null;
 		syncUI(currentPref, effective(currentPref));
 	}
 
@@ -226,18 +240,31 @@
 		});
 	}
 
+	/* quickstart's ThemeSelector mounts asynchronously inside #app. Only the
+	   moment it appears or disappears needs a re-sync. The watcher must not
+	   react to DOM changes in general: LuCI, menus and views all change the
+	   DOM right after load, and re-rendering the toggle on every change once
+	   re-triggered this watcher with its own writes and froze the page. */
+	function watchSelector() {
+		if (!w.MutationObserver || !d.body) return;
+		var present = !!findSelector();
+		var ob = new MutationObserver(function () {
+			var now = !!findSelector();
+			if (now === present) return;
+			present = now;
+			ob.disconnect();
+			syncUI(currentPref, effective(currentPref));
+			ob.observe(d.body, { childList: true, subtree: true });
+		});
+		ob.observe(d.body, { childList: true, subtree: true });
+		setTimeout(function () { ob.disconnect(); }, 10000);
+	}
+
 	function boot() {
 		apply(currentPref, false);
 		buildUI();
 		bridge();
-		/* ThemeSelector mounts asynchronously inside #app */
-		if (w.MutationObserver && d.body) {
-			var once = new MutationObserver(function () {
-				syncUI(currentPref, effective(currentPref));
-			});
-			once.observe(d.body, { childList: true, subtree: true });
-			setTimeout(function () { once.disconnect(); }, 8000);
-		}
+		watchSelector();
 	}
 
 	if (mql) {
