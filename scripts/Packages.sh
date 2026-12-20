@@ -36,7 +36,8 @@ UPDATE_PACKAGE() {
 
 	# 处理克隆的仓库
 	if [[ "$PKG_SPECIAL" == "pkg" ]]; then
-		find $REPO_PATH/*/ -maxdepth 3 -type d -iname "*$PKG_NAME*" -prune -exec cp -rf {} ./package \;
+		# ${1%/} 去掉路径末尾的 "/": macOS 自带的 cp 遇到 "dir/" 复制的是目录内容, 会把插件文件倒进 package/ 并覆盖 package/Makefile
+		find $REPO_PATH/*/ -maxdepth 3 -type d -iname "*$PKG_NAME*" -prune -exec sh -c 'cp -rf "${1%/}" ./package/' _ {} \;
 		rm -rf $REPO_PATH
 	fi
 }
