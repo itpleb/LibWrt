@@ -1,5 +1,7 @@
-#科学插件调整
-CONFIG_PACKAGE_luci-app-homeproxy=y
+#科学插件调整（仅 Passwall2，不编 HomeProxy / Passwall）
+CONFIG_PACKAGE_luci-app-passwall2=y
+CONFIG_PACKAGE_luci-app-homeproxy=n
+CONFIG_PACKAGE_luci-app-passwall=n
 #增加插件
 CONFIG_PACKAGE_luci-app-autoreboot=y
 CONFIG_PACKAGE_luci-app-gecoosac=y
