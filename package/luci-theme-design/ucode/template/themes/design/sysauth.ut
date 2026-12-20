@@ -1,0 +1,437 @@
+{#
+	luci-theme-design — login page (sysauth) for the LuCI 26 ucode dispatcher
+
+	The dispatcher looks for themes/<media basename>/sysauth first and renders
+	that template on its own (no header/footer) with the scope
+	{ duser, fuser, auth_plugin, auth_message, auth_fields, auth_html, auth_assets }.
+
+	The stock theme's login styling was written for the old Lua login template
+	(a fieldset with .cbi-input-user / .cbi-input-password inputs) and does not
+	match the base ucode sysauth.ut, so this page brings its own markup and
+	styles and loads none of the theme stylesheets. It does load theme.js so
+	the page follows the same light / dark / follow-system preference as the
+	rest of the UI. The form posts to the request URI, like the base template.
+
+	Template tokens to avoid inside the inline CSS and JS: every declaration
+	ends with a semicolon (never a percent sign right before a closing brace),
+	and closing braces are never adjacent.
+-#}
+
+{%
+	const boardinfo = ubus.call('system', 'board') ?? {};
+	const hostname = striptags(boardinfo?.hostname ?? 'OpenWrt');
+	const lang = dispatcher.lang ?? '';
+	const copy = (index(lang, 'zh') === 0)
+		? { tagline: '登录以管理你的网络', sub: '路由器管理界面', mode: '切换白天 / 夜间' }
+		: { tagline: 'Sign in to manage your network', sub: 'Router management', mode: 'Switch light / dark mode' };
+
+	const design_mode = uci.get('design', 'global', 'mode') ?? 'normal';
+	const uci_theme = (design_mode == 'normal') ? 'light' : design_mode;
+
+	/* when HTTPS is reachable with an already trusted certificate, the base
+	   login page upgrades to it; keep that behaviour */
+	let https_ports = uci.get('uhttpd', 'main', 'listen_https') ?? [];
+	if (type(https_ports) == 'string')
+		https_ports = split(https_ports, /\s+/);
+
+	https_ports = uniq(filter(
+		map(https_ports, p => +match(p, /\d+$/)?.[0]),
+		p => (p >= 0 && p <= 65535)
+	));
+
+	http.prepare_content('text/html; charset=UTF-8');
+-%}
+<!DOCTYPE html>
+<html lang="{{ dispatcher.lang }}">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+	<meta name="darkreader-lock">
+	<meta name="theme-color" content="#f1f4f5">
+	<title>{{ striptags(hostname) }} · {{ _('Authorization Required') }}</title>
+	<link rel="icon" href="{{ media }}/favicon.ico">
+	<script>window.__designUciMode = "{{ uci_theme }}";</script>
+	<script src="{{ media }}/js/theme.js?v={{ version.luciversion }}"></script>
+	<style>
+body.dl-body{
+	--dl-bg:#f1f4f5;
+	--dl-surface:#ffffff;
+	--dl-line:rgba(18,25,48,.13);
+	--dl-ink:#1b2729;
+	--dl-dim:#5f6e78;
+	--dl-panel-a:#1b423d;
+	--dl-panel-b:#265d54;
+	--dl-panel-c:#3a8176;
+	--dl-on-panel:#ffffff;
+	--dl-on-panel-dim:rgba(255,255,255,.76);
+	--dl-btn-a:#377f74;
+	--dl-btn-b:#2f6f64;
+	--dl-ring:rgba(55,127,116,.22);
+	--dl-bad-bg:rgba(200,50,50,.10);
+	--dl-bad-line:rgba(200,50,50,.38);
+	--dl-bad:#b3261e;
+	--dl-warn-bg:rgba(184,121,27,.13);
+	--dl-warn-line:rgba(184,121,27,.48);
+	--dl-warn:#86560d;
+	margin:0;
+	min-height:100vh;
+	background:var(--dl-bg);
+	color:var(--dl-ink);
+	font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei","Segoe UI",sans-serif;
+	font-size:15px;
+	line-height:1.55;
+	-webkit-font-smoothing:antialiased;
+	-webkit-tap-highlight-color:transparent;
+}
+html[data-theme="dark"] body.dl-body{
+	--dl-bg:#101113;
+	--dl-surface:#1b1d20;
+	--dl-line:rgba(255,255,255,.11);
+	--dl-ink:#eceff1;
+	--dl-dim:#a3acb0;
+	--dl-panel-a:#0b1413;
+	--dl-panel-b:#11201d;
+	--dl-panel-c:#18332e;
+	--dl-on-panel:#f0f4f2;
+	--dl-on-panel-dim:rgba(240,244,242,.7);
+	--dl-ring:rgba(94,166,155,.32);
+	--dl-bad-bg:rgba(248,113,113,.12);
+	--dl-bad-line:rgba(248,113,113,.46);
+	--dl-bad:#ffa39c;
+	--dl-warn-bg:rgba(251,191,36,.12);
+	--dl-warn-line:rgba(251,191,36,.46);
+	--dl-warn:#f3c66b;
+}
+body.dl-body .design-theme-toggle{display:none}
+
+.dl-wrap{display:flex;min-height:100vh}
+
+/* ---- left: brand panel with the wave ---- */
+.dl-left{
+	position:relative;
+	flex:1 1 54%;
+	min-width:0;
+	overflow:hidden;
+	display:flex;
+	flex-direction:column;
+	padding:clamp(28px,4vw,56px);
+	background:linear-gradient(160deg,var(--dl-panel-a) 0%,var(--dl-panel-b) 52%,var(--dl-panel-c) 100%);
+	color:var(--dl-on-panel);
+}
+.dl-brand{position:relative;z-index:1;display:flex;align-items:center;gap:12px}
+.dl-logo{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:12px;background:#fff}
+.dl-logo img{display:block;width:30px;height:30px;border-radius:7px}
+.dl-brand-txt b{display:block;font-size:16px;font-weight:650;line-height:1.3}
+.dl-brand-txt div{font-size:12.5px;color:var(--dl-on-panel-dim)}
+.dl-hero{position:relative;z-index:1;margin:auto 0;padding:6vh 0 24vh}
+.dl-headline{font-size:clamp(30px,3.3vw,46px);font-weight:650;line-height:1.22;letter-spacing:-.01em;max-width:15em}
+.dl-wave{position:absolute;left:0;right:0;bottom:0;width:100%;height:38%;pointer-events:none}
+.dl-foot{position:relative;z-index:1;font-size:12px;color:var(--dl-on-panel-dim)}
+
+/* ---- right: sign-in form ---- */
+.dl-right{
+	position:relative;
+	flex:1 1 46%;
+	min-width:0;
+	display:flex;
+	align-items:center;
+	justify-content:center;
+	padding:clamp(24px,4vw,56px);
+}
+.dl-card{width:min(380px,100%)}
+.dl-title{margin:0;font-size:24px;font-weight:650;line-height:1.3;color:var(--dl-ink);text-transform:none}
+.dl-desc{margin:6px 0 26px;font-size:14px;color:var(--dl-dim)}
+.dl-field{margin-bottom:16px}
+.dl-label{display:block;margin-bottom:7px;font-size:13px;font-weight:550;color:var(--dl-dim)}
+.dl-control{position:relative;display:flex;align-items:center}
+.dl-ico{
+	position:absolute;left:14px;width:18px;height:18px;flex:none;pointer-events:none;
+	fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:var(--dl-dim);
+}
+.dl-control input{
+	width:100%;height:46px;padding:0 14px 0 42px;
+	border:1px solid var(--dl-line);border-radius:11px;
+	background:var(--dl-surface);color:var(--dl-ink);
+	font:inherit;font-size:15px;
+	outline:none;-webkit-appearance:none;appearance:none;
+	transition:border-color .16s ease,box-shadow .16s ease;
+}
+.dl-control input::placeholder{color:var(--dl-dim);opacity:.7}
+.dl-control input:focus{border-color:var(--dl-btn-a);box-shadow:0 0 0 4px var(--dl-ring)}
+.dl-submit{
+	display:block;width:100%;height:46px;margin-top:22px;padding:0;
+	border:0;border-radius:11px;
+	background:linear-gradient(180deg,var(--dl-btn-a),var(--dl-btn-b));color:#fff;
+	font:inherit;font-size:15px;font-weight:600;letter-spacing:.02em;
+	cursor:pointer;-webkit-appearance:none;appearance:none;
+	transition:filter .16s ease,transform .16s ease;
+}
+.dl-submit:hover{filter:brightness(1.07)}
+.dl-submit:active{transform:translateY(1px)}
+.dl-alert{
+	margin:0 0 16px;padding:10px 13px;
+	border:1px solid var(--dl-bad-line);border-radius:10px;
+	background:var(--dl-bad-bg);color:var(--dl-bad);
+	font-size:13.5px;line-height:1.5;
+}
+.dl-alert-warn{border-color:var(--dl-warn-line);background:var(--dl-warn-bg);color:var(--dl-warn)}
+.dl-extra{margin:0 0 16px}
+.dl-meta{margin-top:22px;text-align:center;font-size:12px;color:var(--dl-dim)}
+.dl-mode{
+	position:absolute;top:clamp(16px,3vw,32px);right:clamp(16px,3vw,32px);
+	width:38px;height:38px;padding:0;display:grid;place-items:center;
+	border:1px solid var(--dl-line);border-radius:11px;
+	background:var(--dl-surface);color:var(--dl-dim);
+	cursor:pointer;
+	transition:color .16s ease,border-color .16s ease;
+}
+.dl-mode:hover{color:var(--dl-btn-a);border-color:var(--dl-btn-a)}
+.dl-mode svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dl-body :focus-visible{outline:2px solid var(--dl-btn-a);outline-offset:2px}
+.dl-left :focus-visible{outline-color:var(--dl-on-panel)}
+
+@media (max-width:860px){
+	.dl-wrap{flex-direction:column;min-height:100vh}
+	.dl-left{flex:none;padding:22px 22px 0}
+	.dl-hero{margin:22px 0 0;padding:0 0 84px}
+	.dl-headline{font-size:clamp(24px,6.4vw,32px)}
+	.dl-wave{height:76px}
+	.dl-foot{display:none}
+	.dl-right{padding:28px 22px 44px}
+	.dl-mode{top:14px;right:14px}
+}
+@media (prefers-reduced-motion:reduce){
+	.dl-submit,.dl-control input,.dl-mode{transition:none}
+}
+	</style>
+</head>
+
+<body class="lang_{{ dispatcher.lang }} node-main-login dl-body">
+<script>
+(function () {
+	/* theme.js runs in <head> where <body> does not exist yet; mirror the
+	   resolved mode onto <body> for scripts that read it there */
+	var t = document.documentElement.getAttribute('data-theme');
+	if (!t) { return; }
+	var p = document.documentElement.getAttribute('data-theme-pref'), b = document.body;
+	b.setAttribute('data-theme', t);
+	b.setAttribute('theme', p === 'auto' ? 'normal' : t);
+	b.setAttribute('data-quickstart-theme', t);
+	b.setAttribute('data-darkmode', t === 'dark' ? 'true' : 'false');
+})();
+</script>
+
+<div class="dl-wrap">
+	<section class="dl-left">
+		<div class="dl-brand">
+			<span class="dl-logo"><img src="{{ media }}/images/icon.png" alt=""></span>
+			<span class="dl-brand-txt"><b>{{ striptags(hostname) }}</b><div>{{ copy.sub }}</div></span>
+		</div>
+		<div class="dl-hero">
+			<div class="dl-headline">{{ copy.tagline }}</div>
+		</div>
+		<canvas class="dl-wave" id="dlWave" aria-hidden="true"></canvas>
+		<div class="dl-foot">{{ striptags(version.distname ?? '') }} {{ striptags(version.distversion ?? '') }} · LuCI {{ striptags(version.luciversion ?? '') }}</div>
+	</section>
+
+	<main class="dl-right">
+		<button type="button" class="dl-mode" id="dlMode" title="{{ entityencode(copy.mode, true) }}" aria-label="{{ entityencode(copy.mode, true) }}"></button>
+		<div class="dl-card">
+			<h2 class="dl-title">{{ _('Authorization Required') }}</h2>
+			<p class="dl-desc">{{ _('Please enter your username and password.') }}</p>
+
+			<form class="dl-form" method="post" action="{{ entityencode(http.getenv('REQUEST_URI'), true) }}">
+				{% if (fuser && !auth_plugin): %}
+				<div class="dl-alert" role="alert">{{ _('Invalid username and/or password! Please try again.') }}</div>
+				{% endif %}
+				{% if (auth_message): %}
+				<div class="dl-alert dl-alert-warn" role="alert">{{ auth_message }}</div>
+				{% endif %}
+
+				<div class="dl-field">
+					<label class="dl-label" for="luci_username">{{ _('Username') }}</label>
+					<div class="dl-control">
+						<svg class="dl-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.9-3.6 3.9-5.6 7.5-5.6s6.6 2 7.5 5.6"/></svg>
+						<input id="luci_username" name="luci_username" type="text" autocomplete="username" value="{{ entityencode(duser ?? 'root', true) }}" required>
+					</div>
+				</div>
+				<div class="dl-field">
+					<label class="dl-label" for="luci_password">{{ _('Password') }}</label>
+					<div class="dl-control">
+						<svg class="dl-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/><circle cx="12" cy="15.2" r="1.1"/></svg>
+						<input id="luci_password" name="luci_password" type="password" autocomplete="current-password" placeholder="••••••••" required>
+					</div>
+				</div>
+
+				{% if (auth_fields): %}
+				{% for (let field in auth_fields): %}
+				<div class="dl-field">
+					<label class="dl-label" for="{{ entityencode(field.name, true) }}">{{ entityencode(_(field.label ?? field.name)) }}</label>
+					<div class="dl-control">
+						<input id="{{ entityencode(field.name, true) }}" name="{{ entityencode(field.name, true) }}" type="{{ entityencode(field.type ?? 'text', true) }}" placeholder="{{ entityencode(_(field.label ?? field.placeholder ?? field.name), true) }}"{% if (field.pattern): %} pattern="{{ entityencode(field.pattern, true) }}"{% endif %}{% if (field.maxlength): %} maxlength="{{ entityencode('' + field.maxlength, true) }}"{% endif %}{% if (field.required): %} required{% endif %}>
+					</div>
+				</div>
+				{% endfor %}
+				{% endif %}
+
+				{% if (auth_html): %}
+				<div class="dl-extra">{{ auth_html }}</div>
+				{% endif %}
+
+				<button type="submit" class="dl-submit">{{ _('Log in') }}</button>
+			</form>
+
+			<div class="dl-meta">{{ striptags(hostname) }} · {{ striptags(version.distname ?? '') }} {{ striptags(version.distversion ?? '') }}</div>
+		</div>
+	</main>
+</div>
+
+<script>
+(function () {
+	'use strict';
+
+	var pass = document.getElementsByName('luci_password')[0];
+	if (pass) { pass.focus(); }
+
+	/* ---- mode button: one shared light / dark / follow-system preference ---- */
+	var mode = document.getElementById('dlMode');
+	var ORDER = ['light', 'dark', 'auto'];
+	var ICONS = {
+		light: 'M12 4V2m0 20v-2m8-8h2M2 12h2m13.66-5.66 1.41-1.41M4.93 19.07l1.41-1.41m0-11.32L4.93 4.93m14.14 14.14-1.41-1.41M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
+		dark: 'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z',
+		auto: 'M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-5.4-5.4c0-1.77.86-3.34 2.18-4.32A9.03 9.03 0 0 0 12 3z'
+	};
+
+	function syncMode() {
+		if (!mode || !window.__designTheme) { return; }
+		var pref = window.__designTheme.get();
+		mode.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (ICONS[pref] || ICONS.auto) + '"/></svg>';
+		mode.setAttribute('data-pref', pref);
+	}
+
+	if (mode) {
+		mode.addEventListener('click', function () {
+			if (!window.__designTheme) { return; }
+			var i = ORDER.indexOf(window.__designTheme.get());
+			window.__designTheme.set(ORDER[(i + 1) % ORDER.length]);
+			syncMode();
+			draw();
+		});
+	}
+	syncMode();
+
+	/* ---- the wave: two superposed sine waves, redrawn every frame ---- */
+	var cv = document.getElementById('dlWave');
+	if (!cv || !cv.getContext) { return; }
+	var ctx = cv.getContext('2d');
+	var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	var dpr = Math.min(window.devicePixelRatio || 1, 2);
+	var N = 120, TAU = 6.28318, t0 = Date.now();
+
+	function palette() {
+		var night = document.documentElement.getAttribute('data-theme') === 'dark';
+		if (night) {
+			return [
+				['rgba(94,166,155,.28)', 'rgba(94,166,155,0)', '#5ea69b', '#8fd3c6'],
+				['rgba(143,211,198,.17)', 'rgba(143,211,198,0)', '#8fd3c6', '#5ea69b']
+			];
+		}
+		return [
+			['rgba(255,255,255,.24)', 'rgba(255,255,255,0)', '#ffffff', '#cfeee6'],
+			['rgba(207,238,230,.17)', 'rgba(207,238,230,0)', '#cfeee6', '#ffffff']
+		];
+	}
+
+	/* height (0..1 from the bottom) of a layer at horizontal position x and time t */
+	function level(x, t, base, amp1, amp2, ph1, ph2, ph3) {
+		return base
+			+ amp1 * Math.sin(TAU * 1.05 * x + t * 0.55 + ph1)
+			+ amp2 * Math.sin(TAU * 2.2 * x - t * 0.9 + ph2)
+			+ 0.035 * Math.sin(TAU * 3.9 * x + t * 1.5 + ph3);
+	}
+
+	function series(W, H, c, fn) {
+		var i, x;
+		ctx.beginPath();
+		ctx.moveTo(0, H);
+		for (i = 0; i <= N; i++) {
+			x = i / N;
+			ctx.lineTo(x * W, H - fn(x) * H);
+		}
+		ctx.lineTo(W, H);
+		ctx.closePath();
+		var g = ctx.createLinearGradient(0, 0, 0, H);
+		g.addColorStop(0, c[0]);
+		g.addColorStop(1, c[1]);
+		ctx.fillStyle = g;
+		ctx.fill();
+
+		ctx.beginPath();
+		for (i = 0; i <= N; i++) {
+			x = i / N;
+			if (i === 0) { ctx.moveTo(0, H - fn(x) * H); }
+			else { ctx.lineTo(x * W, H - fn(x) * H); }
+		}
+		var lg = ctx.createLinearGradient(0, 0, W, 0);
+		lg.addColorStop(0, c[2]);
+		lg.addColorStop(1, c[3]);
+		ctx.strokeStyle = lg;
+		ctx.lineWidth = 2 * dpr;
+		ctx.lineJoin = 'round';
+		ctx.stroke();
+	}
+
+	function draw(t) {
+		if (!cv.width || !cv.height) { return; }
+		var W = cv.width, H = cv.height, pal = palette();
+		ctx.clearRect(0, 0, W, H);
+		series(W, H, pal[1], function (x) {
+			return level(x, t, 0.74, 0.11, 0.05, 1.3, 0.4, 2.1);
+		});
+		series(W, H, pal[0], function (x) {
+			return level(x, t, 0.5, 0.17, 0.07, 0, 2.2, 0.9);
+		});
+	}
+
+	function size() {
+		var r = cv.getBoundingClientRect();
+		if (r.width) {
+			cv.width = r.width * dpr;
+			cv.height = r.height * dpr;
+			draw((Date.now() - t0) / 1000);
+		}
+	}
+
+	size();
+	window.addEventListener('resize', size);
+
+	if (still) {
+		document.addEventListener('design-themechange', function () { draw(0); });
+		draw(0);
+	} else {
+		(function frame() {
+			draw((Date.now() - t0) / 1000);
+			window.requestAnimationFrame(frame);
+		})();
+	}
+
+	/* ---- upgrade to HTTPS when it answers with an already trusted certificate ---- */
+	if (document.location.protocol != 'https:') {
+		{{ https_ports }}.forEach(function (port) {
+			var url = 'https://' + window.location.hostname + ':' + port + window.location.pathname;
+			var img = new Image();
+			img.onload = function () { window.location = url; };
+			img.src = 'https://' + window.location.hostname + ':' + port + '{{ resource }}/icons/loading.svg?' + Math.random();
+			window.setTimeout(function () { img.src = ''; }, 5000);
+		});
+	}
+})();
+</script>
+
+{% if (auth_assets): %}
+{% for (let asset in auth_assets): %}
+<script src="{{ asset }}"></script>
+{% endfor %}
+{% endif %}
+</body>
+</html>

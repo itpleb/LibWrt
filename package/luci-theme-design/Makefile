@@ -8,7 +8,7 @@ include $(TOPDIR)/rules.mk
 LUCI_TITLE:=Design Theme
 LUCI_DEPENDS:=+luci-compat
 PKG_VERSION:=5.8.0.20240106
-PKG_RELEASE:=12
+PKG_RELEASE:=13
 
 include $(TOPDIR)/feeds/luci/luci.mk
 
