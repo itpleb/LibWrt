@@ -78,22 +78,19 @@
 |--------|------|------|
 | P0 | 安装 r12 并过一遍页面：登录页、首页（quickstart）、接口、系统、OpenClash、PassWall2，白天和夜间各看一次 | 你装机，把不对的页面截图发我 |
 | P1 | 按截图继续调样式 | 我 |
-| P1 | r12 在真机上确认没问题后，推送到远端 | 你 |
 | P3 | 更多第三方应用页面回归 | 按需 |
 
 ## 提交情况
 
-已提交（12-20，两个提交）：
+截至 12-20，本清单涉及的改动都已提交并推送到 `25.12-nss`：
 
 - 主题 r12 的全部文件：12-09 的 ucode 页壳、菜单脚本、`theme.js`、`design-plus.css`，
   加上 12-19 的 `script.js` 修复、`DEPLOY.md`、本文件和 `dist/` 里的 r12 包
 - `scripts/Packages.sh` 在 macOS 上复制插件目录的写法
+- 科学插件改为只编 Passwall2：`config/GENERAL.txt`、`config/TEST.txt`、
+  `confs/.config4JDCloud RE-CS-02`，以及 `scripts/Packages.sh` 里 OpenClash、PassWall2 两行
 
-仍未提交：
-
-- `scripts/Packages.sh` 里 OpenClash、PassWall2 两行
-- `config/GENERAL.txt`、`config/TEST.txt`、`confs/.config4JDCloud RE-CS-02`（只编 Passwall2，不编 HomeProxy / Passwall）
-- `package/` 下各插件目录（未跟踪）
+不纳入版本管理的：`package/` 下各插件目录，它们由 `scripts/Packages.sh` 在构建前拉取。
 
 ## 已否决（不再做）
 
