@@ -1,0 +1,23 @@
+{#
+	luci-theme-design — LuCI 26 ucode footer
+-#}
+{% if (!blank_page): %}
+			</div>
+			<footer class="footer" style="text-align:center">
+				<a href="https://github.com/openwrt/luci">Powered by {{ version.luciname }}</a>
+				|
+				<a href="{{ entityencode(version.disturl ?? '#', true) }}">{{ version.distname }} {{ version.distversion }}</a>
+				{% if (lua_active): %}
+				| {{ _('Lua compatibility mode active') }}
+				{% endif %}
+				<ul class="breadcrumb pull-right" id="modemenu" style="display:none"></ul>
+			</footer>
+		</div>
+	</div>
+</div>
+{% endif %}
+{% if (ctx.authsession && !blank_page): %}
+<script type="text/javascript">L.require('menu-design');</script>
+{% endif %}
+</body>
+</html>

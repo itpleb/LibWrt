@@ -1,18 +1,21 @@
 # luci-theme-design · 美化 / 三态 / 兼容改造
 
-## 当前状态（工作区 r11；设备可能仍为 r9）
+## 当前状态（工作区 r12）
 
 - 设备：`192.168.2.1`（qualcommax/ipq60xx，APK 格式），主题 = `/luci-static/design`
-- 最新工作区：`PKG_RELEASE:=11`（含 r10 体验项 + **r11 LuCI26 全页兼容层**）
-- 打包：`make package/luci-theme-design/compile V=s`，产物 `luci-theme-design-5.8.0.20240106-r11.apk`
-- 另有定版方向：`theme-mockup/meridian-design/`（MERIDIAN/子午 设计语言完整预览，
-  瑞士国际主义 × 精密仪表，paper/ink 双模式），待确认后移植
-- 一键重装（如需）：
+- 设备上确认过的版本是 r9；r11 已打包；r12 是当前版本（内容见下方 r12 一节）
+- 打包：`make package/luci-theme-design/compile V=s`，产物在 `bin/packages/aarch64_cortex-a53/base/`。
+  r12 已于 12-19 打好，并复制了一份到 `dist/`
+- 装机（在仓库根目录执行，会要设备密码）：
   ```bash
-  # 文件已在设备 /etc/luci-uploads/luci-theme-design-r9.apk
-  # 用 LuCI「系统→软件包」上传，或终端执行：
-  apk add --allow-untrusted --force-overwrite /etc/luci-uploads/luci-theme-design-r9.apk
+  scp bin/packages/aarch64_cortex-a53/base/luci-theme-design-5.8.0.20240106-r12.apk root@192.168.2.1:/tmp/
+  ssh root@192.168.2.1 "apk add --allow-untrusted /tmp/luci-theme-design-5.8.0.20240106-r12.apk && uci set luci.main.mediaurlbase=/luci-static/design && uci commit luci"
   ```
+- 装完如果看到的还是别的主题，先看设备上生效的主题路径：
+  ```bash
+  ssh root@192.168.2.1 "uci get luci.main.mediaurlbase"
+  ```
+  应该是 `/luci-static/design`。如果刚改过去又被改回别的主题，说明设备上有脚本在强制别的主题，要先把它找出来。
 
 ## 这次修了什么（r4 → r9）
 
@@ -40,16 +43,19 @@
   路径恢复为 `www/luci-static/design/`。
 - **防呆**：header 用合法模板语法，`<%`/`%>` 91/91 配对，绝不再出现上次的 `<%--` 解析错误导致回退 bootstrap。
 
-## 改动文件（r11 工作区）
+## 改动文件（r12 工作区）
 
 | 文件 | 说明 |
 |---|---|
-| `htdocs/luci-static/design/css/design-luci26-compat.css` | **r11 新增** LuCI26 控件兼容 |
-| `htdocs/luci-static/design/js/theme.js` | 三态 + 插件桥接 |
-| `htdocs/luci-static/design/css/design-plus.css` | 对比度/布局/插件覆盖 |
-| `luasrc/view/themes/design/header.htm` | cbi.js + translations + r11 钩子 |
-| `.backup/` | 原文件备份 | — |
-| `dist/*.apk` | r9 签名包（不含 r10 改动，需重新打包） | 310827 B |
+| `ucode/template/themes/design/header.ut`、`footer.ut` | **r12 新增** LuCI 26 的 ucode 页壳 |
+| `htdocs/luci-static/resources/menu-design.js` | **r12 新增** 客户端侧栏菜单、标签、面包屑 |
+| `htdocs/luci-static/design/js/script.js` | 菜单交互；r12 改成事件委托，并在菜单就绪后标记当前节点 |
+| `htdocs/luci-static/design/js/theme.js` | 三态 + 插件桥接；r12 与 quickstart 主题选择器共用偏好 |
+| `htdocs/luci-static/design/css/design-plus.css` | 对比度 / 布局 / 插件覆盖；r12 加主题选择器菜单样式 |
+| `htdocs/luci-static/design/css/design-luci26-compat.css` | r11 新增，LuCI26 控件兼容 |
+| `luasrc/view/themes/design/header.htm`、`footer.htm` | 旧版 Lua 调度器用的页壳（r8、r11 的修改在这里） |
+| `.backup/` | 原文件备份 |
+| `dist/*.apk` | r9、r11、r12 的包 |
 
 
 ### r7 —— 全页面 × 全模式 WCAG 对比度系统审计（本轮核心）
@@ -95,10 +101,10 @@ CBI view 无法实例化。
 修复：header.htm 的 `<head>` 中在 luci.js 之前加载 `<%=resource%>/cbi.js`。
 验证：network 页 `.cbi-section` 从 0 → 3、文本长度 179 → 5766、maincontent 宽 500px → 1318px。
 
-### r10 —— 首屏体验 / 无障碍 / 大屏 / 移动端优化（本轮，待打包装机）
+### r10 —— 首屏体验 / 无障碍 / 大屏 / 移动端优化
 
-前三轮修的是"坏"，这一轮优化"体验"。全部改动已通过本地真实文件渲染验证
-（`theme-mockup/_verify-r10.html` 挂载真实 CSS/JS + 模拟 LuCI DOM）。
+前三轮修的是"坏"，这一轮优化"体验"。当时通过本地验证页（真实 CSS/JS + 模拟 LuCI DOM）做过渲染验证，
+该验证页所在的 `theme-mockup/` 目录后来已从仓库移除。
 
 1. **首屏闪烁（FOUC）修复**：theme.js 在 `<head>` 执行时 `<body>` 还不存在，
    `body[data-theme]` 要等 DOMContentLoaded 才设置——浅色模式首帧会先渲染
@@ -121,7 +127,33 @@ CBI view 无法实例化。
 7. **代码清理**：theme.js 删除死代码（空 if 块、无效 busy 标志），
    MutationObserver 桥接改为纯发散检查（自证无环）。
 
-注意：工作区 r10 尚未打包，设备上仍是 r9；重新打包安装后生效。
+r10 已并入 r11 和 r12 的包。
+
+### r12 —— ucode 页壳 + quickstart 主题选择器协同
+
+LuCI 26 的调度器优先用 ucode 模板（`ucode/template/themes/<名字>/header`）。design 之前只有 Lua 模板，
+只能靠兼容层显示。r12 补上 `header.ut`、`footer.ut` 和客户端菜单 `menu-design.js`，结构和 Lua 版一致，
+`#topmenu`、`#tabmenu`、`#modemenu`、`#indicators`、`#maincontent` 这些 LuCI 硬编码的钩子都保留。
+
+quickstart 首页右上角自带主题选择器（跟随系统 / 浅色 / 深色）。r12 让主题控制器和它共用一份偏好
+（`localStorage` 里的 `luci-design-theme` 与 `quickstart.theme.preference` 同步写入），
+监听它的 `quickstart-theme-change` 事件，并在它存在时隐藏右下角的旧开关。
+
+12-19 修复：
+
+- **当前节点标记丢失**：菜单改成异步渲染后，`script.js` 加载时菜单还是空的，
+  `body` 上的 `node-<分区>-<页面>` class 和依赖它的页面小修不再生效。
+  现在等菜单就绪事件（`design-menu-ready`）触发时再标记一次；同步渲染的 Lua 路径行为不变。
+
+验证范围（只有静态验证，**没有真机验证**）：
+
+- `script.js`、`theme.js`、`design.js`、`menu-design.js` 四个脚本经系统 JavaScriptCore 解析，语法通过
+- `header.ut`、`footer.ut` 的 `{% %}`、`{{ }}` 配对；登录页走 LuCI 基础 `sysauth` 模板，套用本主题页头
+- r12 依赖的 quickstart 接口（存储键、`system/light/dark` 取值、事件名和 `detail.preference`、
+  `data-theme-selector` 标记）已在 `luci-app-quickstart` 的打包文件里逐一核对
+- r12 包已编译并核对：312524 B、58 个文件，两套模板、`menu-design.js` 和本轮的 `script.js` 改动都在包里。
+  包里的脚本和样式会被构建规则压缩，压缩后的四个脚本语法通过
+- 菜单渲染后侧栏是否正确展开、页面 class 是否生效，需要装到设备上确认
 
 ### r11 ——「直改到兼容为止」LuCI 26 全页 + 插件收尾
 
@@ -175,3 +207,46 @@ jsview 页（软件包、新版应用页）渲染异常；另缺官方主题的 
 ## 主题切换
 
 右下角圆形按钮点击循环：`白天 / 夜间 / 跟随系统`，选择存入 localStorage。
+首页有 quickstart 主题选择器时，右下角按钮会隐藏，改用它右上角的菜单（r12）。
+
+## 构建环境
+
+### `./scripts/Packages.sh` 在 macOS 上会弄坏构建树（12-19 已修）
+
+现象：跑完 `./scripts/Packages.sh` 后，`make prepare-tmpinfo`、`make menuconfig` 报
+
+```
+tmp/info/.files-packageinfo.mk:3: *** target pattern contains no '%'.  Stop.
+```
+
+原因：脚本里"从大仓库单独提取插件"的那一行原来是
+`find $REPO_PATH/*/ ... -prune -exec cp -rf {} ./package \;`。`find` 给出的路径末尾带 `/`，
+Linux 的 `cp` 复制的是目录本身，macOS 自带的 `cp` 复制的却是**目录里的内容**。
+于是在 macOS 上，OpenClash 和 PassWall2 的文件被直接倒进 `package/` 根目录
+（多出 `htdocs/`、`luasrc/`、`po/`、`root/`），`package/Makefile`（整个 package 目录的构建规则）
+被 PassWall2 的 Makefile 覆盖。包扫描把这个 Makefile 当成一个包来解析，
+生成了畸形条目 `Makefile:# call BuildPackage - OpenWrt buildroot signature`，make 解析不了。
+
+修法：
+
+- 脚本改成 `-exec sh -c 'cp -rf "${1%/}" ./package/' _ {} \;`，去掉末尾的 `/`。
+  两种 `cp` 的行为就一致了：复制目录本身；目标目录已存在时是合并，不会多套一层。
+- 已经弄坏时恢复（在仓库根目录）：
+  ```bash
+  git checkout -- package/Makefile
+  rm -rf package/htdocs package/luasrc package/po package/root
+  rm -rf tmp/info tmp/.packageinfo && make prepare-tmpinfo
+  ```
+  第二行只适用于这些目录是脚本倒出来的、git 没有跟踪的情况（`git status` 里显示为未跟踪）。
+  12-19 那次的散落文件没有直接删，移到了 `tmp/package-root-spill-20261219/`，确认无用后可以删掉。
+
+两点提醒：
+
+- 清空 `tmp/info` 之后重建索引，要把两千多个包逐个重新扫一遍，而且是单线程，
+  12-19 在 macOS 上实测花了半小时左右。之后只扫有改动的包，就快了。
+  新增包目录不需要清空 `tmp/info`：包列表每次都会重新生成。
+- `make menuconfig` 启动时会打印几行提示，都是原本就有的，不影响使用：
+  `jool`、`openvswitch`、`QModem` 缺依赖的警告，以及 `OpenWrt-nikki` 里
+  `mihomo-alpha` 和 `mihomo-meta` 互斥写法引起的 `recursive dependency detected`。
+- `package/tools/`（12-18 出现，里面是 `codemirror`、`po2lmo`）也是散落在 `package/` 根下的目录，
+  来源没有确认。它不在包索引里，也没有脚本引用，不参与构建，可以删除；12-19 没有动它。

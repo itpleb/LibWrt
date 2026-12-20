@@ -320,7 +320,77 @@ body[data-theme="dark"] #app { color-scheme: dark; }
 #app:empty { min-height: 0; }
 body[data-theme="light"] #app,
 body[data-theme="dark"] #app { background: transparent; }
-.theme-selector { z-index: 1001 !important; }
+
+/* 右上角 ThemeSelector：跟随系统 / 浅色 / 深色
+   跟随系统项带 <small>当前：深色</small>，必须单独成行，避免看起来像「深色 深色」 */
+.theme-selector {
+	z-index: 1100 !important;
+	position: relative;
+}
+.theme-selector .theme-menu,
+.theme-selector [role="radiogroup"] {
+	min-width: 220px;
+	padding: 10px 8px 8px;
+	background: var(--dp-surface, #1b1d20);
+	border: 1px solid var(--dp-border, rgba(255,255,255,.08));
+	border-radius: 10px;
+	box-shadow: var(--dp-shadow, 0 8px 28px rgba(0,0,0,.45));
+	color: var(--dp-text, #eceff1);
+}
+.theme-selector .theme-menu strong {
+	display: block;
+	padding: 4px 10px 8px;
+	font-size: 12px;
+	letter-spacing: .04em;
+	opacity: .72;
+}
+.theme-selector .theme-menu button {
+	display: grid !important;
+	grid-template-columns: 1fr auto;
+	align-items: center;
+	gap: 2px 12px;
+	width: 100%;
+	margin: 0;
+	padding: 8px 10px;
+	border: 0;
+	border-radius: 8px;
+	background: transparent;
+	color: inherit;
+	text-align: left;
+	cursor: pointer;
+	font: inherit;
+}
+.theme-selector .theme-menu button span {
+	grid-column: 1;
+	color: inherit !important;
+}
+.theme-selector .theme-menu button i {
+	grid-column: 2;
+	grid-row: 1;
+	font-style: normal;
+	opacity: .9;
+}
+.theme-selector .theme-menu button small {
+	grid-column: 1 / -1;
+	display: block !important;
+	padding-top: 1px;
+	font-size: 12px;
+	line-height: 1.3;
+	opacity: .62;
+	color: inherit !important;
+	white-space: nowrap;
+}
+.theme-selector .theme-menu button.selected,
+.theme-selector .theme-menu button[aria-checked="true"] {
+	background: rgba(94, 166, 155, .16);
+}
+.theme-selector .theme-menu p {
+	margin: 8px 10px 4px;
+	font-size: 11px;
+	line-height: 1.45;
+	opacity: .58;
+}
+body:has(.theme-selector) .design-theme-toggle { display: none !important; }
 
 /* --- 5. third-party plugin compatibility -------------------------------- */
 /* passwall / openclash / ssr / homeproxy ship hardcoded inline light styles */

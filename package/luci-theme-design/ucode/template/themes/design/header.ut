@@ -1,0 +1,112 @@
+{#
+	luci-theme-design — LuCI 26 ucode header
+	Mirrors luasrc/view/themes/design/header.htm so the ucode dispatcher
+	can compile themes/design/header (otherwise LuCI shows "Theme fallback").
+-#}
+{%
+	import { getuid, getspnam } from 'luci.core';
+	import { access } from 'fs';
+	import { cursor } from 'uci';
+
+	const boardinfo = ubus.call('system', 'board') ?? {};
+	const hostname = striptags(boardinfo.hostname ?? 'OpenWrt');
+	const cfg = cursor();
+
+	let mode = 'normal';
+	let navbar = 'display';
+	let navbar_proxy = 'shadowsocksr';
+	if (access('/etc/config/design')) {
+		mode = cfg.get_first('design', 'global', 'mode') ?? 'normal';
+		navbar = cfg.get_first('design', 'global', 'navbar') ?? 'display';
+		navbar_proxy = cfg.get_first('design', 'global', 'navbar_proxy') ?? 'shadowsocksr';
+	}
+
+	const uci_theme = (mode == 'normal') ? 'light' : mode;
+
+	http.prepare_content('text/html; charset=UTF-8');
+-%}
+<!DOCTYPE html>
+<html lang="{{ dispatcher.lang }}">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+	<link rel="manifest" href="{{ media }}/manifest.json">
+	<title>{{ hostname }}{{ dispatched?.title ? ` - ${striptags(_(dispatched.title))}` : '' }} - LuCI</title>
+	<meta name="format-detection" content="telephone=no, email=no"/>
+	<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+	<meta name="application-name" content="{{ hostname }}">
+	<meta name="apple-mobile-web-app-title" content="{{ hostname }}">
+	<meta name="msapplication-TileImage" content="{{ media }}/images/icon.png"/>
+	<link rel="icon" href="{{ media }}/images/icon.png">
+	<link rel="apple-touch-icon" href="{{ media }}/images/apple-touch-icon.png">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="mobile-web-app-capable" content="yes">
+	<link rel="stylesheet" href="{{ media }}/css/style.css?v={{ version.luciversion }}">
+	<link rel="stylesheet" href="{{ media }}/css/design-plus.css?v={{ version.luciversion }}">
+	<link rel="stylesheet" href="{{ media }}/css/design-luci26-compat.css?v={{ version.luciversion }}">
+	<meta name="theme-color" content="#f1f4f5">
+	<script>window.__designUciMode = "{{ uci_theme }}";</script>
+	<script src="{{ dispatcher.build_url('admin', 'translations', dispatcher.lang) }}?v={{ version.luciversion }}"></script>
+	<script src="{{ resource }}/cbi.js?v={{ version.luciversion }}"></script>
+	<script src="{{ media }}/js/theme.js?v={{ version.luciversion }}"></script>
+	<link rel="shortcut icon" href="{{ media }}/favicon.ico">
+	{% if (node?.css): %}
+	<link rel="stylesheet" href="{{ resource }}/{{ node.css }}">
+	{% endif %}
+	{% if (css): %}
+	<style title="text/css">{{ css }}</style>
+	{% endif %}
+	<script src="{{ media }}/js/jquery.min.js?v={{ version.luciversion }}"></script>
+	<script src="{{ media }}/js/design.js?v={{ version.luciversion }}"></script>
+</head>
+<body class="lang_{{ dispatcher.lang }}{% if (dispatched?.title): %} {{ striptags(dispatched.title) }}{% endif %}{% if (ctx.authsession): %} logged-in{% endif %}">
+<script>
+(function(){var h=document.documentElement,t=h.getAttribute('data-theme');if(!t)return;var p=h.getAttribute('data-theme-pref'),b=document.body,dm=t==='dark'?'true':'false';b.setAttribute('data-theme',t);b.setAttribute('theme',p==='auto'?'normal':t);b.setAttribute('data-quickstart-theme',t);b.setAttribute('data-darkmode',dm);})();
+</script>
+{% if (!blank_page): %}
+<header>
+<style>:root { --vssrBottom: {{ navbar == 'display' ? '50px' : '0px' }}; }</style>
+<div class="navbar"{% if (navbar != 'display'): %} style="display: none;"{% endif %}>
+	<a href="/cgi-bin/luci/admin/status/overview"><img src="{{ media }}/images/home.png" /></a>
+	{% if (navbar_proxy == 'openclash'): %}
+	<a href="/cgi-bin/luci/admin/services/{{ navbar_proxy }}"><img src="{{ media }}/images/{{ navbar_proxy }}.png" /></a>
+	{% else %}
+	<a href="/cgi-bin/luci/admin/services/{{ navbar_proxy }}"><img src="{{ media }}/images/ssr.png" /></a>
+	{% endif %}
+	<a href="/cgi-bin/luci/admin/network/network"><img src="{{ media }}/images/link.png" /></a>
+	<a href="/cgi-bin/luci/admin/status/realtime"><img src="{{ media }}/images/rank.png" /></a>
+	<a href="/cgi-bin/luci/admin/system/admin"><img src="{{ media }}/images/user.png" /></a>
+</div>
+<div class="container">
+	<span class="showSide"></span>
+	<a class="brand" href="#">{{ hostname }}</a>
+	<div class="pull-right">
+		<span id="indicators"></span>
+		<span id="xhr_poll_status" style="display:none" onclick="XHR.running() ? XHR.halt() : XHR.run()">
+			<span class="label success" id="xhr_poll_status_on"><span id="refresh_on" class="mobile-hide">&#xe6b9;</span></span>
+			<span class="label" id="xhr_poll_status_off" style="display:none"><span id="refresh_off" class="mobile-hide">&#xe6b9;</span></span>
+		</span>
+	</div>
+</div>
+</header>
+<div class="main">
+	<div class="main-left">
+		<ul class="nav" id="topmenu"></ul>
+	</div>
+	<div class="main-right">
+		<div class="darkMask"></div>
+		<div id="maincontent">
+			<div class="container">
+				<div id="tabmenu" style="display:none"></div>
+				{% if (getuid() == 0 && getspnam('root')?.pwdp === ''): %}
+				<div class="alert-message warning">
+					<h4>{{ _('No password set!') }}</h4>
+					{{ _('There is no password set on this router. Please configure a root password to protect the web interface and enable SSH.') }}<br>
+					<a href="{{ dispatcher.build_url('admin/system/admin') }}">{{ _('Go to password configuration...') }}</a>
+				</div>
+				{% endif %}
+				<script>
+					var luciLocation = {{ ctx.path }};
+				</script>
+				<script src="{{ media }}/js/script.js?v={{ version.luciversion }}"></script>
+{% endif %}
