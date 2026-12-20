@@ -57,15 +57,6 @@ body[data-theme="light"] {
 	--logo_color: #1f2729 !important;
 	color: #2a3234;
 }
-/* belt-and-braces: any element still inheriting the faint grey */
-html[data-theme="light"] body,
-html[data-theme="light"] .main-left,
-html[data-theme="light"] .main-right,
-html[data-theme="light"] .section,
-html[data-theme="light"] td,
-html[data-theme="light"] th,
-html[data-theme="light"] p,
-html[data-theme="light"] span { color: #2a3234; }
 
 /* --- 0c. LEGIBLE ACCENT-AS-TEXT (light mode) ------------------------------
    The stock theme paints nav links, h1/h2/h3 and active tabs with
@@ -73,21 +64,11 @@ html[data-theme="light"] span { color: #2a3234; }
    Keep the bright teal for backgrounds/borders, but use a darker ink
    wherever it is used as TEXT. Covers both the source selectors and the
    minified device selectors. */
-html[data-theme="light"] .main>.main-left>.nav>li a { color: var(--dp-accent-ink) !important; }
-html[data-theme="light"] h1,
-html[data-theme="light"] h2,
-html[data-theme="light"] h3 { color: var(--dp-accent-ink) !important; }
 html[data-theme="light"] .tabs>li[class~="active"]>a,
 html[data-theme="light"] .cbi-tabmenu>li[class~="cbi-tab"] a,
 html[data-theme="light"] #cbi-vsftpd .cbi-map-descr,
 html[data-theme="light"] .notice,
 html[data-theme="light"] #refresh_on { color: var(--dp-accent-ink) !important; }
-/* items sitting on the bright teal active/hover background need DARK ink
-   (white-on-teal is only 2.84:1; #10211f-on-teal is ~5:1) */
-html[data-theme="light"] .main>.main-left>.nav>.slide>.slide-menu>.active>a,
-html[data-theme="light"] .main>.main-left>.nav>.slide>.slide-menu>li:hover>a,
-html[data-theme="light"] .main>.main-left>.nav>.slide>.menu2:hover,
-html[data-theme="light"] .main>.main-left>.nav>li:hover { color: #0d2420 !important; }
 
 /* --- 1. global polish ---------------------------------------------------- */
 * { box-sizing: border-box; }
@@ -152,25 +133,12 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #3a3f45; backgro
 .main-left, .sidebar, #mainmenu {
 	background: var(--mainleftbgColor, var(--mainleftbgcolor, var(--dp-surface)));
 }
-.section, .panel, .cbi-section, .card {
-	border: 1px solid var(--dp-border) !important;
-	border-radius: var(--dp-radius) !important;
-	box-shadow: var(--dp-shadow);
-}
+/* The sidebar, cards, buttons and tables are styled by design-ui.css, which
+   is loaded after this file. */
 
-/* nav */
-.navbar a, .main-left a, .sidebar a {
-	transition: background .18s var(--dp-ease), color .18s var(--dp-ease), transform .18s var(--dp-ease);
-	border-radius: var(--dp-radius-sm);
-}
-.navbar a:hover, .main-left a:hover, .sidebar a:hover {
-	background: rgba(94, 166, 155, .10);
-}
-/* hover transforms only on devices with a real hover pointer; on touch they
-   leave a "stuck" highlighted state after tap */
-@media (hover: hover) {
-	.navbar a:hover, .main-left a:hover, .sidebar a:hover { transform: translateX(2px); }
-}
+/* bottom icon bar (phones and tablets) */
+.navbar a { transition: background .18s var(--dp-ease); }
+.navbar a:hover { background: rgba(94, 166, 155, .10); }
 
 /* inputs & buttons */
 input[type=text], input[type=password], input[type=number], select, textarea {
@@ -180,24 +148,8 @@ input[type=text], input[type=password], input[type=number], select, textarea {
 input:focus, select:focus, textarea:focus {
 	border-color: var(--dp-accent) !important;
 }
-.btn, button.cbi-button, .cbi-button {
-	border-radius: var(--dp-radius-sm) !important;
-	transition: background .18s var(--dp-ease), transform .1s var(--dp-ease), box-shadow .18s var(--dp-ease);
-}
-.btn:active, button.cbi-button:active, .cbi-button:active { transform: translateY(1px); }
-.btn.primary, .cbi-button-action, .btn.cbi-button-action {
-	background: var(--dp-accent) !important;
-	color: #fff !important;
-	border-color: var(--dp-accent) !important;
-}
-.btn.primary:hover, .cbi-button-action:hover { background: var(--dp-accent-strong) !important; }
-
 /* tables */
-table { border-collapse: separate; border-spacing: 0; }
-th, td { border-color: var(--dp-border) !important; }
-thead th { background: var(--dp-surface-2) !important; }
-tbody tr { transition: background .15s var(--dp-ease); }
-tbody tr:hover { background: rgba(94, 166, 155, .07) !important; }
+table { border-collapse: collapse; }
 
 /* tabs / alerts / progress */
 .tabs li a, .cbi-tab, .cbi-tab-disabled { border-radius: var(--dp-radius-sm) var(--dp-radius-sm) 0 0; }
@@ -299,20 +251,13 @@ html[data-theme="dark"] body[data-theme="dark"] {
 html[data-theme="dark"] [style*="background:#000"],
 html[data-theme="dark"] [style*="background-color:#000"],
 html[data-theme="dark"] [style*="background: #000"],
-html[data-theme="dark"] .main-left,
-html[data-theme="dark"] .main-right,
-html[data-theme="dark"] #maincontent {
-	background-color: #16181b !important;
-}
 html[data-theme="dark"] body,
 html[data-theme="dark"] html { background-color: #101113 !important; }
 
-/* force readable text on any element the base theme paints near-black-on-black */
-html[data-theme="dark"] .ifacebox,
-html[data-theme="dark"] .ifacebox *,
-html[data-theme="dark"] [class*="ifacebox"] * { color: #eceff1 !important; }
-html[data-theme="dark"] .badge,
-html[data-theme="dark"] .label { color: #eceff1 !important; }
+/* Readable text on the near-black containers the base theme paints in dark
+   mode: design-ui.css sets every foreground from --dp-text / --dp-text-dim,
+   which already switch with the theme, so no per-element forcing is needed
+   here (forcing one colour also flattened the chips and badges). */
 
 /* --- 4. quickstart compatibility ---------------------------------------- */
 #app { min-height: 60vh; }
@@ -433,9 +378,9 @@ html[data-theme="dark"] .graph-bg { background: var(--dp-surface) !important; }
 /* openclash links / stats */
 html[data-theme="dark"] .mihomo-link,
 html[data-theme="dark"] .oc a,
-html[data-theme="dark"] a[href*="skk.moe"] { color: #7cb0ff !important; }
+html[data-theme="dark"] a[href*="skk.moe"] { color: #8fd3c8 !important; }
 html[data-theme="light"] .mihomo-link,
-html[data-theme="light"] a[href*="skk.moe"] { color: #1d4ed8 !important; }
+html[data-theme="light"] a[href*="skk.moe"] { color: #2f6f64 !important; }
 html[data-theme="light"] .stat-num { color: #047857 !important; }
 html[data-theme="dark"] .stat-num { color: #34d399 !important; }
 /* openclash dashboard button — override plugin CSS with max specificity */
@@ -448,9 +393,9 @@ button.dashboard-btn {
 }
 /* passwall / openclash JS links (javascript:void(0)) — force legible link ink */
 html[data-theme="light"] a[href^="javascript:"],
-html[data-theme="light"] a[onclick] { color: #1d4ed8 !important; }
+html[data-theme="light"] a[onclick] { color: #2f6f64 !important; }
 html[data-theme="dark"] a[href^="javascript:"],
-html[data-theme="dark"] a[onclick] { color: #7cb0ff !important; }
+html[data-theme="dark"] a[onclick] { color: #8fd3c8 !important; }
 /* passwall / ssr red warnings: inline style AND the legacy color="red" attribute.
    Pure #f00 is ~4:1 — too dim; use a legible red in each mode. */
 html[data-theme="dark"] [style*="color:red"],
@@ -472,8 +417,6 @@ html[data-theme="light"] .cbi-map-descr { color: var(--dp-text) !important; }
 html[data-theme="dark"] code { color: #a5d6ff !important; }
 
 /* zone badges / network iface boxes */
-.zonebadge, .ifacebox { border-radius: var(--dp-radius-sm) !important; }
-
 /* wide plugin tables / dashboards */
 body.logged-in #maincontent .table,
 body.logged-in #view .table { width: 100%; max-width: 100%; }

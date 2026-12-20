@@ -1,21 +1,25 @@
 # luci-theme-design · 美化 / 三态 / 兼容改造
 
-## 当前状态（工作区 r13）
+## 当前状态（r14）
 
-- 设备：`192.168.2.1`（qualcommax/ipq60xx，APK 格式），主题 = `/luci-static/design`
-- 设备上刷的是含 r12 的固件（12-20 编译），r12 有全站页面卡死的问题，见下方 r13 一节
-- 打包：`make package/luci-theme-design/compile V=s`，产物在 `bin/packages/aarch64_cortex-a53/base/`。
-  r12 已于 12-19 打好并复制到 `dist/`
-- 装机（在仓库根目录执行，会要设备密码）：
+- 设备：`192.168.2.1`（JDCloud RE-CS-02，aarch64，APK 格式，LuCI 26 的 ucode 调度器），主题 = `/luci-static/design`
+- 设备上装的是 r14（12-21 通过 SSH 更新；r14 重做了登录后内页的样式，见下方 r14 一节），
+  和仓库里 `25.12-nss` 的主题一致
+- 打包：先 `make package/luci-theme-design/clean`，再 `make package/luci-theme-design/compile V=s`，
+  产物在 `bin/packages/aarch64_cortex-a53/base/`，r14 也复制了一份到 `dist/`
+- 装机（在仓库根目录执行）。设备的 SSH 没有开 sftp，`scp` 会失败，用管道传文件：
   ```bash
-  scp bin/packages/aarch64_cortex-a53/base/luci-theme-design-5.8.0.20240106-r12.apk root@192.168.2.1:/tmp/
-  ssh root@192.168.2.1 "apk add --allow-untrusted /tmp/luci-theme-design-5.8.0.20240106-r12.apk && uci set luci.main.mediaurlbase=/luci-static/design && uci commit luci"
+  ssh root@192.168.2.1 "cat > /tmp/luci-theme-design-5.8.0.20240106-r14.apk" < dist/luci-theme-design-5.8.0.20240106-r14.apk
+  ```
+  ```bash
+  ssh root@192.168.2.1 "apk add --allow-untrusted /tmp/luci-theme-design-5.8.0.20240106-r14.apk"
   ```
 - 装完如果看到的还是别的主题，先看设备上生效的主题路径：
   ```bash
   ssh root@192.168.2.1 "uci get luci.main.mediaurlbase"
   ```
   应该是 `/luci-static/design`。如果刚改过去又被改回别的主题，说明设备上有脚本在强制别的主题，要先把它找出来。
+- 主题的样式和脚本在浏览器里按版本号缓存，版本号取自包数据库的修改时间，升级主题后浏览器会自动取新文件，不用清缓存。
 
 ## 这次修了什么（r4 → r9）
 
@@ -47,15 +51,17 @@
 
 | 文件 | 说明 |
 |---|---|
-| `ucode/template/themes/design/header.ut`、`footer.ut` | **r12 新增** LuCI 26 的 ucode 页壳 |
-| `htdocs/luci-static/resources/menu-design.js` | **r12 新增** 客户端侧栏菜单、标签、面包屑 |
-| `htdocs/luci-static/design/js/script.js` | 菜单交互；r12 改成事件委托，并在菜单就绪后标记当前节点 |
+| `ucode/template/themes/design/header.ut`、`footer.ut` | **r12 新增** LuCI 26 的 ucode 页壳；r14 加载 `design-ui.css`，主题文件改用包数据库时间做缓存版本 |
+| `ucode/template/themes/design/sysauth.ut` | **r13 新增** 自带样式的登录页 |
+| `htdocs/luci-static/design/css/design-ui.css` | **r14 新增** 登录后内页的视觉系统，最后加载，决定内页长什么样 |
+| `htdocs/luci-static/resources/menu-design.js` | **r12 新增** 客户端侧栏菜单、标签、面包屑；r14 加分区图标，并直接标出当前子页面 |
+| `htdocs/luci-static/design/js/script.js` | 菜单交互；r12 改成事件委托，并在菜单就绪后标记当前节点；r14 抽屉开合时切换 `body.nav-open` |
 | `htdocs/luci-static/design/js/theme.js` | 三态 + 插件桥接；r12 与 quickstart 主题选择器共用偏好 |
-| `htdocs/luci-static/design/css/design-plus.css` | 对比度 / 布局 / 插件覆盖；r12 加主题选择器菜单样式 |
-| `htdocs/luci-static/design/css/design-luci26-compat.css` | r11 新增，LuCI26 控件兼容 |
+| `htdocs/luci-static/design/css/design-plus.css` | 对比度 / 布局 / 插件覆盖；r12 加主题选择器菜单样式；r14 去掉两条强制文字色的规则 |
+| `htdocs/luci-static/design/css/design-luci26-compat.css` | r11 新增，LuCI26 控件兼容；r14 修了下拉框两个指示符号同时显示 |
 | `luasrc/view/themes/design/header.htm`、`footer.htm` | 旧版 Lua 调度器用的页壳（r8、r11 的修改在这里） |
 | `.backup/` | 原文件备份 |
-| `dist/*.apk` | r9、r11、r12 的包 |
+| `dist/*.apk` | r9、r11、r12、r13、r14 的包 |
 
 
 ### r7 —— 全页面 × 全模式 WCAG 对比度系统审计（本轮核心）
@@ -128,6 +134,84 @@ CBI view 无法实例化。
    MutationObserver 桥接改为纯发散检查（自证无环）。
 
 r10 已并入 r11 和 r12 的包。
+
+### r14 —— 重做登录后内页的样式（12-21）
+
+现象（r13 真机）：登录页已经正常，内页“好难看、有点错乱”。
+
+怎么查的：之前只在手写的样板页里核对样式，样板页和真实页面的结构并不一样，所以没发现。
+这一轮在本地搭了一个环境：把构建目录里真实的 LuCI 页面脚本（`luci-base`、状态、系统、网络、防火墙、软件包等）
+放进浏览器跑，后端数据用预设值代替。看到的就是真实页面的 DOM，一共跑通了 30 多页。
+
+根因：原版 `style.css` 是给很老的 LuCI 写的，和 LuCI 26 的页面对不上，比较明显的有：
+
+1. 所有 `.label` 都被绝对定位到页面右上角。状态页每个信息块标题旁的“隐藏 / 显示”按钮、
+   无线页的状态标签因此全飞到右上角叠在一起。
+2. `.ifacebox-body strong { font-size: 0 !important }` 把接口卡片里的字段名去掉了，只剩一列值。
+3. 没有卡片：`fieldset.cbi-section` 只有一圈边框，`div.cbi-section`（状态页的信息块、表格分区、标签页面板）
+   什么底都没有，内容直接浮在灰色背景上。
+4. 表格单元被强制居中，单元格里的 `.cbi-value-field` 被写死成 20% 宽，行里的按钮高度不一，
+   隔行加底色；按钮有蓝、紫、灰、青好几种颜色。
+5. 下拉框的“展开”和“更多”两个符号同时显示；手机上打开侧栏后汉堡按钮消失，只能点遮罩关闭。
+
+修复（新文件 `design-ui.css`，在原版三份样式表之后加载，内页的外观全部由它决定）：
+
+- **卡片**：每个分区是一张白色圆角卡片，标题和说明在卡片内。标签页面板只有在不含别的分区时才自己当卡片。
+- **按钮**：每页只有一个实心按钮（“保存并应用”）；“保存”“添加”是浅青底；
+  编辑、重启、扫描这类是文字按钮；“删除”“重置”是红字或红框；表格行里的按钮统一 30px 高。
+- **表格**：`.table / .tr / .td / .th` 用真正的表格布局（LuCI 的 div 网格表和原生表一致），
+  表头小字灰色，行之间用细线，悬停有浅色底。
+- **标签**：`.label` 回到它所在的内容里，做成小胶囊。
+- **接口卡片**：字段名（灰色）和值一起显示，图标加深，状态页的端口磁贴带上区域色条。
+- **侧栏**：分区前加线性图标和展开箭头；当前分区用青色文字（收起时也认得出），当前页面用浅青色胶囊，不再两个高亮叠在一起。
+- **主题切换按钮**移到右上角状态栏：原来在右下角，会盖住短页面的“保存并应用”。
+- **弹窗**的遮罩盖住侧栏和顶栏（原来侧栏在遮罩之上）。
+- **下拉框**只显示该显示的符号；表单里的下拉框宽度随内容，不再一律撑满。
+- **手机**：侧栏抽屉收起后不再留一条 20px 的白边盖住内容左缘（主题给所有元素用了
+  `box-sizing: border-box`，宽度为 0 时内边距还在）；抽屉打开时汉堡按钮保留；
+  复选框那一行的标签靠左。
+- `design-plus.css` 去掉两条强制文字色的规则（浅色下把所有 `span / td / p` 刷成深色、
+  深色下把接口卡片和标签全部刷成浅色），文字颜色统一由 `design-ui.css` 决定。
+- **缓存版本**：主题的样式和脚本原来用 LuCI 自己的版本号做缓存标识，这个号在主题升级时不变，
+  浏览器会继续用旧文件。现在改用包数据库的修改时间（和 LuCI 自己对 `luci.js` 的做法一致），升级后自动取新文件。
+- **打包不再压缩 CSS**：构建规则（`luci.mk`）默认用 csstidy 压缩 CSS。它会把 `calc(var(--x) + 26px)`
+  这样的值从内层右括号后面截断，r14 的 `.main` 内边距因此变成了 `calc(var(--dp-top-h)`，是无效值——
+  装到设备上内容会顶到侧栏和顶栏下面。本地验证用的是源文件，所以没发现，是打包后把包里的文件和源文件对比才看出来的。
+  主题包现在在 `Makefile` 里设了 `LUCI_MINIFY_CSS:=0`，样式表原样打包（四份加起来约 140 KB）。
+  r13 及之前的样式表里没有这种写法，不受影响。
+
+验证（本地真实页面环境，窗口 1444 宽）：
+
+- 状态概览、路由、进程、连接、系统、密码、启动项、备份与更新、计划任务、重启、SSH、挂载点、LED、
+  软件包、接口、无线、DHCP、DNS、静态路由、诊断、交换机、防火墙三个分区、CPufreq、终端、OpenList：
+  页面脚本零报错，没有横向溢出。
+- 浅色、深色各看一遍；窗口 1100 宽看系统页。
+- 手机宽度（390px）看状态页、系统页、接口页、无线页、防火墙页，表单行变上下排，侧栏是抽屉，
+  打开和收起都试过；平板宽度（768px）看接口页，底部是图标栏。
+- 端口转发的“添加”弹窗、主题按钮、下拉框、侧栏展开 / 收起都实际操作过。
+
+r14 包（335089 B，61 个文件）：
+
+- 包里的四份样式表和源文件逐字节一致（关闭压缩后）；四个脚本压缩后语法通过
+- 把验证环境指到包里的文件再跑 25 个页面：页面脚本零报错、无横向溢出，侧栏图标正常
+
+真机验证（12-21，通过 SSH 更新 r14 之后）：
+
+- `apk add` 从 r13 升级到 r14；主题仍是 `/luci-static/design`；uhttpd、rpcd 没有重启
+- 设备通过 HTTP 提供的 8 个主题文件（4 份样式、3 个脚本、菜单脚本）和包里的文件逐一比对哈希，一致
+- 登录页仍由主题的登录模板渲染；主题文件的版本号是 `1797789484`（包数据库的修改时间），
+  LuCI 自己的脚本还是 `26.309`，和预期一致
+- 在设备上用它自带的 `ucode` 解释器把装上去的 `header.ut` 渲染了一遍
+  （调度器传给模板的变量用预设值代替，`ubus`、`uci` 用真实的）：没有报错，
+  8 个主题文件都带上了新的版本号。模板要按 `-T`（模板模式）编译，直接 `ucode -c` 会把 `{#` 当成语法错误
+- 登录后的页面在浏览器里的效果我看不到，需要你过一遍
+
+没能验证的：
+
+- 用 Lua 控制器 + CBI 的插件页（OpenClash、PassWall 2、AppFilter）在本地跑不起来，
+  它们的页面是服务端生成的，用的是同一套 `cbi-value / cbi-section / cbi-button` 类名，按这套样式走，
+  但没有实际看过。
+- 真机上登录后的页面我看不到（拿不到登录会话），需要你过一遍，重点看上面这三个插件。
 
 ### r13 —— 修复“页面卡死”，重做登录页（12-20）
 
@@ -248,8 +332,9 @@ jsview 页（软件包、新版应用页）渲染异常；另缺官方主题的 
 
 ## 主题切换
 
-右下角圆形按钮点击循环：`白天 / 夜间 / 跟随系统`，选择存入 localStorage。
-首页有 quickstart 主题选择器时，右下角按钮会隐藏，改用它右上角的菜单（r12）。
+登录后的页面，右上角的胶囊按钮点击循环：`白天 / 夜间 / 跟随系统`，选择存入 localStorage。
+首页有 quickstart 主题选择器时，这个按钮会隐藏，改用它自己的菜单（r12）。
+登录页的切换按钮在表单的右上角（r13）。
 
 ## 构建环境
 

@@ -135,16 +135,19 @@ body.logged-in #view {
 .cbi-dropdown[open] > ul.dropdown > li { border-bottom: 1px solid var(--lc-line); }
 .cbi-dropdown[open] > ul.dropdown > li:last-child { border-bottom: none; }
 .cbi-dropdown[disabled] { opacity: .5; pointer-events: none; }
+/* shown by the multiple / open attribute rules above, and laid out here;
+   forcing display: flex made both appear at once */
 .cbi-dropdown > .open,
 .cbi-dropdown > .more {
 	flex-grow: 0;
 	flex-shrink: 0;
-	display: flex;
 	align-items: center;
 	justify-content: center;
 	line-height: 2em;
 	padding: 0 .35em;
 }
+.cbi-dropdown[multiple][open] > .open,
+.cbi-dropdown.btn[open] > .open { display: flex; }
 
 /* ----- dynlist / modern inputs ------------------------------------------- */
 .cbi-dynlist {

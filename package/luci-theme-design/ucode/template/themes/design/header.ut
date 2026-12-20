@@ -23,6 +23,11 @@
 
 	const uci_theme = (mode == 'normal') ? 'light' : mode;
 
+	/* LuCI's own version never changes between theme releases, so it cannot
+	   version the theme's files in the browser cache. The package database
+	   changes with every installed or upgraded package — including this one. */
+	const asset_version = pkgs_update_time ?? version.luciversion;
+
 	http.prepare_content('text/html; charset=UTF-8');
 -%}
 <!DOCTYPE html>
@@ -41,14 +46,15 @@
 	<link rel="apple-touch-icon" href="{{ media }}/images/apple-touch-icon.png">
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="mobile-web-app-capable" content="yes">
-	<link rel="stylesheet" href="{{ media }}/css/style.css?v={{ version.luciversion }}">
-	<link rel="stylesheet" href="{{ media }}/css/design-plus.css?v={{ version.luciversion }}">
-	<link rel="stylesheet" href="{{ media }}/css/design-luci26-compat.css?v={{ version.luciversion }}">
+	<link rel="stylesheet" href="{{ media }}/css/style.css?v={{ asset_version }}">
+	<link rel="stylesheet" href="{{ media }}/css/design-plus.css?v={{ asset_version }}">
+	<link rel="stylesheet" href="{{ media }}/css/design-luci26-compat.css?v={{ asset_version }}">
+	<link rel="stylesheet" href="{{ media }}/css/design-ui.css?v={{ asset_version }}">
 	<meta name="theme-color" content="#f1f4f5">
 	<script>window.__designUciMode = "{{ uci_theme }}";</script>
 	<script src="{{ dispatcher.build_url('admin', 'translations', dispatcher.lang) }}?v={{ version.luciversion }}"></script>
 	<script src="{{ resource }}/cbi.js?v={{ version.luciversion }}"></script>
-	<script src="{{ media }}/js/theme.js?v={{ version.luciversion }}"></script>
+	<script src="{{ media }}/js/theme.js?v={{ asset_version }}"></script>
 	<link rel="shortcut icon" href="{{ media }}/favicon.ico">
 	{% if (node?.css): %}
 	<link rel="stylesheet" href="{{ resource }}/{{ node.css }}">
@@ -56,8 +62,8 @@
 	{% if (css): %}
 	<style title="text/css">{{ css }}</style>
 	{% endif %}
-	<script src="{{ media }}/js/jquery.min.js?v={{ version.luciversion }}"></script>
-	<script src="{{ media }}/js/design.js?v={{ version.luciversion }}"></script>
+	<script src="{{ media }}/js/jquery.min.js?v={{ asset_version }}"></script>
+	<script src="{{ media }}/js/design.js?v={{ asset_version }}"></script>
 </head>
 <body class="lang_{{ dispatcher.lang }}{% if (dispatched?.title): %} {{ striptags(dispatched.title) }}{% endif %}{% if (ctx.authsession): %} logged-in{% endif %}">
 <script>
@@ -108,5 +114,5 @@
 				<script>
 					var luciLocation = {{ ctx.path }};
 				</script>
-				<script src="{{ media }}/js/script.js?v={{ version.luciversion }}"></script>
+				<script src="{{ media }}/js/script.js?v={{ asset_version }}"></script>
 {% endif %}

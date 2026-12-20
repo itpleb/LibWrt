@@ -51,7 +51,7 @@
 	<title>{{ striptags(hostname) }} · {{ _('Authorization Required') }}</title>
 	<link rel="icon" href="{{ media }}/favicon.ico">
 	<script>window.__designUciMode = "{{ uci_theme }}";</script>
-	<script src="{{ media }}/js/theme.js?v={{ version.luciversion }}"></script>
+	<script src="{{ media }}/js/theme.js?v={{ pkgs_update_time ?? version.luciversion }}"></script>
 	<style>
 body.dl-body{
 	--dl-bg:#f1f4f5;

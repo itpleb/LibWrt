@@ -149,9 +149,10 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-touch-fullscreen" content="yes" /> 
-    <link rel="stylesheet" href="<%=media%>/css/style.css?v=<%= ver.luciversion %>">
-	<link rel="stylesheet" href="<%=media%>/css/design-plus.css?v=<%= ver.luciversion %>">
-	<link rel="stylesheet" href="<%=media%>/css/design-luci26-compat.css?v=<%= ver.luciversion %>">
+    <link rel="stylesheet" href="<%=media%>/css/style.css?v=<%= (pkgs_update_time or ver.luciversion) %>">
+	<link rel="stylesheet" href="<%=media%>/css/design-plus.css?v=<%= (pkgs_update_time or ver.luciversion) %>">
+	<link rel="stylesheet" href="<%=media%>/css/design-luci26-compat.css?v=<%= (pkgs_update_time or ver.luciversion) %>">
+	<link rel="stylesheet" href="<%=media%>/css/design-ui.css?v=<%= (pkgs_update_time or ver.luciversion) %>">
 	<meta name="theme-color" content="#f1f4f5">
 	<!-- 三态主题控制器：默认浅色，避免系统深色导致界面全黑；同时兼容 quickstart -->
 	<script>window.__designUciMode = "<%= (mode == 'normal') and 'light' or mode %>";</script>
@@ -159,7 +160,7 @@
 	<script src="<%=luci.dispatcher.build_url('admin', 'translations', luci.i18n.context.lang)%>?v=<%= ver.luciversion %>"></script>
 	<!-- String.prototype.format etc.; must load before luci.js (injected by luci-base header.ut) -->
 	<script src="<%=resource%>/cbi.js?v=<%= ver.luciversion %>"></script>
-	<script src="<%=media%>/js/theme.js?v=<%= ver.luciversion %>"></script>
+	<script src="<%=media%>/js/theme.js?v=<%= (pkgs_update_time or ver.luciversion) %>"></script>
 
     <link rel="shortcut icon" href="<%=media%>/favicon.ico">
     <% if node and node.css then %>
@@ -170,8 +171,8 @@
             <%-= css %>
         </style>
     <% end -%>
-	<script src="<%=media%>/js/jquery.min.js?v=<%= ver.luciversion %>"></script>
-	<script src="<%=media%>/js/design.js?v=<%= ver.luciversion %>"></script>
+	<script src="<%=media%>/js/jquery.min.js?v=<%= (pkgs_update_time or ver.luciversion) %>"></script>
+	<script src="<%=media%>/js/design.js?v=<%= (pkgs_update_time or ver.luciversion) %>"></script>
 </head>
 
 <body class="lang_<%=luci.i18n.context.lang%> <%- if node then %><%= striptags( node.title ) %><%- end %> <% if luci.dispatcher.context.authsession then %>logged-in<% end %>">
@@ -322,4 +323,4 @@
             // thanks for Jo-Philipp Wich <jow@openwrt.org>
             var luciLocation = <%= luci.http.write_json(luci.dispatcher.context.path) %>;
     </script>  
-    <script src="<%=media%>/js/script.js?v=<%= ver.luciversion %>"></script>
+    <script src="<%=media%>/js/script.js?v=<%= (pkgs_update_time or ver.luciversion) %>"></script>
