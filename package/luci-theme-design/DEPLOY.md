@@ -1,32 +1,32 @@
 # luci-theme-design · 美化 / 三态 / 兼容改造
 
-## 当前状态（r15）
+## 当前状态（r16）
 
 - 设备：`192.168.2.1`（JDCloud RE-CS-02，aarch64，APK 格式，LuCI 26 的 ucode 调度器），主题 = `/luci-static/design`
-- 仓库里的主题是 r15：整体按 1Panel 的风格重做，内页和登录页都是（见下方 r15 一节）。
-  设备状态：设备上是 r15（12-30 你执行了下面的四条命令，从 r14 升级；我从网页核对过，
-  结果记在 r15 一节的“真机”）。安装命令由你自己执行（12-30 你说“你把命令给我，我来执行”）。
+- 仓库里的主题是 r16：在 r15 的基础上去掉了宽屏上左右两边的大块空白（见下方 r16 一节）；
+  r15 是整体按 1Panel 的风格重做的版本（见 r15 一节）。
+  设备状态：设备上是 r16（12-30 23:13 你执行了下面三条命令，从 r15 升级；我从网页核对过，见 r16 一节）。
+  安装命令由你自己执行（12-30 你说“你把命令给我，我来执行”）。
 - 打包：先 `make package/luci-theme-design/clean`，再 `make package/luci-theme-design/compile`，
   产物在 `bin/packages/aarch64_cortex-a53/base/`，r15 也复制了一份到 `dist/`
-- 装机（在仓库根目录执行，四条命令按顺序来）。设备的 SSH 只接受密码、没有开 sftp，`scp` 会失败，
-  文件用管道传。第 1 条打开一条保持一小时的通道并要一次密码，后面三条不用再输：
+- 装机（在仓库根目录执行，三条命令按顺序来）。设备的 SSH 只接受密码、没有开 sftp，`scp` 会失败，
+  文件用管道传。第 1 条打开一条保持一小时的通道并要一次密码，后面两条不用再输
+  （通道还开着的话，第 1 条直接通过，不会再问密码）：
   ```bash
-  ssh -fN -o ControlMaster=yes -o ControlPath=/tmp/libwrt-ssh-root -o ControlPersist=3600 root@192.168.2.1
+  ssh -fN -o ControlMaster=auto -o ControlPath=/tmp/libwrt-ssh-root -o ControlPersist=3600 root@192.168.2.1
   ```
   ```bash
-  ssh -o ControlPath=/tmp/libwrt-ssh-root root@192.168.2.1 "cat > /tmp/r15-sysauth.ut" < tmp/sysauth-wrap.ut && ssh -o ControlPath=/tmp/libwrt-ssh-root root@192.168.2.1 "ucode -T -R '/usr/share/ucode/luci/*.uc' /tmp/r15-sysauth.ut > /tmp/r15-login.html 2>&1 && grep -q 'class=\"dl-box\"' /tmp/r15-login.html && echo template-ok || echo TEMPLATE-FAILED"
-  ```
-  第 2 条先用路由器自带的 `ucode` 把登录页模板渲染一遍（`tmp/sysauth-wrap.ut` 是给模板加了一段前缀、补上调度器传入的变量的副本，不进版本库），
-  打印 `template-ok` 说明通过。打印 `TEMPLATE-FAILED` 时什么都还没装，先看 `/tmp/r15-login.html` 里的报错再决定：
-  12-30 实际执行时这一条打印的就是 `TEMPLATE-FAILED`，而登录页模板本身没有问题（装上以后由调度器渲染是正常的），
-  是这条离线检查的写法在路由器上跑不通，原因还没有查清。所以它现在只能当参考，不能当成“模板一定坏了”。
-  ```bash
-  ssh -o ControlPath=/tmp/libwrt-ssh-root root@192.168.2.1 "cat > /tmp/luci-theme-design-5.8.0.20240106-r15.apk" < dist/luci-theme-design-5.8.0.20240106-r15.apk && ssh -o ControlPath=/tmp/libwrt-ssh-root root@192.168.2.1 "apk add --allow-untrusted /tmp/luci-theme-design-5.8.0.20240106-r15.apk"
+  ssh -o ControlPath=/tmp/libwrt-ssh-root root@192.168.2.1 "cat > /tmp/luci-theme-design-5.8.0.20240106-r16.apk" < dist/luci-theme-design-5.8.0.20240106-r16.apk && ssh -o ControlPath=/tmp/libwrt-ssh-root root@192.168.2.1 "apk add --allow-untrusted /tmp/luci-theme-design-5.8.0.20240106-r16.apk"
   ```
   ```bash
   ssh -o ControlPath=/tmp/libwrt-ssh-root root@192.168.2.1 "apk list --installed | grep luci-theme-design; uci get luci.main.mediaurlbase"
   ```
-  最后一条应该打印带 `-r15` 的版本号和 `/luci-static/design`。
+  最后一条应该打印带 `-r16` 的版本号和 `/luci-static/design`。
+- 换版本时把上面三条里的 `r16` 换成新的版本号。登录页模板有改动时，装之前最好先在路由器上把它渲染一遍：
+  给模板加一段前缀补上调度器传入的变量（像 `tmp/sysauth-wrap.ut` 那样，不进版本库），传上去后执行
+  `ucode -T -R '/usr/share/ucode/luci/*.uc' 文件`。12-30 装 r15 时这条检查打印过 `TEMPLATE-FAILED`，
+  而模板本身没有问题（装上以后由调度器渲染正常），是这条离线检查的写法在路由器上跑不通，原因还没有查清，
+  所以它的结果只能当参考。r16 没有改模板。
 - 装完如果看到的还是别的主题，先看设备上生效的主题路径：
   ```bash
   ssh root@192.168.2.1 "uci get luci.main.mediaurlbase"
@@ -148,6 +148,46 @@ CBI view 无法实例化。
    MutationObserver 桥接改为纯发散检查（自证无环）。
 
 r10 已并入 r11 和 r12 的包。
+
+### r16 —— 去掉宽屏上两边的大块空白（12-30）
+
+现象（r15 真机截图，窗口约 2300px 宽）：你说“样式还是跟 1panel 还有很大的差别”“你看两边空白太多”。
+侧栏和第一张卡片之间、卡片和窗口右边之间各空出一大块。
+
+原因：r15 给内容区设了最大宽度 1760px 并居中。窗口比它宽时多出来的宽度平分到左右两边，2300px 的窗口里各空出 180px。
+1Panel 的内容区是铺满的，这是 r15 里和 1Panel 不一致、又最显眼的一处。
+
+改法（都在 `design-ui.css`）：
+
+- **内容区铺满**：去掉最大宽度，卡片从侧栏右侧 20px 一直排到窗口右边 20px。
+- **状态页分栏**：状态页是唯一由很多小块组成的一页。窗口宽于 1400px 时，“系统”占满一行，
+  “内存”和“存储”并排在下一行；宽于 2020px 时三块并排。后面的块（端口状态、网络、无线……）需要宽度，仍然占满一行。
+  窄窗口里还是一列。
+- **端口状态的小方块**：LuCI 把它们均分到等宽的列里再逐个居中，宽屏上一行全是空档。现在靠左排紧。
+- **页面标题做成 1Panel 顶部标签栏里的那个标签**：白底、蓝色细框，下面一条线通到内容区右边。
+  这是 1Panel 很有辨识度的一处，r15 没有。有同级页面标签的页面（防火墙）照旧显示那一排标签；
+  标题下面紧跟自己标签的页面（DHCP）保留标题为普通文字，免得两排标签叠在一起。
+
+没动的：表格内容仍然左对齐（路由器页面里长字符串多）；没有“已打开页面”的多标签（LuCI 没有这个机制）。
+
+验证（本地真实页面环境）：
+
+- 窗口 2300px：12 个页面逐个跑诊断，页面脚本零报错、没有横向溢出；状态页、系统页、防火墙页、软件包页截图看过。
+- 窗口 1444px、820px（平板）、390px（手机）：状态页、系统页、DHCP 页、DNS 页截图看过，手机和平板上标题标签正常，状态页是一列。
+- 文字对比度审计：状态页、系统页、防火墙页、DHCP 页、DNS 页、备份与更新页，浅色和深色都达标。
+
+r16 包（345559 B，62 个文件，`dist/` 里有一份，sha256 `ccb51d3c8fd3a8fbe4fa3ec1c78fa59749e1e8f9d744b7a5388d17b50fcdfc6c`）：
+
+- 包里的四份样式表、三个脚本、菜单脚本、三份 ucode 模板和旧版 Lua 页头都和源文件逐字节一致；脚本压缩后语法通过
+- 把验证环境指到包里的文件再跑：状态页（2300px 宽）零报错、无溢出；系统页的截图和用源文件时逐像素相同
+
+真机（12-30 23:13，你执行了开头“装机”一节的三条命令之后，我从网页核对，没有登录）：
+
+- 设备提供的 12 个主题文件（四份样式表、三个脚本、菜单脚本、插画、图标、favicon、manifest）
+  和 r16 包里的文件逐一比对哈希，全部一致；主题文件的版本号是 `1798643607`
+- 提供的样式表里有 r16 的规则（内容区铺满、标题标签、状态页分栏）
+- 登录页照常由主题模板渲染（r16 没有改模板）
+- 登录后的页面效果我看不到，需要你刷新后看
 
 ### r15 —— 按 1Panel 的风格重做（12-25）
 

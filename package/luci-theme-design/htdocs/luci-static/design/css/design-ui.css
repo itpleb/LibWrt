@@ -34,7 +34,7 @@
 	--dp-rail-active: #ffffff;
 	--dp-rail-hover: rgba(255, 255, 255, .55);
 	--dp-rail-glow: 0 0 4px rgba(0, 94, 235, .1);
-	--dp-content-max: 1760px;
+	--dp-content-max: none;         /* the content fills the area beside the sidebar, as in 1Panel */
 	--dp-field-bg: #ffffff;
 	--dp-control-h: 32px;
 	--dp-control-h-sm: 24px;
@@ -659,6 +659,31 @@ html[data-theme="dark"] .main-left:hover::-webkit-scrollbar-thumb { background: 
 	letter-spacing: 0;
 	clear: none;
 }
+/* 1Panel keeps the open pages in a tab strip above the content. A LuCI page
+   with tabs of its own shows them there (#tabmenu, below); any other page
+   shows its title as that one tab: a white box with a blue edge standing on
+   a line that runs to the right edge of the content. The line is the parent's
+   background — the title is its first child — so nothing overflows. A view
+   that starts with tabs of its own right under its title (DHCP) keeps the
+   title as a heading, so the two strips do not stack. */
+#maincontent:not(:has(#tabmenu > .tabs)) :is(.container, .cbi-map):has(> h2[name="content"]):not(:has(> h2[name="content"] + .cbi-tabmenu)) {
+	background: linear-gradient(var(--dp-line-strong), var(--dp-line-strong)) 0 37px / 100% 1px no-repeat;
+}
+#maincontent:not(:has(#tabmenu > .tabs)) :is(.container, .cbi-map):not(:has(> h2[name="content"] + .cbi-tabmenu)) > h2[name="content"] {
+	display: inline-flex;
+	align-items: center;
+	box-sizing: border-box;
+	height: 38px;
+	margin: 0 0 10px;
+	padding: 0 16px 1px;
+	border: 1px solid var(--dp-accent);
+	border-radius: var(--dp-control-r) var(--dp-control-r) 0 0;
+	background: var(--dp-surface);
+	color: var(--dp-link);
+	font: 500 14px/1 var(--dp-font);
+	white-space: nowrap;
+	vertical-align: bottom;
+}
 #maincontent h3, .modal h3 { font: 500 16px/1.5 var(--dp-font); color: var(--dp-text); text-transform: none; }
 #maincontent h4, .modal h4 { font: 600 14px/1.5 var(--dp-font); color: var(--dp-text); text-transform: none; }
 .cbi-map { margin: 0; }
@@ -667,6 +692,32 @@ html[data-theme="dark"] .main-left:hover::-webkit-scrollbar-thumb { background: 
 	padding: 0;
 	font: 400 13px/1.6 var(--dp-font);
 	color: var(--dp-text-dim);
+}
+
+/* The status page is the one page made of many small blocks. On a wide
+   screen they form rows, as the cards of 1Panel's overview do, instead of
+   one long column: memory and storage beside each other under the system
+   card (from 1400px), the three side by side (from 2020px). The blocks after
+   them need the width — port tiles, interface boxes, tables — and keep it. */
+@media (min-width: 1400px) {
+	body.logged-in.node-status-overview #view {
+		display: grid !important;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 10px;
+	}
+	body.node-status-overview #view > .cbi-section {
+		grid-column: 1 / -1;
+		min-width: 0;
+		margin-bottom: 0 !important;
+	}
+	body.node-status-overview #view > .cbi-section:nth-child(2),
+	body.node-status-overview #view > .cbi-section:nth-child(3) { grid-column: auto; }
+	/* anything else a view puts here (a notice, a paragraph) keeps the width */
+	body.node-status-overview #view > :not(.cbi-section) { grid-column: 1 / -1; min-width: 0; }
+}
+@media (min-width: 2020px) {
+	body.logged-in.node-status-overview #view { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	body.node-status-overview #view > .cbi-section:nth-child(1) { grid-column: auto; }
 }
 
 /* tabs as 1Panel draws its page tabs: bordered cards in a strip; the open
@@ -1778,7 +1829,16 @@ html[data-theme="dark"] .ifacebox-head.active { border-bottom-color: transparent
 .ifacebox-body > img { display: block; margin: 6px auto 4px; }
 .ifacebox-body .ifacebadge, .ifacebox-body > div > .ifacebadge { margin: 8px auto 0; }
 .ifacebox-body .nowrap { white-space: nowrap; }
-/* the port tiles of the status page */
+/* the port tiles of the status page. LuCI deals them over equal columns and
+   centres each tile in its column, which on a wide card leaves a row of
+   holes; they are packed to the left instead */
+#maincontent .cbi-section [style*="grid-template-columns"] {
+	grid-template-columns: repeat(auto-fit, minmax(7.5rem, max-content)) !important;
+	justify-content: start !important;
+	justify-items: stretch !important;
+	gap: 10px !important;
+	text-align: left !important;
+}
 .cbi-section [style*="grid-template-columns"] > .ifacebox { margin: 0 !important; }
 .cbi-section [style*="grid-template-columns"] > .ifacebox > .ifacebox-body:last-child { padding-top: 8px; border-top: 1px solid var(--dp-line); }
 
