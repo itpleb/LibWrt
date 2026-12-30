@@ -50,7 +50,7 @@
 	<link rel="stylesheet" href="{{ media }}/css/design-plus.css?v={{ asset_version }}">
 	<link rel="stylesheet" href="{{ media }}/css/design-luci26-compat.css?v={{ asset_version }}">
 	<link rel="stylesheet" href="{{ media }}/css/design-ui.css?v={{ asset_version }}">
-	<meta name="theme-color" content="#f1f4f5">
+	<meta name="theme-color" content="#f4f4f4">
 	<script>window.__designUciMode = "{{ uci_theme }}";</script>
 	<script src="{{ dispatcher.build_url('admin', 'translations', dispatcher.lang) }}?v={{ version.luciversion }}"></script>
 	<script src="{{ resource }}/cbi.js?v={{ version.luciversion }}"></script>

@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 415" preserveAspectRatio="xMidYMid slice" role="img" aria-label="LibWrt">
+	<defs>
+		<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+			<stop offset="0" stop-color="#2a62f5"/>
+			<stop offset=".5" stop-color="#3a72f4"/>
+			<stop offset="1" stop-color="#6f9dfa"/>
+		</linearGradient>
+		<radialGradient id="glow" cx=".18" cy=".1" r=".9">
+			<stop offset="0" stop-color="#ffffff" stop-opacity=".2"/>
+			<stop offset=".6" stop-color="#ffffff" stop-opacity="0"/>
+		</radialGradient>
+		<linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+			<stop offset="0" stop-color="#7aa8ff"/>
+			<stop offset="1" stop-color="#2f66f0"/>
+		</linearGradient>
+		<linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#ffffff"/>
+			<stop offset="1" stop-color="#eef3fd"/>
+		</linearGradient>
+		<linearGradient id="curve" x1="0" y1="0" x2="1" y2="0">
+			<stop offset="0" stop-color="#005eeb"/>
+			<stop offset="1" stop-color="#7faef5"/>
+		</linearGradient>
+		<pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+			<path d="M28 0H0v28" fill="none" stroke="#ffffff" stroke-opacity=".14" stroke-width="1"/>
+		</pattern>
+		<filter id="lift" x="-40%" y="-40%" width="180%" height="200%">
+			<feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#0c2f86" flood-opacity=".38"/>
+		</filter>
+		<filter id="liftSoft" x="-40%" y="-40%" width="180%" height="200%">
+			<feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#0c2f86" flood-opacity=".26"/>
+		</filter>
+		<filter id="blur" x="-30%" y="-30%" width="160%" height="160%">
+			<feGaussianBlur stdDeviation="18"/>
+		</filter>
+		<!-- the mark of the theme: the arcs of a signal over an open ring -->
+		<g id="mark" fill="none" stroke-linecap="round">
+			<path d="M-17 3a17 17 0 1 0 34 0" stroke-width="4.5"/>
+			<path d="M0-2.5v9" stroke-width="4.5"/>
+			<path d="M-8-9a11.5 11.5 0 0 1 16 0" stroke-width="4.2"/>
+			<path d="M-14-15.5a20 20 0 0 1 28 0" stroke-width="4.2"/>
+		</g>
+	</defs>
+
+	<rect width="500" height="415" fill="url(#bg)"/>
+	<rect width="500" height="415" fill="url(#glow)"/>
+
+	<!-- a gridded plane behind the cards on the right -->
+	<g transform="translate(262 -40) rotate(-14)">
+		<rect x="0" y="0" width="330" height="420" rx="18" fill="url(#grid)"/>
+		<rect x="0" y="0" width="330" height="420" rx="18" fill="#ffffff" opacity=".06"/>
+	</g>
+
+	<!-- soft shadows the floating cards cast on the plane -->
+	<g filter="url(#blur)" fill="#103a9c" opacity=".5">
+		<ellipse cx="384" cy="318" rx="118" ry="22"/>
+		<ellipse cx="104" cy="352" rx="78" ry="14"/>
+	</g>
+
+	<!-- the dashboard card, running off the right edge -->
+	<g transform="translate(352 48) rotate(-14)" filter="url(#lift)">
+		<rect x="-72" y="0" width="210" height="300" rx="14" fill="url(#panel)"/>
+		<use href="#mark" stroke="#005eeb" transform="translate(-50 17) scale(.42)"/>
+		<text x="-30" y="21" font-family="'Helvetica Neue', Helvetica, Arial, 'PingFang SC', sans-serif" font-size="12" font-weight="700" fill="#005eeb">LibWrt</text>
+
+		<!-- calendar -->
+		<g font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" fill="#6b7a99">
+			<rect x="-56" y="40" width="60" height="50" rx="8" fill="#eef3fd"/>
+			<rect x="10" y="40" width="60" height="50" rx="8" fill="#ffffff"/>
+			<rect x="-56" y="96" width="60" height="50" rx="8" fill="#ffffff"/>
+			<rect x="10" y="96" width="60" height="50" rx="8" fill="#eef3fd"/>
+			<text x="-40" y="72">7</text>
+			<text x="48" y="72">25</text>
+			<text x="-45" y="128">12</text>
+			<text x="50" y="128">18</text>
+		</g>
+
+		<!-- rings -->
+		<g transform="translate(-38 186)" fill="none" stroke-width="6" stroke-linecap="round">
+			<circle r="17" stroke="#dfe7f6"/>
+			<path d="M0-17a17 17 0 0 1 15.6 23.6" stroke="#005eeb"/>
+		</g>
+		<g transform="translate(8 186)" fill="none" stroke-width="6" stroke-linecap="round">
+			<circle r="17" stroke="#dfe7f6"/>
+			<path d="M0-17a17 17 0 1 1-16.2 22.1" stroke="#3d8eff"/>
+		</g>
+		<g transform="translate(54 186)" fill="none" stroke-width="6" stroke-linecap="round">
+			<circle r="17" stroke="#dfe7f6"/>
+			<path d="M0-17a17 17 0 0 1 12 35" stroke="#7faef5"/>
+		</g>
+
+		<!-- bars -->
+		<g fill="#005eeb">
+			<rect x="-58" y="238" width="9" height="30" rx="3" fill="#b2cef9"/>
+			<rect x="-43" y="228" width="9" height="40" rx="3" fill="#7faef5"/>
+			<rect x="-28" y="234" width="9" height="34" rx="3"/>
+			<rect x="-13" y="222" width="9" height="46" rx="3" fill="#7faef5"/>
+			<rect x="2" y="242" width="9" height="26" rx="3" fill="#b2cef9"/>
+			<rect x="17" y="230" width="9" height="38" rx="3"/>
+			<rect x="32" y="236" width="9" height="32" rx="3" fill="#7faef5"/>
+			<rect x="47" y="244" width="9" height="24" rx="3" fill="#b2cef9"/>
+		</g>
+		<rect x="-58" y="274" width="114" height="6" rx="3" fill="#e6edf9"/>
+	</g>
+
+	<!-- two gears between the cards -->
+	<g transform="translate(318 122)" filter="url(#liftSoft)">
+		<circle r="21" fill="none" stroke="#ffffff" stroke-width="9" stroke-dasharray="7.2 7.6" stroke-dashoffset="3"/>
+		<circle r="20" fill="#ffffff"/>
+		<circle r="8" fill="#4f8bf7"/>
+	</g>
+	<g transform="translate(360 150)" filter="url(#liftSoft)">
+		<circle r="13" fill="none" stroke="#1d4ed8" stroke-width="7" stroke-dasharray="5.4 5.6" stroke-dashoffset="2"/>
+		<circle r="12" fill="#1d4ed8"/>
+		<circle r="5" fill="#ffffff"/>
+	</g>
+	<circle cx="338" cy="226" r="8" fill="#22c55e" filter="url(#liftSoft)"/>
+
+	<!-- the application tile with the mark -->
+	<g transform="translate(172 122)" filter="url(#lift)">
+		<rect width="134" height="134" rx="34" fill="url(#tile)"/>
+		<rect x="1.5" y="1.5" width="131" height="131" rx="32.5" fill="none" stroke="#ffffff" stroke-opacity=".38" stroke-width="3"/>
+		<path d="M67 30l31 18v36L67 122 36 104V68z" fill="#3b74f5" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
+		<use href="#mark" stroke="#ffffff" transform="translate(67 77) scale(.82)"/>
+	</g>
+
+	<!-- the pointer -->
+	<g transform="translate(96 178) rotate(-18)" filter="url(#liftSoft)">
+		<path d="M0 0l34 12-14.5 5.5L14 32z" fill="#ffffff" stroke="#dfe7f6" stroke-width="1.5" stroke-linejoin="round"/>
+	</g>
+
+	<!-- a small card with a line chart -->
+	<g transform="translate(18 268) rotate(-9)" filter="url(#liftSoft)">
+		<rect width="122" height="70" rx="13" fill="url(#panel)"/>
+		<path d="M12 48c12-22 20-26 30-14s14 12 22 2 12-14 20-10 14 4 26-8" fill="none" stroke="url(#curve)" stroke-width="3.5" stroke-linecap="round"/>
+	</g>
+
+	<!-- a sheet of cells -->
+	<g transform="translate(268 322) rotate(-12)">
+		<g fill="#ffffff">
+			<rect x="0" y="0" width="13" height="13" rx="2" opacity=".95"/>
+			<rect x="19" y="0" width="13" height="13" rx="2" opacity=".3"/>
+			<rect x="38" y="0" width="13" height="13" rx="2" opacity=".55"/>
+			<rect x="57" y="0" width="13" height="13" rx="2" opacity=".3"/>
+			<rect x="76" y="0" width="13" height="13" rx="2" opacity=".95"/>
+			<rect x="0" y="19" width="13" height="13" rx="2" opacity=".3"/>
+			<rect x="19" y="19" width="13" height="13" rx="2" opacity=".95"/>
+			<rect x="38" y="19" width="13" height="13" rx="2" opacity=".3"/>
+			<rect x="57" y="19" width="13" height="13" rx="2" opacity=".8"/>
+			<rect x="76" y="19" width="13" height="13" rx="2" opacity=".3"/>
+			<rect x="0" y="38" width="13" height="13" rx="2" opacity=".55"/>
+			<rect x="19" y="38" width="13" height="13" rx="2" opacity=".3"/>
+			<rect x="38" y="38" width="13" height="13" rx="2" opacity=".95"/>
+			<rect x="57" y="38" width="13" height="13" rx="2" opacity=".3"/>
+			<rect x="76" y="38" width="13" height="13" rx="2" opacity=".6"/>
+		</g>
+	</g>
+
+	<!-- wordmark -->
+	<g transform="translate(34 14)">
+		<path d="M17 0l14.7 8.5v17L17 34 2.3 25.5v-17z" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"/>
+		<use href="#mark" stroke="#ffffff" transform="translate(17 19.5) scale(.5)"/>
+		<text x="42" y="26" font-family="'Helvetica Neue', Helvetica, Arial, 'PingFang SC', sans-serif" font-size="27" font-weight="700" letter-spacing=".2" fill="#ffffff">LibWrt</text>
+	</g>
+</svg>

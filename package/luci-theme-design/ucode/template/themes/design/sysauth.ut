@@ -12,6 +12,10 @@
 	the page follows the same light / dark / follow-system preference as the
 	rest of the UI. The form posts to the request URI, like the base template.
 
+	The layout is 1Panel's: one square white card of 1000 × 415 on a pale blue
+	gradient, an illustration on the left, the form on the right with its
+	title, two large inputs and a full-width button.
+
 	Template tokens to avoid inside the inline CSS and JS: every declaration
 	ends with a semicolon (never a percent sign right before a closing brace),
 	and closing braces are never adjacent.
@@ -21,9 +25,11 @@
 	const boardinfo = ubus.call('system', 'board') ?? {};
 	const hostname = striptags(boardinfo?.hostname ?? 'OpenWrt');
 	const lang = dispatcher.lang ?? '';
-	const copy = (index(lang, 'zh') === 0)
-		? { tagline: '登录以管理你的网络', sub: '路由器管理界面', mode: '切换白天 / 夜间' }
-		: { tagline: 'Sign in to manage your network', sub: 'Router management', mode: 'Switch light / dark mode' };
+	const zh = (index(lang, 'zh') === 0);
+	const copy = zh
+		? { 'title': '登录', 'user': '用户名', 'pass': '密码', 'mode': '切换浅色 / 深色 / 跟随系统', 'light': '浅色', 'dark': '深色', 'auto': '跟随系统' }
+		: { 'title': 'Sign in', 'user': 'Username', 'pass': 'Password', 'mode': 'Switch light / dark / follow system', 'light': 'Light', 'dark': 'Dark', 'auto': 'Auto' };
+	const page_title = zh ? copy['title'] : _('Log in');
 
 	const design_mode = uci.get('design', 'global', 'mode') ?? 'normal';
 	const uci_theme = (design_mode == 'normal') ? 'light' : design_mode;
@@ -47,161 +53,190 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 	<meta name="darkreader-lock">
-	<meta name="theme-color" content="#f1f4f5">
+	<meta name="theme-color" content="#f1f7fe">
 	<title>{{ striptags(hostname) }} · {{ _('Authorization Required') }}</title>
 	<link rel="icon" href="{{ media }}/favicon.ico">
 	<script>window.__designUciMode = "{{ uci_theme }}";</script>
 	<script src="{{ media }}/js/theme.js?v={{ pkgs_update_time ?? version.luciversion }}"></script>
 	<style>
 body.dl-body{
-	--dl-bg:#f1f4f5;
-	--dl-surface:#ffffff;
-	--dl-line:rgba(18,25,48,.13);
-	--dl-ink:#1b2729;
-	--dl-dim:#5f6e78;
-	--dl-panel-a:#1b423d;
-	--dl-panel-b:#265d54;
-	--dl-panel-c:#3a8176;
-	--dl-on-panel:#ffffff;
-	--dl-on-panel-dim:rgba(255,255,255,.76);
-	--dl-btn-a:#377f74;
-	--dl-btn-b:#2f6f64;
-	--dl-ring:rgba(55,127,116,.22);
-	--dl-bad-bg:rgba(200,50,50,.10);
-	--dl-bad-line:rgba(200,50,50,.38);
-	--dl-bad:#b3261e;
-	--dl-warn-bg:rgba(184,121,27,.13);
-	--dl-warn-line:rgba(184,121,27,.48);
-	--dl-warn:#86560d;
+	--dl-page:linear-gradient(112deg,#f1f7fe 0%,#e4ecff 27%,#d3e2ff 52%,#bdd4fe 77%,#a5c4fd 100%);
+	--dl-box:#ffffff;
+	--dl-line:#e4e7ed;
+	--dl-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);
+	--dl-ink:#1f2329;
+	--dl-dim:#646a73;
+	--dl-meta:#909399;
+	--dl-control:#dcdfe6;
+	--dl-control-hover:#c0c4cc;
+	--dl-placeholder:#a8abb2;
+	--dl-btn:#005eeb;
+	--dl-btn-hover:#196eed;
+	--dl-on-btn:#ffffff;
+	--dl-ring:rgba(0,94,235,.3);
+	--dl-bad-bg:#fef0f0;
+	--dl-bad-line:#fab6b6;
+	--dl-bad:#b94a4a;
+	--dl-warn-bg:#fdf6ec;
+	--dl-warn-line:#f3d19e;
+	--dl-warn:#9a6510;
 	margin:0;
 	min-height:100vh;
-	background:var(--dl-bg);
+	padding:24px;
+	box-sizing:border-box;
+	display:flex;
+	align-items:center;
+	justify-content:center;
+	background:var(--dl-page);
 	color:var(--dl-ink);
-	font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei","Segoe UI",sans-serif;
-	font-size:15px;
-	line-height:1.55;
+	font-family:"Helvetica Neue",Helvetica,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","微软雅黑",Arial,sans-serif;
+	font-size:14px;
+	line-height:1.5;
 	-webkit-font-smoothing:antialiased;
 	-webkit-tap-highlight-color:transparent;
 }
 html[data-theme="dark"] body.dl-body{
-	--dl-bg:#101113;
-	--dl-surface:#1b1d20;
-	--dl-line:rgba(255,255,255,.11);
-	--dl-ink:#eceff1;
-	--dl-dim:#a3acb0;
-	--dl-panel-a:#0b1413;
-	--dl-panel-b:#11201d;
-	--dl-panel-c:#18332e;
-	--dl-on-panel:#f0f4f2;
-	--dl-on-panel-dim:rgba(240,244,242,.7);
-	--dl-ring:rgba(94,166,155,.32);
-	--dl-bad-bg:rgba(248,113,113,.12);
-	--dl-bad-line:rgba(248,113,113,.46);
-	--dl-bad:#ffa39c;
-	--dl-warn-bg:rgba(251,191,36,.12);
-	--dl-warn-line:rgba(251,191,36,.46);
-	--dl-warn:#f3c66b;
+	--dl-page:linear-gradient(112deg,#151a27 0%,#1a2030 52%,#26304b 100%);
+	--dl-box:#242633;
+	--dl-line:#434552;
+	--dl-shadow:0 14px 36px -6px rgba(0,0,0,.55);
+	--dl-ink:#c0c2cf;
+	--dl-dim:#adb0bc;
+	--dl-meta:#9597a4;
+	--dl-control:#434552;
+	--dl-control-hover:#6a6e7c;
+	--dl-placeholder:#6d717d;
+	--dl-btn:#3d8eff;
+	--dl-btn-hover:#5b9fff;
+	--dl-on-btn:#0b0d12;
+	--dl-ring:rgba(61,142,255,.4);
+	--dl-bad-bg:rgba(226,50,79,.16);
+	--dl-bad-line:rgba(226,50,79,.5);
+	--dl-bad:#f2687c;
+	--dl-warn-bg:rgba(237,172,44,.14);
+	--dl-warn-line:rgba(237,172,44,.42);
+	--dl-warn:#edac2c;
 }
 body.dl-body .design-theme-toggle{display:none}
+.dl-box,.dl-box *{box-sizing:border-box;}
 
-.dl-wrap{display:flex;min-height:100vh}
-
-/* ---- left: brand panel with the wave ---- */
-.dl-left{
+/* ---- the card: illustration on the left, the form on the right ---- */
+.dl-box{
 	position:relative;
-	flex:1 1 54%;
-	min-width:0;
+	z-index:1;
+	display:flex;
+	width:1000px;
+	max-width:100%;
+	height:415px;
 	overflow:hidden;
-	display:flex;
-	flex-direction:column;
-	padding:clamp(28px,4vw,56px);
-	background:linear-gradient(160deg,var(--dl-panel-a) 0%,var(--dl-panel-b) 52%,var(--dl-panel-c) 100%);
-	color:var(--dl-on-panel);
+	background:var(--dl-box);
+	border:1px solid var(--dl-line);
+	border-radius:0;
+	box-shadow:var(--dl-shadow);
 }
-.dl-brand{position:relative;z-index:1;display:flex;align-items:center;gap:12px}
-.dl-logo{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:12px;background:#fff}
-.dl-logo img{display:block;width:30px;height:30px;border-radius:7px}
-.dl-brand-txt b{display:block;font-size:16px;font-weight:650;line-height:1.3}
-.dl-brand-txt div{font-size:12.5px;color:var(--dl-on-panel-dim)}
-.dl-hero{position:relative;z-index:1;margin:auto 0;padding:6vh 0 24vh}
-.dl-headline{font-size:clamp(30px,3.3vw,46px);font-weight:650;line-height:1.22;letter-spacing:-.01em;max-width:15em}
-.dl-wave{position:absolute;left:0;right:0;bottom:0;width:100%;height:38%;pointer-events:none}
-.dl-foot{position:relative;z-index:1;font-size:12px;color:var(--dl-on-panel-dim)}
+.dl-art{flex:1 1 50%;min-width:0;overflow:hidden;}
+.dl-art img{display:block;width:100%;height:100%;object-fit:cover;}
+html[data-theme="dark"] .dl-art img{filter:brightness(.94);}
+.dl-col{flex:1 1 50%;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:22px 32px;}
 
-/* ---- right: sign-in form ---- */
-.dl-right{
-	position:relative;
-	flex:1 1 46%;
-	min-width:0;
-	display:flex;
-	align-items:center;
-	justify-content:center;
-	padding:clamp(24px,4vw,56px);
-}
-.dl-card{width:min(380px,100%)}
-.dl-title{margin:0;font-size:24px;font-weight:650;line-height:1.3;color:var(--dl-ink);text-transform:none}
-.dl-desc{margin:6px 0 26px;font-size:14px;color:var(--dl-dim)}
-.dl-field{margin-bottom:16px}
-.dl-label{display:block;margin-bottom:7px;font-size:13px;font-weight:550;color:var(--dl-dim)}
-.dl-control{position:relative;display:flex;align-items:center}
-.dl-ico{
-	position:absolute;left:14px;width:18px;height:18px;flex:none;pointer-events:none;
-	fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:var(--dl-dim);
-}
-.dl-control input{
-	width:100%;height:46px;padding:0 14px 0 42px;
-	border:1px solid var(--dl-line);border-radius:11px;
-	background:var(--dl-surface);color:var(--dl-ink);
-	font:inherit;font-size:15px;
-	outline:none;-webkit-appearance:none;appearance:none;
-	transition:border-color .16s ease,box-shadow .16s ease;
-}
-.dl-control input::placeholder{color:var(--dl-dim);opacity:.7}
-.dl-control input:focus{border-color:var(--dl-btn-a);box-shadow:0 0 0 4px var(--dl-ring)}
-.dl-submit{
-	display:block;width:100%;height:46px;margin-top:22px;padding:0;
-	border:0;border-radius:11px;
-	background:linear-gradient(180deg,var(--dl-btn-a),var(--dl-btn-b));color:#fff;
-	font:inherit;font-size:15px;font-weight:600;letter-spacing:.02em;
-	cursor:pointer;-webkit-appearance:none;appearance:none;
-	transition:filter .16s ease,transform .16s ease;
-}
-.dl-submit:hover{filter:brightness(1.07)}
-.dl-submit:active{transform:translateY(1px)}
-.dl-alert{
-	margin:0 0 16px;padding:10px 13px;
-	border:1px solid var(--dl-bad-line);border-radius:10px;
-	background:var(--dl-bad-bg);color:var(--dl-bad);
-	font-size:13.5px;line-height:1.5;
-}
-.dl-alert-warn{border-color:var(--dl-warn-line);background:var(--dl-warn-bg);color:var(--dl-warn)}
-.dl-extra{margin:0 0 16px}
-.dl-meta{margin-top:22px;text-align:center;font-size:12px;color:var(--dl-dim)}
+/* ---- title row: "登录" on the left, the theme choice on the right ---- */
+.dl-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 27px;}
+.dl-title{margin:0;padding:0;border:0;font-size:24px;font-weight:500;line-height:1.3;color:var(--dl-ink);text-transform:none;letter-spacing:0;white-space:nowrap;}
 .dl-mode{
-	position:absolute;top:clamp(16px,3vw,32px);right:clamp(16px,3vw,32px);
-	width:38px;height:38px;padding:0;display:grid;place-items:center;
-	border:1px solid var(--dl-line);border-radius:11px;
-	background:var(--dl-surface);color:var(--dl-dim);
+	display:inline-flex;align-items:center;gap:5px;flex:none;
+	height:28px;margin:0;padding:0 6px 0 4px;
+	border:0;border-radius:4px;
+	background:transparent;
+	color:var(--dl-dim);
+	font:inherit;font-size:14px;
 	cursor:pointer;
-	transition:color .16s ease,border-color .16s ease;
+	white-space:nowrap;
+	transition:color .15s ease;
 }
-.dl-mode:hover{color:var(--dl-btn-a);border-color:var(--dl-btn-a)}
-.dl-mode svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.dl-body :focus-visible{outline:2px solid var(--dl-btn-a);outline-offset:2px}
-.dl-left :focus-visible{outline-color:var(--dl-on-panel)}
+.dl-mode:hover{color:var(--dl-btn);}
+.dl-mode-ico{display:inline-flex;width:16px;height:16px;}
+.dl-mode-ico svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.dl-mode-caret{width:10px;height:7px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.8;}
 
-@media (max-width:860px){
-	.dl-wrap{flex-direction:column;min-height:100vh}
-	.dl-left{flex:none;padding:22px 22px 0}
-	.dl-hero{margin:22px 0 0;padding:0 0 84px}
-	.dl-headline{font-size:clamp(24px,6.4vw,32px)}
-	.dl-wave{height:76px}
-	.dl-foot{display:none}
-	.dl-right{padding:28px 22px 44px}
-	.dl-mode{top:14px;right:14px}
+/* ---- messages ---- */
+.dl-alert{
+	margin:0 0 20px;
+	padding:8px 12px;
+	border:1px solid var(--dl-bad-line);
+	border-radius:4px;
+	background:var(--dl-bad-bg);
+	color:var(--dl-bad);
+	font-size:13px;
+	line-height:1.5;
+	overflow-wrap:anywhere;
+}
+.dl-alert + .dl-alert{margin-top:-8px;}
+.dl-alert-warn{border-color:var(--dl-warn-line);background:var(--dl-warn-bg);color:var(--dl-warn);}
+.dl-extra{margin:0 0 20px;font-size:13px;line-height:1.5;color:var(--dl-dim);overflow-wrap:anywhere;}
+
+/* ---- inputs: Element Plus "large", 40px with a thin grey line ---- */
+.dl-field{margin:0;}
+.dl-field + .dl-field,.dl-alert + .dl-field,.dl-extra + .dl-field{margin-top:24px;}
+.dl-input{
+	display:block;
+	width:100%;
+	height:40px;
+	margin:0;
+	padding:0 15px;
+	border:1px solid var(--dl-control);
+	border-radius:4px;
+	background:var(--dl-box);
+	color:var(--dl-ink);
+	font:inherit;
+	font-size:14px;
+	outline:none;
+	-webkit-appearance:none;
+	appearance:none;
+	/* keep the field the card's colour when the browser fills it in */
+	box-shadow:0 0 0 1000px var(--dl-box) inset;
+	transition:border-color .15s ease,background-color 50000s ease-in-out 0s;
+}
+.dl-input::placeholder{color:var(--dl-placeholder);opacity:1;}
+.dl-input:hover{border-color:var(--dl-control-hover);}
+.dl-input:focus{border-color:var(--dl-btn);box-shadow:0 0 0 1000px var(--dl-box) inset,0 0 0 1px var(--dl-btn) inset;}
+.dl-input:-webkit-autofill{-webkit-text-fill-color:var(--dl-ink);}
+
+/* ---- the one button of the page ---- */
+.dl-submit{
+	display:block;
+	width:100%;
+	height:40px;
+	margin:24px 0 0;
+	padding:0;
+	border:1px solid var(--dl-btn);
+	border-radius:4px;
+	background:var(--dl-btn);
+	color:var(--dl-on-btn);
+	font:inherit;
+	font-size:14px;
+	font-weight:500;
+	letter-spacing:0;
+	cursor:pointer;
+	-webkit-appearance:none;
+	appearance:none;
+	transition:background-color .15s ease,border-color .15s ease;
+}
+.dl-submit:hover{border-color:var(--dl-btn-hover);background:var(--dl-btn-hover);}
+.dl-submit:active{transform:translateY(1px);}
+
+.dl-meta{margin:22px 0 0;font-size:12px;line-height:1.5;color:var(--dl-meta);overflow-wrap:anywhere;}
+body.dl-body :focus-visible{outline:none;}
+.dl-mode:focus-visible,.dl-submit:focus-visible{box-shadow:0 0 0 2px var(--dl-ring);}
+
+/* ---- phones: the form alone, the card keeps its height ---- */
+@media (max-width:700px){
+	body.dl-body{padding:16px;}
+	.dl-box{height:auto;min-height:415px;}
+	.dl-art{display:none;}
+	.dl-col{flex:1 1 100%;padding:36px 24px;}
 }
 @media (prefers-reduced-motion:reduce){
-	.dl-submit,.dl-control input,.dl-mode{transition:none}
+	.dl-input,.dl-submit,.dl-mode{transition:none;}
 }
 	</style>
 </head>
@@ -221,70 +256,47 @@ body.dl-body .design-theme-toggle{display:none}
 })();
 </script>
 
-<div class="dl-wrap">
-	<section class="dl-left">
-		<div class="dl-brand">
-			<span class="dl-logo"><img src="{{ media }}/images/icon.png" alt=""></span>
-			<span class="dl-brand-txt"><b>{{ striptags(hostname) }}</b><div>{{ copy.sub }}</div></span>
+<main class="dl-box">
+	<div class="dl-art" aria-hidden="true"><img src="{{ media }}/images/login-art.svg" alt=""></div>
+	<section class="dl-col">
+		<div class="dl-head">
+			<h2 class="dl-title">{{ page_title }}</h2>
+			<button type="button" class="dl-mode" id="dlMode" title="{{ entityencode(copy.mode, true) }}" aria-label="{{ entityencode(copy.mode, true) }}"><span class="dl-mode-ico" aria-hidden="true"></span><span class="dl-mode-txt"></span><svg class="dl-mode-caret" viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.8 6 6.2l4.5-4.4"/></svg></button>
 		</div>
-		<div class="dl-hero">
-			<div class="dl-headline">{{ copy.tagline }}</div>
-		</div>
-		<canvas class="dl-wave" id="dlWave" aria-hidden="true"></canvas>
-		<div class="dl-foot">{{ striptags(version.distname ?? '') }} {{ striptags(version.distversion ?? '') }} · LuCI {{ striptags(version.luciversion ?? '') }}</div>
+
+		<form class="dl-form" method="post" action="{{ entityencode(http.getenv('REQUEST_URI'), true) }}">
+			{% if (fuser && !auth_plugin): %}
+			<div class="dl-alert" role="alert">{{ _('Invalid username and/or password! Please try again.') }}</div>
+			{% endif %}
+			{% if (auth_message): %}
+			<div class="dl-alert dl-alert-warn" role="alert">{{ auth_message }}</div>
+			{% endif %}
+
+			<div class="dl-field">
+				<input class="dl-input" id="luci_username" name="luci_username" type="text" autocomplete="username" value="{{ entityencode(duser ?? 'root', true) }}" placeholder="{{ copy.user }}" aria-label="{{ copy.user }}" required>
+			</div>
+			<div class="dl-field">
+				<input class="dl-input" id="luci_password" name="luci_password" type="password" autocomplete="current-password" placeholder="{{ copy.pass }}" aria-label="{{ copy.pass }}" required>
+			</div>
+
+			{% if (auth_fields): %}
+			{% for (let field in auth_fields): %}
+			<div class="dl-field">
+				<input class="dl-input" id="{{ entityencode(field.name, true) }}" name="{{ entityencode(field.name, true) }}" type="{{ entityencode(field.type ?? 'text', true) }}" placeholder="{{ entityencode(_(field.label ?? field.placeholder ?? field.name), true) }}" aria-label="{{ entityencode(_(field.label ?? field.name), true) }}"{% if (field.pattern): %} pattern="{{ entityencode(field.pattern, true) }}"{% endif %}{% if (field.maxlength): %} maxlength="{{ entityencode('' + field.maxlength, true) }}"{% endif %}{% if (field.required): %} required{% endif %}>
+			</div>
+			{% endfor %}
+			{% endif %}
+
+			{% if (auth_html): %}
+			<div class="dl-extra">{{ auth_html }}</div>
+			{% endif %}
+
+			<button type="submit" class="dl-submit">{{ _('Log in') }}</button>
+		</form>
+
+		<p class="dl-meta">{{ striptags(hostname) }} · {{ striptags(version.distname ?? '') }} {{ striptags(version.distversion ?? '') }}</p>
 	</section>
-
-	<main class="dl-right">
-		<button type="button" class="dl-mode" id="dlMode" title="{{ entityencode(copy.mode, true) }}" aria-label="{{ entityencode(copy.mode, true) }}"></button>
-		<div class="dl-card">
-			<h2 class="dl-title">{{ _('Authorization Required') }}</h2>
-			<p class="dl-desc">{{ _('Please enter your username and password.') }}</p>
-
-			<form class="dl-form" method="post" action="{{ entityencode(http.getenv('REQUEST_URI'), true) }}">
-				{% if (fuser && !auth_plugin): %}
-				<div class="dl-alert" role="alert">{{ _('Invalid username and/or password! Please try again.') }}</div>
-				{% endif %}
-				{% if (auth_message): %}
-				<div class="dl-alert dl-alert-warn" role="alert">{{ auth_message }}</div>
-				{% endif %}
-
-				<div class="dl-field">
-					<label class="dl-label" for="luci_username">{{ _('Username') }}</label>
-					<div class="dl-control">
-						<svg class="dl-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.9-3.6 3.9-5.6 7.5-5.6s6.6 2 7.5 5.6"/></svg>
-						<input id="luci_username" name="luci_username" type="text" autocomplete="username" value="{{ entityencode(duser ?? 'root', true) }}" required>
-					</div>
-				</div>
-				<div class="dl-field">
-					<label class="dl-label" for="luci_password">{{ _('Password') }}</label>
-					<div class="dl-control">
-						<svg class="dl-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/><circle cx="12" cy="15.2" r="1.1"/></svg>
-						<input id="luci_password" name="luci_password" type="password" autocomplete="current-password" placeholder="••••••••" required>
-					</div>
-				</div>
-
-				{% if (auth_fields): %}
-				{% for (let field in auth_fields): %}
-				<div class="dl-field">
-					<label class="dl-label" for="{{ entityencode(field.name, true) }}">{{ entityencode(_(field.label ?? field.name)) }}</label>
-					<div class="dl-control">
-						<input id="{{ entityencode(field.name, true) }}" name="{{ entityencode(field.name, true) }}" type="{{ entityencode(field.type ?? 'text', true) }}" placeholder="{{ entityencode(_(field.label ?? field.placeholder ?? field.name), true) }}"{% if (field.pattern): %} pattern="{{ entityencode(field.pattern, true) }}"{% endif %}{% if (field.maxlength): %} maxlength="{{ entityencode('' + field.maxlength, true) }}"{% endif %}{% if (field.required): %} required{% endif %}>
-					</div>
-				</div>
-				{% endfor %}
-				{% endif %}
-
-				{% if (auth_html): %}
-				<div class="dl-extra">{{ auth_html }}</div>
-				{% endif %}
-
-				<button type="submit" class="dl-submit">{{ _('Log in') }}</button>
-			</form>
-
-			<div class="dl-meta">{{ striptags(hostname) }} · {{ striptags(version.distname ?? '') }} {{ striptags(version.distversion ?? '') }}</div>
-		</div>
-	</main>
-</div>
+</main>
 
 <script>
 (function () {
@@ -293,9 +305,10 @@ body.dl-body .design-theme-toggle{display:none}
 	var pass = document.getElementsByName('luci_password')[0];
 	if (pass) { pass.focus(); }
 
-	/* ---- mode button: one shared light / dark / follow-system preference ---- */
+	/* ---- theme button: one shared light / dark / follow-system preference ---- */
 	var mode = document.getElementById('dlMode');
 	var ORDER = ['light', 'dark', 'auto'];
+	var NAMES = { light: "{{ copy.light }}", dark: "{{ copy.dark }}", auto: "{{ copy.auto }}" };
 	var ICONS = {
 		light: 'M12 4V2m0 20v-2m8-8h2M2 12h2m13.66-5.66 1.41-1.41M4.93 19.07l1.41-1.41m0-11.32L4.93 4.93m14.14 14.14-1.41-1.41M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
 		dark: 'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z',
@@ -305,7 +318,10 @@ body.dl-body .design-theme-toggle{display:none}
 	function syncMode() {
 		if (!mode || !window.__designTheme) { return; }
 		var pref = window.__designTheme.get();
-		mode.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (ICONS[pref] || ICONS.auto) + '"/></svg>';
+		var ico = mode.querySelector('.dl-mode-ico');
+		var txt = mode.querySelector('.dl-mode-txt');
+		if (ico) ico.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (ICONS[pref] || ICONS.auto) + '"/></svg>';
+		if (txt) txt.textContent = NAMES[pref] || pref;
 		mode.setAttribute('data-pref', pref);
 	}
 
@@ -315,115 +331,20 @@ body.dl-body .design-theme-toggle{display:none}
 			var i = ORDER.indexOf(window.__designTheme.get());
 			window.__designTheme.set(ORDER[(i + 1) % ORDER.length]);
 			syncMode();
-			draw();
 		});
 	}
 	syncMode();
-
-	/* ---- the wave: two superposed sine waves, redrawn every frame ---- */
-	var cv = document.getElementById('dlWave');
-	if (!cv || !cv.getContext) { return; }
-	var ctx = cv.getContext('2d');
-	var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-	var dpr = Math.min(window.devicePixelRatio || 1, 2);
-	var N = 120, TAU = 6.28318, t0 = Date.now();
-
-	function palette() {
-		var night = document.documentElement.getAttribute('data-theme') === 'dark';
-		if (night) {
-			return [
-				['rgba(94,166,155,.28)', 'rgba(94,166,155,0)', '#5ea69b', '#8fd3c6'],
-				['rgba(143,211,198,.17)', 'rgba(143,211,198,0)', '#8fd3c6', '#5ea69b']
-			];
-		}
-		return [
-			['rgba(255,255,255,.24)', 'rgba(255,255,255,0)', '#ffffff', '#cfeee6'],
-			['rgba(207,238,230,.17)', 'rgba(207,238,230,0)', '#cfeee6', '#ffffff']
-		];
-	}
-
-	/* height (0..1 from the bottom) of a layer at horizontal position x and time t */
-	function level(x, t, base, amp1, amp2, ph1, ph2, ph3) {
-		return base
-			+ amp1 * Math.sin(TAU * 1.05 * x + t * 0.55 + ph1)
-			+ amp2 * Math.sin(TAU * 2.2 * x - t * 0.9 + ph2)
-			+ 0.035 * Math.sin(TAU * 3.9 * x + t * 1.5 + ph3);
-	}
-
-	function series(W, H, c, fn) {
-		var i, x;
-		ctx.beginPath();
-		ctx.moveTo(0, H);
-		for (i = 0; i <= N; i++) {
-			x = i / N;
-			ctx.lineTo(x * W, H - fn(x) * H);
-		}
-		ctx.lineTo(W, H);
-		ctx.closePath();
-		var g = ctx.createLinearGradient(0, 0, 0, H);
-		g.addColorStop(0, c[0]);
-		g.addColorStop(1, c[1]);
-		ctx.fillStyle = g;
-		ctx.fill();
-
-		ctx.beginPath();
-		for (i = 0; i <= N; i++) {
-			x = i / N;
-			if (i === 0) { ctx.moveTo(0, H - fn(x) * H); }
-			else { ctx.lineTo(x * W, H - fn(x) * H); }
-		}
-		var lg = ctx.createLinearGradient(0, 0, W, 0);
-		lg.addColorStop(0, c[2]);
-		lg.addColorStop(1, c[3]);
-		ctx.strokeStyle = lg;
-		ctx.lineWidth = 2 * dpr;
-		ctx.lineJoin = 'round';
-		ctx.stroke();
-	}
-
-	function draw(t) {
-		if (!cv.width || !cv.height) { return; }
-		var W = cv.width, H = cv.height, pal = palette();
-		ctx.clearRect(0, 0, W, H);
-		series(W, H, pal[1], function (x) {
-			return level(x, t, 0.74, 0.11, 0.05, 1.3, 0.4, 2.1);
-		});
-		series(W, H, pal[0], function (x) {
-			return level(x, t, 0.5, 0.17, 0.07, 0, 2.2, 0.9);
-		});
-	}
-
-	function size() {
-		var r = cv.getBoundingClientRect();
-		if (r.width) {
-			cv.width = r.width * dpr;
-			cv.height = r.height * dpr;
-			draw((Date.now() - t0) / 1000);
-		}
-	}
-
-	size();
-	window.addEventListener('resize', size);
-
-	if (still) {
-		document.addEventListener('design-themechange', function () { draw(0); });
-		draw(0);
-	} else {
-		(function frame() {
-			draw((Date.now() - t0) / 1000);
-			window.requestAnimationFrame(frame);
-		})();
-	}
+	document.addEventListener('design-themechange', syncMode);
 
 	/* ---- upgrade to HTTPS when it answers with an already trusted certificate ---- */
 	if (document.location.protocol != 'https:') {
 		{{ https_ports }}.forEach(function (port) {
-			var url = 'https://' + window.location.hostname + ':' + port + window.location.pathname;
-			var img = new Image();
-			img.onload = function () { window.location = url; };
-			img.src = 'https://' + window.location.hostname + ':' + port + '{{ resource }}/icons/loading.svg?' + Math.random();
-			window.setTimeout(function () { img.src = ''; }, 5000);
-		});
+		var url = 'https://' + window.location.hostname + ':' + port + window.location.pathname;
+		var img = new Image();
+		img.onload = function () { window.location = url; };
+		img.src = 'https://' + window.location.hostname + ':' + port + '{{ resource }}/icons/loading.svg?' + Math.random();
+		window.setTimeout(function () { img.src = ''; }, 5000);
+	});
 	}
 })();
 </script>

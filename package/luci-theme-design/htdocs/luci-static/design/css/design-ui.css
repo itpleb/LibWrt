@@ -11,6 +11,11 @@
    .label in the top-right corner, drops the field names of interface boxes
    to 0px). Each of those rules is answered here with a selector that wins,
    so this file, coming later, has the last word.
+
+   The look follows 1Panel: a 180px sidebar of pale blue whose entries sit in
+   translucent boxes, white cards on a #F4F4F4 page with a short blue bar
+   before each title, and Element Plus controls — 32px high, 4px corners,
+   thin grey lines, #005EEB for the action that matters.
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
@@ -19,71 +24,119 @@
    the measurements of the layout and the few colours that only exist here.
    -------------------------------------------------------------------------- */
 :root {
-	--dp-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei", "Segoe UI", sans-serif;
-	--dp-top-h: 56px;
-	--dp-rail: 18rem;
-	--dp-content-max: 1180px;
-	--dp-rail-bg: #ffffff;
-	--dp-field-bg: #f7f9fa;
-	--dp-control-h: 36px;
-	--dp-control-r: 8px;
-	--dp-card-pad-x: 22px;
-	--dp-label-w: 220px;
-	--dp-toggle-w: 82px;     /* room the theme switch takes in the top row */
-	--dp-toggle-h: 34px;
+	--dp-font: "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "微软雅黑", Arial, sans-serif;
+	--dp-top-h: 56px;            /* the bar that replaces the sidebar on narrow screens */
+	--dp-rail: 180px;            /* sidebar width (1Panel: --panel-menu-width) */
+	--dp-rail-logo-h: 49px;      /* its logo row */
+	--dp-rail-foot: 48px;        /* its strip along the bottom edge */
+	--dp-rail-bg: #e6effd;       /* 1Panel: rgba(0,94,235,.1) over white */
+	--dp-rail-item: rgba(255, 255, 255, .3);
+	--dp-rail-active: #ffffff;
+	--dp-rail-hover: rgba(255, 255, 255, .55);
+	--dp-rail-glow: 0 0 4px rgba(0, 94, 235, .1);
+	--dp-content-max: 1760px;
+	--dp-field-bg: #ffffff;
+	--dp-control-h: 32px;
+	--dp-control-h-sm: 24px;
+	--dp-control-r: 4px;
+	--dp-card-pad-x: 20px;
+	--dp-label-w: 180px;
+	--dp-toggle-w: 100px;        /* room the theme switch takes in the top bar */
+	--dp-toggle-h: 32px;
 	--dp-field-max: 30rem;
-	--dp-line: var(--dp-border);
-	--dp-line-strong: rgba(18, 25, 48, .16);
-	--dp-control-line: rgba(18, 25, 48, .18);
-	--dp-hover: rgba(94, 166, 155, .09);
-	--dp-active-bg: rgba(94, 166, 155, .14);
-	--dp-link: #2f6f64;
-	--dp-accent-deep: #2f6f64;   /* filled teal: white text passes 4.5:1 on it */
-	--dp-btn-a: #3a8a7e;
-	--dp-btn-b: #2f6f64;
-	--dp-danger: #c1121f;
-	--dp-danger-bg: rgba(193, 18, 31, .07);
-	--dp-danger-line: rgba(193, 18, 31, .38);
-	--dp-warn: #b45309;
-	--dp-warn-bg: rgba(180, 83, 9, .10);
-	--dp-warn-line: rgba(180, 83, 9, .32);
-	--dp-ok: #047857;
-	--dp-ok-bg: rgba(4, 120, 87, .10);
-	--dp-veil: rgba(241, 244, 245, .82);
-	--dp-shadow-card: 0 1px 2px rgba(20, 40, 40, .04), 0 8px 24px -16px rgba(20, 40, 40, .2);
-	--dp-shadow-float: 0 16px 40px -14px rgba(10, 25, 25, .38);
+	--dp-line: #ebeef5;          /* hairlines inside a card */
+	--dp-line-strong: #e4e7ed;   /* card edges, dividers */
+	--dp-control-line: #dcdfe6;
+	--dp-control-line-hover: #c0c4cc;
+	--dp-hover: #f5f7fa;
+	--dp-active-bg: #e5eefd;     /* 1Panel primary-light-9 */
+	--dp-active-line: #b2cef9;   /* 1Panel primary-light-7 */
+	--dp-link: #005eeb;
+	--dp-accent-deep: #005eeb;
+	--dp-btn-a: #005eeb;
+	--dp-btn-b: #196eed;
+	--dp-btn-text: #ffffff;
+	--dp-danger: #b94a4a;        /* as text: 4.6:1 on white and on its tint */
+	--dp-danger-deep: #f56c6c;
+	--dp-danger-bg: #fef0f0;
+	--dp-danger-line: #fab6b6;
+	--dp-warn: #9a6510;
+	--dp-warn-bg: #fdf6ec;
+	--dp-warn-line: #f3d19e;
+	--dp-ok: #387a17;            /* 4.9:1 on its tint, 5.3:1 on white */
+	--dp-ok-bg: #f0f9eb;
+	--dp-ok-line: #c2e7b0;
+	--dp-info: #646a73;
+	--dp-info-bg: #f4f4f5;
+	--dp-info-line: #e9e9eb;
+	--dp-veil: rgba(255, 255, 255, .72);
+	--dp-shadow-card: 0 0 6px rgba(31, 35, 41, .06);
+	--dp-shadow-float: 0 12px 32px 4px rgba(0, 0, 0, .04), 0 8px 20px rgba(0, 0, 0, .08);
 	/* LuCI's device and port icons are light Tango artwork; darken them so
 	   they read on a white card, invert them on dark surfaces */
 	--dp-icon-filter: grayscale(1) brightness(.62) contrast(1.7);
 	--dp-icon-filter-off: grayscale(1) brightness(.9) contrast(1.1) opacity(.45);
-	--dp-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.8 6 6.2l4.5-4.4' fill='none' stroke='%236b7779' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	--dp-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.8 6 6.2l4.5-4.4' fill='none' stroke='%23a8abb2' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	--dp-ico-info: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.4' fill='none' stroke='%23005eeb' stroke-width='1.5'/%3E%3Cpath d='M8 7.3v3.9' stroke='%23005eeb' stroke-width='1.7' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='4.8' r='1' fill='%23005eeb'/%3E%3C/svg%3E");
+	--dp-ico-warn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 2.3 14.5 13.2H1.5z' fill='none' stroke='%239a6510' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M8 6.5v3.2' stroke='%239a6510' stroke-width='1.7' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='11.6' r='.95' fill='%239a6510'/%3E%3C/svg%3E");
+	--dp-ico-error: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.4' fill='none' stroke='%23b94a4a' stroke-width='1.5'/%3E%3Cpath d='m5.9 5.9 4.2 4.2M10.1 5.9l-4.2 4.2' stroke='%23b94a4a' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E");
+	--dp-ico-ok: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.4' fill='none' stroke='%233f8a1e' stroke-width='1.5'/%3E%3Cpath d='m4.9 8.2 2.1 2.1 4.1-4.4' fill='none' stroke='%233f8a1e' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	/* sidebar icons for menus rendered by the server (see section 4); the
+	   paths are the ones in menu-design.js */
+	--nav-ico-status: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 19h16M5.5 16.5a7.5 7.5 0 1 1 13 0M12 16.5l2.8-4.6' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	--nav-ico-system: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 7h16M4 12h16M4 17h16M9 4.5v5M15 9.5v5M7 14.5v5' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	--nav-ico-network: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c-2.6 2.6-2.6 15.4 0 18M12 3c2.6 2.6 2.6 15.4 0 18' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	--nav-ico-services: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 7.5 12 3l8 4.5v9L12 21l-8-4.5zM12 12l8-4.5M12 12 4 7.5M12 12v9' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	--nav-ico-vpn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3 5 6v5c0 4.4 3 8.4 7 10 4-1.6 7-5.6 7-10V6zM9.5 12l1.8 1.8 3.2-3.6' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	--nav-ico-nas: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 5.5h16v5H4zM4 13.5h16v5H4zM7.5 8h.01M7.5 16h.01' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	--nav-ico-statistics: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 20h16M7.5 20v-6M12 20V6M16.5 20v-9' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	--nav-ico-logout: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14 4h-8v16h8M10 12h11M18 9l3 3-3 3' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	--nav-ico-grid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 html[data-theme="dark"] {
-	--dp-rail-bg: #1b1d20;
-	--dp-field-bg: #22252a;
-	--dp-line-strong: rgba(255, 255, 255, .16);
-	--dp-control-line: rgba(255, 255, 255, .18);
-	--dp-hover: rgba(94, 166, 155, .12);
-	--dp-active-bg: rgba(94, 166, 155, .2);
-	--dp-link: #8fd3c8;
-	--dp-accent-deep: #3f9386;
-	--dp-btn-a: #3f9386;
-	--dp-btn-b: #368075;
-	--dp-danger: #ff8a80;
-	--dp-danger-bg: rgba(255, 138, 128, .12);
-	--dp-danger-line: rgba(255, 138, 128, .5);
-	--dp-warn: #f3c66b;
-	--dp-warn-bg: rgba(243, 198, 107, .12);
-	--dp-warn-line: rgba(243, 198, 107, .4);
-	--dp-ok: #5ccfae;
-	--dp-ok-bg: rgba(92, 207, 174, .13);
-	--dp-veil: rgba(16, 17, 19, .82);
-	--dp-shadow-card: 0 1px 2px rgba(0, 0, 0, .35), 0 10px 28px -18px rgba(0, 0, 0, .7);
+	--dp-rail-bg: #242633;
+	--dp-rail-item: #2e313d;
+	--dp-rail-active: #434552;
+	--dp-rail-hover: #343742;
+	--dp-rail-glow: 0 0 4px rgba(0, 0, 0, .3);
+	--dp-field-bg: #242633;
+	--dp-line: #343742;
+	--dp-line-strong: #434552;
+	--dp-control-line: #434552;
+	--dp-control-line-hover: #6a6e7c;
+	--dp-hover: #2e313d;
+	--dp-active-bg: rgba(61, 142, 255, .18);
+	--dp-active-line: rgba(61, 142, 255, .6);
+	--dp-link: #86bdff;          /* 4.9:1 on the lighter box of the current entry */
+	--dp-accent-strong: #a9d3ff;
+	--dp-accent-deep: #3d8eff;
+	--dp-btn-a: #3d8eff;
+	--dp-btn-b: #5b9fff;
+	--dp-btn-text: #0b0d12;
+	--dp-danger: #f6848f;
+	--dp-danger-deep: #e2324f;
+	--dp-danger-bg: rgba(226, 50, 79, .16);
+	--dp-danger-line: rgba(226, 50, 79, .5);
+	--dp-warn: #edac2c;
+	--dp-warn-bg: rgba(237, 172, 44, .14);
+	--dp-warn-line: rgba(237, 172, 44, .42);
+	--dp-ok: #5fcb70;
+	--dp-ok-bg: rgba(63, 185, 80, .14);
+	--dp-ok-line: rgba(63, 185, 80, .42);
+	--dp-info: #adb0bc;
+	--dp-info-bg: #2e313d;
+	--dp-info-line: #434552;
+	--dp-veil: rgba(36, 38, 51, .78);
+	--dp-shadow-card: 0 0 8px rgba(0, 0, 0, .3);
 	--dp-shadow-float: 0 16px 44px -12px rgba(0, 0, 0, .8);
 	--dp-icon-filter: invert(1) grayscale(1) brightness(.95) contrast(.9);
 	--dp-icon-filter-off: invert(1) grayscale(1) brightness(.8) contrast(.8) opacity(.4);
-	--dp-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.8 6 6.2l4.5-4.4' fill='none' stroke='%23a3acb0' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	--dp-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.8 6 6.2l4.5-4.4' fill='none' stroke='%23adb0bc' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	--dp-ico-info: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.4' fill='none' stroke='%236eaaff' stroke-width='1.5'/%3E%3Cpath d='M8 7.3v3.9' stroke='%236eaaff' stroke-width='1.7' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='4.8' r='1' fill='%236eaaff'/%3E%3C/svg%3E");
+	--dp-ico-warn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 2.3 14.5 13.2H1.5z' fill='none' stroke='%23edac2c' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M8 6.5v3.2' stroke='%23edac2c' stroke-width='1.7' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='11.6' r='.95' fill='%23edac2c'/%3E%3C/svg%3E");
+	--dp-ico-error: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.4' fill='none' stroke='%23f2687c' stroke-width='1.5'/%3E%3Cpath d='m5.9 5.9 4.2 4.2M10.1 5.9l-4.2 4.2' stroke='%23f2687c' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E");
+	--dp-ico-ok: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.4' fill='none' stroke='%235fcb70' stroke-width='1.5'/%3E%3Cpath d='m4.9 8.2 2.1 2.1 4.1-4.4' fill='none' stroke='%235fcb70' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 /* --------------------------------------------------------------------------
@@ -92,30 +145,39 @@ html[data-theme="dark"] {
 html, body {
 	font-family: var(--dp-font) !important;
 	font-size: 14px;
-	line-height: 1.55;
+	line-height: 1.5;
 }
 body { height: auto !important; min-height: 100vh; }
 #maincontent, .modal { color: var(--dp-text); }
 #maincontent a:not(.btn):not(.cbi-button):not([class*="cbi-button"]):not([data-indicator]),
 .modal a:not(.btn):not(.cbi-button):not([class*="cbi-button"]) { color: var(--dp-link); }
 #maincontent a:not(.btn):not(.cbi-button):not([class*="cbi-button"]):not([data-indicator]):hover,
-.modal a:not(.btn):not(.cbi-button):not([class*="cbi-button"]):hover { text-decoration: underline; }
+.modal a:not(.btn):not(.cbi-button):not([class*="cbi-button"]):hover { color: var(--dp-accent-strong); text-decoration: underline; }
 
 /* the stock sheet pads every <strong> and <em> */
 #maincontent strong, #maincontent b, .modal strong { padding: 0; font-weight: 600; }
 #maincontent em, .modal em { padding-left: 0; }
 #maincontent small, .modal small { font-size: 12px; font-weight: 400; }
-#maincontent p, .modal p { margin: 0 0 8px; }
+#maincontent p, .modal p { margin: 0 0 10px; }
 #maincontent code, .modal code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .92em; }
-#maincontent pre, .modal pre { margin: 10px 0; padding: 12px 14px; border: 1px solid var(--dp-line); border-radius: 10px; background: var(--dp-surface-2); overflow: auto; font-size: 12.5px; line-height: 1.5; }
-#maincontent hr { border: 0; border-top: 1px solid var(--dp-line); margin: 16px 0; }
+#maincontent pre, .modal pre { margin: 10px 0; padding: 12px 14px; border: 1px solid var(--dp-line-strong); border-radius: var(--dp-control-r); background: var(--dp-surface-2); overflow: auto; font-size: 12.5px; line-height: 1.5; }
+#maincontent hr { border: 0; border-top: 1px solid var(--dp-line-strong); margin: 16px 0; }
+/* LuCI marks protocol names and ports in <var>; the stock sheet paints them
+   the blue of another theme, which is too dark to read in dark mode */
+#maincontent .cbi-value-field var, #maincontent td.cbi-value-field var { color: var(--dp-link); font-weight: 500; }
+html[data-theme="dark"] #maincontent .cbi-value-field var, html[data-theme="dark"] #maincontent td.cbi-value-field var { color: var(--dp-link); }
+/* keyboard focus: a thin blue ring, as Element Plus draws it */
+#maincontent :is(a, button, .cbi-button, input, select, textarea, [tabindex]):focus-visible { outline: none; box-shadow: var(--dp-focus); }
+#maincontent :is(a, button, .btn, .cbi-button, [tabindex]):focus-visible,
+.modal :is(a, button, .btn, .cbi-button):focus-visible { box-shadow: var(--dp-focus) !important; position: relative; z-index: 1; }
 
 /* --------------------------------------------------------------------------
-   3. Shell: top row, sidebar, content area
-   The stock <header> holds the bottom icon bar, then one .container with the
-   hamburger, the brand and the status indicators. The header box itself is
-   collapsed; its .container becomes the top row. The brand is laid out as the
-   top of the sidebar column, so the two read as one frame. */
+   3. Shell: sidebar frame, content area
+   On a desktop there is no top bar, as in 1Panel: the stock <header> is
+   collapsed and its .container only carries two fixed pieces that belong to
+   the sidebar — the brand as the top of its logo row, and .pull-right (the
+   status indicators) as the left part of the strip along its bottom edge.
+   The page content starts right beside them. */
 header {
 	position: static;
 	float: none;
@@ -132,96 +194,122 @@ header > .container {
 	height: var(--dp-top-h);
 	margin: 0;
 	padding: 0;
-	display: flex;
-	align-items: center;
 	background: transparent;
 	box-shadow: none;
 	z-index: 960;
 	pointer-events: none;
 }
 header > .container > .brand {
-	flex: 0 0 var(--dp-rail);
-	float: none;
+	position: fixed;
+	top: 0;
+	left: 0;
+	z-index: 2;
 	display: flex;
+	flex: none;
 	align-items: center;
-	gap: 10px;
+	justify-content: center;
+	gap: 9px;
 	width: var(--dp-rail);
-	height: 100%;
+	max-width: var(--dp-rail);
+	height: var(--dp-rail-logo-h);
 	margin: 0;
-	padding: 0 18px !important;
-	line-height: 1.2;
+	padding: 0 30px 0 12px !important;
+	overflow: hidden;
+	line-height: 1;
 	text-align: left;
-	font: 650 17px/1.2 var(--dp-font);
+	text-decoration: none;
+	font: 700 19px/1 var(--dp-font);
 	letter-spacing: 0;
-	color: var(--dp-text);
-	background: var(--dp-rail-bg);
-	border-right: 1px solid var(--dp-border);
-	border-bottom: 1px solid var(--dp-border);
+	color: var(--dp-link);
+	background: transparent;
+	border: 0;
 	transition: none;
 	pointer-events: auto;
 }
 header > .container > .brand::before {
 	content: "";
 	flex: none;
-	width: 28px;
-	height: 28px;
-	border-radius: 8px;
+	width: 26px;
+	height: 26px;
 	background: url(../images/icon.png) center / contain no-repeat;
 }
 header > .container > a[class=brand]::after { content: none; }
+header > .container > .brand-hostname { display: none; }
+/* the left part of the sidebar's bottom strip (the right part is the logout
+   entry at the end of the menu, see section 4) */
 header > .container > .pull-right {
-	position: static;
-	float: none;
+	position: fixed;
+	top: 0;
+	right: 20px;
+	z-index: 2;
 	display: flex;
 	align-items: center;
-	gap: 8px;
-	margin: 0 0 0 auto;
-	padding: 0 18px;
+	gap: 6px;
+	height: var(--dp-rail-logo-h);
+	margin: 0;
+	padding: 0 0 0 6px;
+	background: transparent;
+	border: 0;
 	cursor: default;
 	pointer-events: auto;
+	overflow: hidden;
+	white-space: nowrap;
+}
+@supports selector(:has(*)) {
+	header > .container > .pull-right {
+		top: auto;
+		right: auto;
+		left: 0;
+		bottom: 0;
+		width: calc(var(--dp-rail) - 50px);
+		height: var(--dp-rail-foot);
+		padding: 0 6px 0 14px;
+		background: var(--dp-rail-bg);
+		border-top: 1px solid var(--dp-line-strong);
+	}
 }
 header > .container > .showSide { display: none; }
-/* status indicators in the top row (stock .label is parked absolutely; here
-   that is wanted only for these) */
-#indicators, #xhr_poll_status { position: absolute; top: 14px; right: calc(18px + var(--dp-toggle-w) + 8px + env(safe-area-inset-right, 0px)); display: flex; align-items: center; gap: 8px; white-space: nowrap; }
-body:has(.theme-selector) { --dp-toggle-w: 0px; }
+#indicators, #xhr_poll_status { position: static; display: flex; align-items: center; gap: 6px; }
+/* status indicators: a plain tag (stock .label is parked absolutely) */
 header [data-indicator], #xhr_poll_status .label {
 	display: inline-flex;
 	align-items: center;
-	gap: 6px;
-	height: 28px;
-	padding: 0 11px;
+	gap: 5px;
+	max-width: 100%;
+	height: 24px;
+	padding: 0 8px;
 	margin: 0;
-	border: 1px solid var(--dp-border);
-	border-radius: 999px;
-	background: var(--dp-surface);
+	border: 1px solid var(--dp-control-line);
+	border-radius: var(--dp-control-r);
+	background: var(--dp-rail-item);
 	color: var(--dp-text-dim);
-	font: 500 12px/1 var(--dp-font);
+	font: 400 12px/1 var(--dp-font);
 	box-shadow: none;
 	text-shadow: none;
 	text-decoration: none;
 	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 	cursor: pointer;
 }
+header .pull-right .label { position: relative; }   /* the legacy Lua header counts unsaved changes in a badge */
 header [data-indicator]::before, #xhr_poll_status .label::before {
 	content: "";
-	width: 7px;
-	height: 7px;
+	flex: none;
+	width: 6px;
+	height: 6px;
 	border-radius: 50%;
-	background: var(--dp-text-dim);
+	background: var(--dp-control-line-hover);
 }
-header [data-indicator][data-style="active"], #xhr_poll_status .label.success {
-	color: var(--dp-link);
-	border-color: var(--dp-accent);
-}
-header [data-indicator][data-style="active"]::before, #xhr_poll_status .label.success::before { background: var(--dp-accent); }
+header [data-indicator][data-style="active"], #xhr_poll_status .label.success { color: var(--dp-ok); border-color: var(--dp-ok-line); }
+header [data-indicator][data-style="active"]::before, #xhr_poll_status .label.success::before { background: var(--dp-ok); }
 
 .main {
 	position: static;
 	width: auto;
 	height: auto;
 	min-height: 100vh;
-	padding: calc(var(--dp-top-h) + 26px) 32px 56px calc(var(--dp-rail) + 32px);
+	padding: 14px 20px 20px calc(var(--dp-rail) + 20px);
 	box-sizing: border-box;
 }
 .main-right {
@@ -251,7 +339,49 @@ body.logged-in #maincontent > .container {
 	margin: 0 auto !important;
 	padding: 0 !important;
 }
-#maincontent > .container > footer.footer, .main-right > footer.footer, #maincontent > footer.footer { display: none; }
+/* 1Panel ends every page with a white strip of small grey text */
+#maincontent > footer.footer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4px 16px;
+	visibility: visible;
+	width: 100% !important;
+	max-width: var(--dp-content-max) !important;
+	height: auto;
+	min-height: 48px;
+	margin: 10px auto 0 !important;
+	padding: 10px 20px;
+	background: var(--dp-surface);
+	border: 0;
+	border-top: 1px solid var(--dp-line-strong);
+	border-radius: var(--dp-control-r);
+	box-shadow: var(--dp-shadow-card);
+	font-size: 0;                /* hides the "|" text nodes between the links */
+	letter-spacing: 0;
+	color: var(--dp-foot-ink);
+	text-align: left;
+}
+:root { --dp-foot-ink: #858585; }
+html[data-theme="dark"] { --dp-foot-ink: #8c919d; }
+#maincontent > footer.footer > a:not(.btn):not(.cbi-button), #maincontent > footer.footer > ul {
+	display: inline-flex;
+	align-items: center;
+	float: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	font: 400 12px/1.5 var(--dp-font);
+	letter-spacing: .5px;
+	color: var(--dp-foot-ink);
+	text-decoration: none;
+	background: transparent;
+	box-shadow: none;
+}
+#maincontent > footer.footer > a:not(.btn):not(.cbi-button):hover { color: var(--dp-link); text-decoration: underline; }
+#maincontent > footer.footer > ul.breadcrumb > li { margin: 0; }
+#maincontent > footer.footer > ul.breadcrumb > li + li::before { content: "|"; margin: 0 8px 0 0; color: var(--dp-control-line-hover); }
 /* the stock bottom icon bar repeats the sidebar shortcuts; on a desktop it
    only takes space away from the page. It stays on phones and tablets. */
 @media (min-width: 993px) {
@@ -263,78 +393,107 @@ body.logged-in #maincontent > .container {
    4. Sidebar menu
    Markup comes from menu-design.js: li.slide > (a.menu | a.menu2) with an
    icon span and a label span, plus ul.slide-menu for sub-pages. script.js
-   toggles .active on the group link and on the sub-page's li. */
+   toggles .active on the group link and on the sub-page's li.
+
+   An entry is a translucent box with a faint blue glow, as in 1Panel; the
+   current page is the white box with a blue ring and a short blue bar. The
+   selectors carry a.menu / a.menu2 because the stock sheet styles those two
+   classes with five classes of its own. */
 .main-left {
 	position: fixed;
-	top: var(--dp-top-h);
+	top: 0;
 	left: 0;
 	bottom: 0;
 	width: var(--dp-rail);
 	height: auto;
-	padding: 12px 10px 24px;
+	padding: 0;
 	background: var(--dp-rail-bg);
-	border-right: 1px solid var(--dp-border);
+	border: 0;
 	box-shadow: none;
 	overflow-x: hidden;
 	overflow-y: auto;
+	scrollbar-width: none;
 	z-index: 955;
-	scrollbar-width: thin;
 	transition: transform .2s var(--dp-ease);
 }
-.main-left::-webkit-scrollbar { width: 6px; }
+.main-left::-webkit-scrollbar { width: 0; height: 0; }
+/* the bar stays out of sight until the pointer is over the menu, as in 1Panel */
+.main-left:hover { scrollbar-width: thin; scrollbar-color: rgba(0, 94, 235, .22) transparent; }
+html[data-theme="dark"] .main-left:hover { scrollbar-color: rgba(255, 255, 255, .22) transparent; }
+.main-left:hover::-webkit-scrollbar { width: 4px; }
+.main-left:hover::-webkit-scrollbar-thumb { background: rgba(0, 94, 235, .22); border-radius: 4px; }
+html[data-theme="dark"] .main-left:hover::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .22); }
 .main > .main-left > .nav {
+	display: flex;
+	flex-direction: column;
 	width: 100% !important;
 	max-width: none;
 	height: auto;
+	min-height: 100%;
+	box-sizing: border-box;
 	margin: 0;
-	padding: 0;
+	padding: calc(var(--dp-rail-logo-h) + 7px) 7px 0;
 	overflow: visible !important;
 	font-size: 14px;
 	list-style: none;
 }
-.main > .main-left > .nav > .slide { margin: 0 0 2px; padding: 0; cursor: pointer; }
+.main > .main-left > .nav > .slide { margin: 7px 0 0; padding: 0; cursor: pointer; }
+.main > .main-left > .nav > .slide:first-child { margin-top: 0; }
 .main > .main-left > .nav > .slide:hover { background: transparent; }
-.main > .main-left > .nav > .slide > a {
+.main > .main-left > .nav > .slide > a:is(.menu, .menu2) {
+	position: relative;
 	display: flex;
 	align-items: center;
-	gap: 11px;
-	padding: 9px 12px;
+	gap: 10px;
+	height: 42px;
+	padding: 0 12px 0 23px;
 	margin: 0;
 	border: 0;
-	border-radius: 9px;
+	border-radius: var(--dp-control-r);
 	color: var(--dp-text);
-	background: transparent;
-	font: 500 14px/1.35 var(--dp-font);
+	background: var(--dp-rail-item);
+	box-shadow: var(--dp-rail-glow);
+	font: 400 14px/42px var(--dp-font);
+	font-weight: 400;
 	letter-spacing: 0;
 	text-transform: none;
+	text-decoration: none;
 	white-space: nowrap;
+	overflow: hidden;
 	cursor: pointer;
-	transition: background .14s var(--dp-ease), color .14s var(--dp-ease);
+	transition: color .14s var(--dp-ease), background-color .14s var(--dp-ease);
 }
-/* the stock icon-font glyph keyed on English data-title */
 .main > .main-left > .nav > .slide > a::before { content: none !important; display: none; }
-.main > .main-left > .nav > .slide > a:hover { background: var(--dp-hover); color: var(--dp-text); }
-/* script.js marks an opened group with .active; the section holding the
-   current page is the one with an active sub-item. That one is shown by its
-   colour alone — the tinted pill is reserved for the page itself, so the two
-   never stack — and stays recognisable while its group is folded. */
-.main > .main-left > .nav > .slide > a.menu.active {
-	background: transparent;
-	color: var(--dp-text);
-	font-weight: 500;
+.nav-lbl { display: block; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* Pages served by a Lua controller (OpenClash, PassWall 2…) get their menu
+   from the server, without the icon spans menu-design.js builds. The same
+   icons are drawn there with a mask, so they follow the entry's colour and
+   replace the icon-font glyph the stock sheet puts on this pseudo-element. */
+.main > .main-left > .nav > .slide > a:is(.menu, .menu2):not(:has(> .nav-ico))::before {
+	content: "" !important;
+	display: block !important;
+	position: static;
+	flex: none;
+	width: 18px;
+	height: 18px;
+	margin: 0;
+	padding: 0;
+	border-radius: 0;
+	background-color: currentColor;
+	-webkit-mask: var(--nav-ico, var(--nav-ico-grid)) center / contain no-repeat;
+	mask: var(--nav-ico, var(--nav-ico-grid)) center / contain no-repeat;
+	font-size: 0;
+	line-height: 1;
 }
-.main > .main-left > .nav > .slide > a.menu.active:hover { background: var(--dp-hover); }
-.main > .main-left > .nav > .slide:has(> .slide-menu > li.active) > a.menu {
-	color: var(--dp-link);
-	font-weight: 600;
-}
-.main > .main-left > .nav > .slide:has(> .slide-menu > li.active) > a.menu > .nav-ico { color: var(--dp-link); }
-.main > .main-left > .nav > .slide > a.nav-active,
-.main > .main-left > .nav > .slide > a.menu2.nav-active {
-	background: var(--dp-active-bg);
-	color: var(--dp-link);
-	font-weight: 600;
-}
+.main > .main-left > .nav > .slide > a:is(.menu, .menu2)[data-title="Status"] { --nav-ico: var(--nav-ico-status); }
+.main > .main-left > .nav > .slide > a:is(.menu, .menu2)[data-title="System"] { --nav-ico: var(--nav-ico-system); }
+.main > .main-left > .nav > .slide > a:is(.menu, .menu2)[data-title="Network"] { --nav-ico: var(--nav-ico-network); }
+.main > .main-left > .nav > .slide > a:is(.menu, .menu2)[data-title="Services"] { --nav-ico: var(--nav-ico-services); }
+.main > .main-left > .nav > .slide > a:is(.menu, .menu2)[data-title="VPN"] { --nav-ico: var(--nav-ico-vpn); }
+.main > .main-left > .nav > .slide > a:is(.menu, .menu2)[data-title="NAS"] { --nav-ico: var(--nav-ico-nas); }
+.main > .main-left > .nav > .slide > a:is(.menu, .menu2)[data-title="Statistics"] { --nav-ico: var(--nav-ico-statistics); }
+.main > .main-left > .nav > .slide > a:is(.menu, .menu2)[data-title="Docker"],
+.main > .main-left > .nav > .slide > a:is(.menu, .menu2)[data-title="Container"] { --nav-ico: var(--nav-ico-services); }
 .nav-ico {
 	flex: none;
 	display: inline-flex;
@@ -342,43 +501,78 @@ body.logged-in #maincontent > .container {
 	justify-content: center;
 	width: 18px;
 	height: 18px;
-	color: var(--dp-text-dim);
+	color: inherit;
 }
-.nav-ico svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-a.nav-active > .nav-ico { color: var(--dp-link); }
+/* (the stock sheet gives every <svg> the colour of a section) */
+.nav-ico svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; background: transparent; }
+.main > .main-left > .nav > .slide > a:is(.menu, .menu2):hover { color: var(--dp-link); background: var(--dp-rail-hover); }
+/* the current page: white, a blue ring, and a bar 11px in from the edge */
+.main > .main-left > .nav > .slide > a:is(.menu, .menu2).nav-active,
+.main > .main-left > .nav > .slide > .slide-menu > li.active > a {
+	color: var(--dp-link) !important;
+	font-weight: 500 !important;
+	background: var(--dp-rail-active) !important;
+	box-shadow: var(--dp-rail-glow), inset 0 0 0 2px var(--dp-accent);
+}
+.main > .main-left > .nav > .slide > a:is(.menu, .menu2).nav-active::before,
+.main > .main-left > .nav > .slide > .slide-menu > li.active > a::before {
+	content: "" !important;
+	display: block !important;
+	position: absolute;
+	left: 11px;
+	top: 50%;
+	width: 4px;
+	height: 14px;
+	margin: 0;
+	margin-top: -7px;
+	padding: 0;
+	border: 0;
+	border-radius: 2px;
+	background: var(--dp-accent);
+	font-size: 0;
+	line-height: 1;
+}
+/* script.js marks an opened group with .active; the section holding the
+   current page is the one with an active sub-item. That one is shown by its
+   colour alone, and stays recognisable while its group is folded. */
+.main > .main-left > .nav > .slide > a.menu.active { color: var(--dp-text); background: var(--dp-rail-item); font-weight: 400; }
+.main > .main-left > .nav > .slide > a.menu.active:hover { color: var(--dp-link); }
+.main > .main-left > .nav > .slide:has(> .slide-menu > li.active) > a.menu { color: var(--dp-link); }
+.main > .main-left > .nav > .slide:has(> .slide-menu > li.active) > a.menu:hover { color: var(--dp-accent-strong); }
 
-/* group caret */
+/* group caret (the stock sheet draws its own icon-font glyph here) */
 .main > .main-left > .nav > .slide > a.menu::after {
 	content: "";
 	float: none;
 	flex: none;
-	width: 7px;
-	height: 7px;
+	width: 6px;
+	height: 6px;
 	margin: 0 3px 0 auto;
 	padding: 0;
 	border: 0;
-	border-right: 1.7px solid currentColor;
-	border-bottom: 1.7px solid currentColor;
+	border-right: 1.6px solid currentColor;
+	border-bottom: 1.6px solid currentColor;
 	background: transparent;
+	color: inherit;
 	font-size: 0;
 	line-height: 1;
-	opacity: .55;
+	opacity: .8;
 	transform: rotate(-45deg);
 	transition: transform .18s var(--dp-ease);
 }
 .main > .main-left > .nav > .slide > a.menu.active::after { transform: rotate(45deg); }
 
-/* sub-pages */
+/* sub-pages: plain rows under their group, indented to the group's label */
 .main > .main-left > .nav > .slide > .slide-menu {
-	margin: 2px 0 6px;
-	padding: 0 0 0 23px;
-	border-left: 1px solid var(--dp-line);
+	margin: 4px 0 0;
+	padding: 0;
+	border: 0;
 	list-style: none;
 }
 .main > .main-left > .nav > .slide > .slide-menu > li {
-	margin: 1px 0 0;
+	margin: 0;
 	padding: 0;
-	border-radius: 7px;
+	border-radius: var(--dp-control-r);
 	background: transparent;
 }
 .main > .main-left > .nav > .slide > .slide-menu > li:hover,
@@ -388,27 +582,66 @@ a.nav-active > .nav-ico { color: var(--dp-link); }
 	position: relative;
 	display: flex;
 	align-items: center;
+	height: 36px;
 	margin: 0;
-	padding: 6px 10px;
+	padding: 0 12px 0 51px;
 	border: 0;
-	border-radius: 7px;
-	color: var(--dp-text-dim);
+	border-radius: var(--dp-control-r);
+	color: var(--dp-text);
 	background: transparent !important;
-	font: 400 13px/1.4 var(--dp-font);
+	font: 400 14px/36px var(--dp-font);
+	font-weight: 400;
 	letter-spacing: 0;
 	text-transform: none;
+	text-decoration: none;
 	white-space: nowrap;
-	transition: background .14s var(--dp-ease), color .14s var(--dp-ease);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	cursor: pointer;
+	transition: color .14s var(--dp-ease), background-color .14s var(--dp-ease);
 }
-.main > .main-left > .nav > .slide > .slide-menu > li:hover > a {
-	background: var(--dp-hover) !important;
-	color: var(--dp-text) !important;
+.main > .main-left > .nav > .slide > .slide-menu > li > a::before { content: none !important; display: none; }
+.main > .main-left > .nav > .slide > .slide-menu > li:hover > a { background: var(--dp-rail-hover) !important; color: var(--dp-link) !important; }
+.main > .main-left > .nav > .slide > .slide-menu > li.active > a { box-shadow: var(--dp-rail-glow), inset 0 0 0 2px var(--dp-accent); }
+.main > .main-left > .nav > .slide > .slide-menu > li.active > a::before { left: 39px; }
+
+/* "退出" closes the menu like 1Panel's bottom strip: an icon in a square of
+   its own at the right, in line with the indicator strip the header places
+   over the left part of the same row. The entry sticks to the bottom of a
+   scrolling menu and drops to the bottom of a short one. A menu without
+   such an entry (pages served by a Lua controller) keeps room above the
+   strip instead. */
+.main > .main-left > .nav:not(:has(> .slide > a[href*="logout"])) { padding-bottom: var(--dp-rail-foot); }
+.main > .main-left > .nav > .slide:has(> a[href*="logout"]) {
+	position: sticky;
+	bottom: 0;
+	z-index: 1;
+	flex-shrink: 0;
+	height: var(--dp-rail-foot);
+	margin-top: auto;
+	background: var(--dp-rail-bg);
+	border-top: 1px solid var(--dp-line-strong);
 }
-.main > .main-left > .nav > .slide > .slide-menu > li.active > a,
-.main > .main-left > .nav > .slide > .slide-menu > li.active:hover > a {
-	background: var(--dp-active-bg) !important;
-	color: var(--dp-link) !important;
-	font-weight: 600;
+.main > .main-left > .nav > .slide > a:is(.menu, .menu2)[href*="logout"] {
+	justify-content: flex-end;
+	width: 42px;
+	height: 100%;
+	margin: 0 0 0 auto;
+	padding: 0;
+	border: 0;
+	border-left: 1px solid var(--dp-line-strong);
+	border-radius: 0;
+	color: var(--dp-text);
+	background: transparent;
+	box-shadow: none;
+}
+.main > .main-left > .nav > .slide > a:is(.menu, .menu2)[href*="logout"]:hover { color: var(--dp-link); background: var(--dp-rail-item); }
+.main > .main-left > .nav > .slide > a[href*="logout"] > .nav-lbl { display: none; }
+.main > .main-left > .nav > .slide > a[href*="logout"] > .nav-ico,
+.main > .main-left > .nav > .slide > a[href*="logout"] > .nav-ico svg { width: 16px; height: 16px; }
+.main > .main-left > .nav > .slide > a:is(.menu, .menu2)[href*="logout"]::before {
+	content: none !important;
+	display: none !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -417,78 +650,87 @@ a.nav-active > .nav-ico { color: var(--dp-link); }
    pages of one app are linked in #tabmenu above the view (firewall…); a view
    with several panes renders ul.cbi-tabmenu + .cbi-map-tabbed itself. */
 #maincontent h2, .modal h2 {
-	margin: 0 0 4px;
+	margin: 2px 0 4px;
 	padding: 0;
 	border: 0;
-	font: 650 20px/1.35 var(--dp-font);
+	font: 600 18px/1.4 var(--dp-font);
 	color: var(--dp-text);
 	text-transform: none;
-	letter-spacing: -.005em;
+	letter-spacing: 0;
 	clear: none;
 }
-#maincontent h3, .modal h3 { font: 650 15.5px/1.4 var(--dp-font); color: var(--dp-text); text-transform: none; }
-#maincontent h4, .modal h4 { font: 600 14px/1.45 var(--dp-font); color: var(--dp-text); text-transform: none; }
+#maincontent h3, .modal h3 { font: 500 16px/1.5 var(--dp-font); color: var(--dp-text); text-transform: none; }
+#maincontent h4, .modal h4 { font: 600 14px/1.5 var(--dp-font); color: var(--dp-text); text-transform: none; }
 .cbi-map { margin: 0; }
 .cbi-map-descr {
-	margin: 0 0 18px;
+	margin: 0 0 14px;
 	padding: 0;
-	font: 400 13.5px/1.65 var(--dp-font);
+	font: 400 13px/1.6 var(--dp-font);
 	color: var(--dp-text-dim);
 }
 
-/* tabs: a single underline bar for #tabmenu and for a view's own panes */
+/* tabs as 1Panel draws its page tabs: bordered cards in a strip; the open
+   one is white with a blue edge and covers the strip's line */
 #tabmenu > .tabs, #maincontent .cbi-tabmenu {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 2px;
+	align-items: flex-end;
 	width: auto;
 	height: auto;
-	margin: 0 0 18px;
+	margin: 0 0 12px;
 	padding: 0;
 	border: 0;
-	border-bottom: 1px solid var(--dp-border);
+	border-bottom: 1px solid var(--dp-line-strong);
 	border-radius: 0;
 	background: transparent;
 	list-style: none;
 	overflow: visible;
 }
-#tabmenu > .tabs { margin-bottom: 22px; }
 #tabmenu > .tabs > li, #maincontent .cbi-tabmenu > li {
+	position: relative;
 	display: block;
 	float: none;
-	margin: 0;
+	margin: 0 0 0 -1px;
 	padding: 0;
-	border: 0;
-	border-radius: 0;
-	background: transparent;
+	border: 1px solid var(--dp-line-strong);
+	border-bottom: 0;
+	border-radius: var(--dp-control-r) var(--dp-control-r) 0 0;
+	background: var(--dp-hover);
 }
+#tabmenu > .tabs > li:first-child, #maincontent .cbi-tabmenu > li:first-child { margin-left: 0; }
 #tabmenu > .tabs > li > a, #maincontent .cbi-tabmenu > li > a {
-	display: block;
+	display: flex;
+	align-items: center;
 	float: none;
-	height: auto;
-	line-height: 1.3;
+	height: 36px;
+	line-height: 1;
 	margin: 0;
-	padding: 9px 13px;
+	padding: 0 16px;
 	border: 0;
-	border-bottom: 2px solid transparent;
 	border-radius: 0;
-	color: var(--dp-text-dim);
-	font: 500 13.5px/1.3 var(--dp-font);
+	color: var(--dp-text);
+	font: 400 14px/1 var(--dp-font);
+	font-weight: 400;
 	text-decoration: none;
 	white-space: nowrap;
 	cursor: pointer;
+	transition: color .14s var(--dp-ease);
 }
-#tabmenu > .tabs > li:hover > a, #maincontent .cbi-tabmenu > li:hover > a { background: transparent; color: var(--dp-text); }
+#tabmenu > .tabs > li:hover > a, #maincontent .cbi-tabmenu > li:hover > a { color: var(--dp-link); background: transparent; }
+#tabmenu > .tabs > li.active, #maincontent .cbi-tabmenu > li.cbi-tab {
+	margin-bottom: -1px;
+	padding-bottom: 1px;
+	border-color: var(--dp-accent);
+	background: var(--dp-surface);
+}
 #tabmenu > .tabs > li.active > a, #maincontent .cbi-tabmenu > li.cbi-tab > a {
-	padding-bottom: 9px;
-	border-bottom-color: var(--dp-accent) !important;
 	color: var(--dp-link) !important;
-	font-weight: 600;
+	font-weight: 500;
 }
 .cbi-tab-disabled { opacity: .45; cursor: default; }
 .cbi-tab-disabled::after { content: none; }
-#maincontent .cbi-tabmenu > li.cbi-tab-disabled > a { color: var(--dp-text-dim) !important; border-bottom-color: transparent !important; }
-#maincontent .cbi-tabmenu > li.cbi-tab[data-errors] > a::after { content: "!"; display: inline-block; margin-left: 6px; color: var(--dp-danger); font-weight: 700; }
+#maincontent .cbi-tabmenu > li.cbi-tab-disabled > a { color: var(--dp-text-dim) !important; }
+#maincontent .cbi-tabmenu > li.cbi-tab[data-errors] > a::after { content: ""; width: 6px; height: 6px; margin-left: 8px; border-radius: 50%; background: var(--dp-danger-deep); }
 #maincontent .cbi-tabmenu + .cbi-map-tabbed, #maincontent .cbi-tabmenu + .cbi-section-node, #maincontent .cbi-tabmenu + div[data-initialized] { margin-top: 0; border: 0; }
 
 /* --------------------------------------------------------------------------
@@ -500,19 +742,29 @@ a.nav-active > .nav-ico { color: var(--dp-link); }
    list inside a card. */
 .cbi-tblsection,
 fieldset.cbi-section,
-div.cbi-section:not([data-tab]),
-div.cbi-section[data-tab]:not(.cbi-tblsection):not(:has(.cbi-section, .cbi-tblsection)) {
+div.cbi-section:not([data-tab]) {
 	min-width: 0;
-	margin: 0 0 20px;
+	margin: 0 0 10px;
 	padding: 18px var(--dp-card-pad-x) 20px;
 	border: 1px solid var(--dp-border);
-	border-radius: 14px;
+	border-radius: var(--dp-control-r);
 	background: var(--dp-surface);
 	box-shadow: var(--dp-shadow-card);
 }
 /* form.js also calls the panes of a tabbed map div.cbi-section[data-tab]. A
-   pane that only wraps other sections stays plain; a pane that holds rows,
-   text or a table of its own is a card like any other section. */
+   pane that holds rows, text or a table of its own is a card like any other
+   section. (Its own rule, because a browser without :has() drops a whole
+   rule over one such selector, and the rule above must survive.) */
+div.cbi-section[data-tab]:not(.cbi-tblsection):not(:has(.cbi-section, .cbi-tblsection)) {
+	min-width: 0;
+	margin: 0 0 10px;
+	padding: 18px var(--dp-card-pad-x) 20px;
+	border: 1px solid var(--dp-border);
+	border-radius: var(--dp-control-r);
+	background: var(--dp-surface);
+	box-shadow: var(--dp-shadow-card);
+}
+/* A pane that only wraps other sections stays plain. */
 div.cbi-section[data-tab]:not(.cbi-tblsection):has(.cbi-section, .cbi-tblsection) {
 	margin: 0;
 	padding: 0;
@@ -526,9 +778,9 @@ div.cbi-section[data-tab]:not([data-tab-active="true"]) { margin-bottom: 0; }
 /* a row that carries a table of its own (lease list, route dump) */
 .cbi-section-node > .cbi-value:has(> table) {
 	display: block;
-	padding: 16px var(--dp-card-pad-x) 18px;
+	padding: 18px var(--dp-card-pad-x) 20px;
 	border: 1px solid var(--dp-border);
-	border-radius: 14px;
+	border-radius: var(--dp-control-r);
 	background: var(--dp-surface);
 	box-shadow: var(--dp-shadow-card);
 }
@@ -537,52 +789,67 @@ div.cbi-section[data-tab]:not([data-tab-active="true"]) { margin-bottom: 0; }
 
 /* nested sections */
 :is(.cbi-tblsection, fieldset.cbi-section, div.cbi-section:not([data-tab])) :is(fieldset.cbi-section, div.cbi-section:not([data-tab]), .cbi-tblsection) {
-	margin: 0 0 16px;
-	padding: 16px 18px 18px;
-	border-radius: 12px;
+	margin: 0 0 12px;
+	padding: 14px 16px 16px;
+	border-color: var(--dp-line-strong);
+	border-radius: var(--dp-control-r);
 	background: var(--dp-surface-2);
 	box-shadow: none;
 }
 :is(.cbi-tblsection, fieldset.cbi-section, div.cbi-section:not([data-tab])) :is(fieldset.cbi-section, div.cbi-section:not([data-tab]), .cbi-tblsection):last-child { margin-bottom: 0; }
 html[data-theme="dark"] :is(.cbi-tblsection, fieldset.cbi-section, div.cbi-section:not([data-tab])) :is(fieldset.cbi-section, div.cbi-section:not([data-tab]), .cbi-tblsection) { background: var(--dp-bg); }
 
-/* section title and description */
+/* section title and description. The title is 1Panel's: 16px medium with a
+   short blue bar before it. */
 fieldset.cbi-section > legend,
 div.cbi-section > h3, div.cbi-section > .cbi-title > h3, .cbi-tblsection > h3 {
 	display: block !important;
 	float: none;
 	width: auto;
 	height: auto;
-	margin: 0 0 4px;
+	margin: 0 0 12px;
 	padding: 0;
 	border: 0;
 	border-radius: 0;
 	clear: none;
 	color: var(--dp-text);
-	font: 650 15.5px/1.4 var(--dp-font);
+	font: 500 16px/1.5 var(--dp-font);
+	font-weight: 500;
 	letter-spacing: 0;
 	text-transform: none;
 	text-align: left;
 }
+fieldset.cbi-section > legend::before,
+div.cbi-section > h3::before, div.cbi-section > .cbi-title > h3::before, .cbi-tblsection > h3::before {
+	content: "";
+	display: inline-block;
+	flex: none;
+	width: 4px;
+	height: 14px;
+	margin: 0 9px 0 0;
+	border-radius: 2px;
+	background: var(--dp-accent);
+	vertical-align: -1px;
+}
 /* the status page lays its title and toggle out with an inline flex box */
-#maincontent div.cbi-section > .cbi-title > h3[style*="flex"] { display: flex !important; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
+#maincontent div.cbi-section > .cbi-title > h3[style*="flex"] { display: flex !important; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; }
 .cbi-section > .cbi-section-descr, fieldset.cbi-section > legend + .cbi-section-descr, legend + .cbi-section-descr {
-	margin: 0 0 12px;
+	margin: -8px 0 14px;
 	padding: 0;
-	font: 400 13px/1.65 var(--dp-font);
+	font: 400 13px/1.6 var(--dp-font);
 	color: var(--dp-text-dim);
 }
 .cbi-tblsection > .cbi-section-descr { margin-bottom: 14px; }
 /* a description without a title above it */
 .cbi-section > .cbi-section-descr:first-child { margin-top: 0; }
 /* a card that holds several titled tables (status › routes) separates them */
-.cbi-section > h3 ~ h3, .cbi-section[data-tab] > h3:not(:first-child) { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--dp-line); }
-.cbi-section > p:first-child, .cbi-section[data-tab] > p { margin: 0 0 12px; font-size: 13.5px; line-height: 1.65; color: var(--dp-text-dim); }
+.cbi-section > h3 ~ h3, .cbi-section[data-tab] > h3:not(:first-child) { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--dp-line-strong); }
+.cbi-section > p:first-child, .cbi-section[data-tab] > p { margin: 0 0 12px; font-size: 13.5px; line-height: 1.6; color: var(--dp-text-dim); }
 .cbi-section > p strong, .cbi-section[data-tab] > p strong { color: var(--dp-text); font-weight: 600; }
 /* legacy CBI: a section type without any entry says so */
 #maincontent .cbi-section > em { display: block; padding: 18px 0; color: var(--dp-text-dim); text-align: center; font-style: normal; }
 #maincontent .cbi-section > em br { display: none; }
-.cbi-tab-descr { margin: 0 0 12px; font: 400 13px/1.65 var(--dp-font); color: var(--dp-text-dim); }
+.cbi-tab-descr { margin: 0 0 12px; font: 400 13px/1.6 var(--dp-font); color: var(--dp-text-dim); }
 /* command output fills its card */
 #maincontent .cbi-section > textarea, #maincontent .cbi-section > p > textarea, #maincontent .cbi-section > pre, #maincontent .cbi-section > div > pre { width: 100% !important; max-width: none; min-height: 320px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.55; }
 #maincontent .cbi-section > pre { margin: 0; max-height: none; }
@@ -606,7 +873,7 @@ legend + .panel-title, .panel-title:first-child { display: none; }
 /* the remove button in the title row of a section */
 .cbi-section-remove { display: flex; justify-content: flex-end; margin: 0 0 8px; }
 .cbi-section-remove::before, .cbi-section-remove br { display: none; }
-.cbi-section-remove .cbi-button, .cbi-section-remove .btn { margin: 0 !important; height: 30px; min-height: 30px; padding: 0 10px; font-size: 12.5px; }
+.cbi-section-remove .cbi-button, .cbi-section-remove .btn { margin: 0 !important; height: var(--dp-control-h-sm); min-height: var(--dp-control-h-sm); padding: 0 10px; font-size: 12px; }
 #maincontent .cbi-section-remove :is(.cbi-button, .btn):not(.cbi-button-positive) {
 	border-color: transparent !important;
 	background-color: transparent !important;
@@ -620,44 +887,46 @@ legend + .panel-title, .panel-title:first-child { display: none; }
 
 /* the add button under a section table */
 .cbi-section-create, .cbi-tblsection-create {
-	margin: 14px 0 0;
+	margin: 16px 0 0;
 	padding: 14px 0 0;
-	border-top: 1px dashed var(--dp-line-strong);
+	border-top: 1px solid var(--dp-line);
 	text-align: left;
 }
 .cbi-section-create > .cbi-button-add, .cbi-section-create > .cbi-button { margin: 0; }
-.cbi-tblsection > .cbi-section-create:last-child { margin-bottom: -4px; }
+.cbi-tblsection > .cbi-section-create:last-child { margin-bottom: -6px; }
 
 /* plain text blocks a view puts between its sections */
-#view > p, #view > .cbi-map > p, .cbi-map-descr + p { margin: 0 0 16px; font-size: 13.5px; color: var(--dp-text-dim); }
+#view > p, #view > .cbi-map > p, .cbi-map-descr + p { margin: 0 0 12px; font-size: 13.5px; color: var(--dp-text-dim); }
 #view > .cbi-map > p strong { color: var(--dp-text); }
 
 /* --------------------------------------------------------------------------
    7. Forms
    form.js renders one row as div.cbi-value > label.cbi-value-title +
-   div.cbi-value-field; data-widget names the kind of option. */
+   div.cbi-value-field; data-widget names the kind of option. A row is the
+   settings row of 1Panel: the name in grey on the left, the control on the
+   right, a hairline between rows. */
 .cbi-value {
 	display: flex;
 	flex-flow: row nowrap;
 	align-items: flex-start;
-	gap: 0 18px;
+	gap: 0 16px;
 	width: auto;
 	min-height: 0;
 	margin: 0;
-	padding: 13px 0;
+	padding: 10px 0;
 	border: 0;
 	border-top: 1px solid var(--dp-line);
 	background: transparent;
 	text-align: left;
 }
-.cbi-section-node > .cbi-value:first-child, .cbi-section-node-tabbed > .cbi-tabcontainer > .cbi-value:first-child { padding-top: 3px; border-top: 0; }
-.cbi-section-node > .cbi-value:last-child:not(:has(> table)), .cbi-section-node-tabbed > .cbi-tabcontainer > .cbi-value:last-child { padding-bottom: 0; }
+.cbi-section-node > .cbi-value:first-child, .cbi-section-node-tabbed > .cbi-tabcontainer > .cbi-value:first-child { padding-top: 2px; border-top: 0; }
+.cbi-section-node > .cbi-value:last-child:not(:has(> table)), .cbi-section-node-tabbed > .cbi-tabcontainer > .cbi-value:last-child { padding-bottom: 2px; }
 .cbi-section-node > .cbi-value:last-child { margin-bottom: 0; }
 .cbi-value > h3, .cbi-value > h2 { margin: 0 0 2px; }
 .cbi-section-node > .cbi-value:only-child { padding-top: 0; }
 /* a container value is only a wrapper around other sections or tables */
 .cbi-value[data-widget="CBI.ContainerValue"] { display: block; padding: 0; border: 0; }
-.cbi-section-node > .cbi-value[data-widget="CBI.ContainerValue"] { margin-bottom: 20px; }
+.cbi-section-node > .cbi-value[data-widget="CBI.ContainerValue"] { margin-bottom: 12px; }
 .cbi-section-node > .cbi-value[data-widget="CBI.ContainerValue"]:last-child { margin-bottom: 0; }
 .cbi-value[data-widget="CBI.ContainerValue"] > :last-child { margin-bottom: 0; }
 .cbi-value[data-widget="CBI.FlagValue"], .cbi-value[data-widget="CBI.FlagValue"] > .cbi-value-title { align-items: center; }
@@ -669,14 +938,16 @@ legend + .panel-title, .panel-title:first-child { display: none; }
 	width: var(--dp-label-w);
 	max-width: var(--dp-label-w);
 	margin: 0;
-	padding: 8px 0 0;
+	padding: calc((var(--dp-control-h) - 1.5em) / 2) 0 0;
 	border: 0;
-	color: var(--dp-text);
-	font: 500 13.5px/1.45 var(--dp-font);
+	color: var(--dp-text-dim);
+	font: 400 14px/1.5 var(--dp-font);
+	font-weight: 400;
 	text-align: left;
 	word-break: break-word;
 }
-.cbi-value[data-widget="CBI.FlagValue"] > .cbi-value-title, .cbi-value:has(> .cbi-value-field > div:only-child > input[type="checkbox"]) > .cbi-value-title { padding-top: 0; }
+.cbi-value[data-widget="CBI.FlagValue"] > .cbi-value-title { padding-top: 0; }
+.cbi-value:has(> .cbi-value-field > div:only-child > input[type="checkbox"]) > .cbi-value-title { padding-top: 0; }
 .cbi-value > .cbi-value-field {
 	flex: 1 1 auto;
 	display: block;
@@ -706,7 +977,7 @@ legend + .panel-title, .panel-title:first-child { display: none; }
 .cbi-value-field > .control-group { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; }
 .cbi-value-field > .control-group:first-child { margin-top: 0; }
 
-/* text fields */
+/* text fields: Element Plus inputs — white, a thin grey line, blue on focus */
 #maincontent input[type="text"], #maincontent input[type="password"], #maincontent input[type="number"],
 #maincontent input[type="search"], #maincontent input.cbi-input-text, #maincontent input.cbi-input-password,
 #maincontent input.cbi-input-number, #maincontent input.cbi-input-ipaddr, #maincontent textarea,
@@ -716,7 +987,7 @@ legend + .panel-title, .panel-title:first-child { display: none; }
 	height: var(--dp-control-h);
 	min-height: var(--dp-control-h);
 	margin: 0;
-	padding: 0 12px;
+	padding: 0 11px;
 	border: 1px solid var(--dp-control-line);
 	border-radius: var(--dp-control-r);
 	color: var(--dp-text);
@@ -725,17 +996,35 @@ legend + .panel-title, .panel-title:first-child { display: none; }
 	outline: none;
 	font: 400 14px/1.3 var(--dp-font);
 	vertical-align: middle;
-	transition: border-color .15s var(--dp-ease), box-shadow .15s var(--dp-ease);
+	transition: border-color .15s var(--dp-ease);
 }
 #maincontent textarea, .modal textarea {
 	width: 100%;
 	height: auto;
-	min-height: 104px;
-	padding: 9px 12px;
-	line-height: 1.55;
+	min-height: 96px;
+	padding: 5px 11px;
+	line-height: 1.5;
 	resize: vertical;
 }
-#maincontent input[type="file"] { width: auto; max-width: 100%; height: auto; padding: 4px 0; border: 0; background: transparent; line-height: 1.4; }
+#maincontent input[type="file"] { width: auto; max-width: 100%; height: auto; padding: 4px 0; border: 0; background: transparent; line-height: 1.4; font-size: 13px; }
+/* the stock sheet paints the button of a file field in the blue of another
+   theme and its hover in purple; it is a plain primary button here */
+#maincontent ::file-selector-button {
+	height: 28px;
+	margin: 0 10px 0 0;
+	padding: 0 12px;
+	border: 1px solid var(--dp-active-line) !important;
+	border-radius: var(--dp-control-r);
+	color: var(--dp-link) !important;
+	background-color: var(--dp-active-bg) !important;
+	font: 500 13px/1 var(--dp-font);
+	cursor: pointer;
+}
+#maincontent ::file-selector-button:hover {
+	border-color: var(--dp-btn-a) !important;
+	color: var(--dp-btn-text) !important;
+	background-color: var(--dp-btn-a) !important;
+}
 /* selects: as wide as their longest entry */
 #maincontent select, .modal select {
 	width: auto;
@@ -744,34 +1033,47 @@ legend + .panel-title, .panel-title:first-child { display: none; }
 	height: var(--dp-control-h);
 	min-height: var(--dp-control-h);
 	margin: 0;
-	padding: 0 32px 0 12px !important;
+	padding: 0 30px 0 11px !important;
 	border: 1px solid var(--dp-control-line);
 	border-radius: var(--dp-control-r);
 	color: var(--dp-text);
 	background-color: var(--dp-field-bg);
 	background-image: var(--dp-arrow) !important;
 	background-size: 12px 8px !important;
-	background-position: right 12px center !important;
+	background-position: right 11px center !important;
 	background-repeat: no-repeat !important;
 	box-shadow: none;
 	outline: none;
 	font: 400 14px/1.3 var(--dp-font);
 	vertical-align: middle;
 	cursor: pointer;
+	transition: border-color .15s var(--dp-ease);
 }
-#maincontent select[multiple], #maincontent select[size] { height: auto; min-height: 96px; padding: 8px 12px !important; background-image: none !important; }
+#maincontent select[multiple], #maincontent select[size] { height: auto; min-height: 96px; padding: 5px 11px !important; background-image: none !important; }
 #maincontent select option, .modal select option { background: var(--dp-surface); color: var(--dp-text); }
-#maincontent input::placeholder, .modal input::placeholder { color: var(--dp-text-dim); opacity: .85; }
+#maincontent input::placeholder, .modal input::placeholder { color: #a8abb2; opacity: 1; }
+html[data-theme="dark"] #maincontent input::placeholder, html[data-theme="dark"] .modal input::placeholder { color: #6d717d; }
+#maincontent input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):hover, #maincontent select:hover, #maincontent textarea:hover,
+.modal input:not([type="checkbox"]):not([type="radio"]):hover, .modal select:hover, .modal textarea:hover { border-color: var(--dp-control-line-hover); }
 #maincontent input:focus, #maincontent select:focus, #maincontent textarea:focus,
 .modal input:focus, .modal select:focus, .modal textarea:focus {
 	border-color: var(--dp-accent) !important;
-	box-shadow: 0 0 0 3px var(--dp-focus);
+	box-shadow: 0 0 0 1px var(--dp-accent) inset;
 }
-#maincontent input[disabled], #maincontent select[disabled], #maincontent textarea[disabled] { opacity: .55; cursor: not-allowed; }
+#maincontent input[disabled], #maincontent select[disabled], #maincontent textarea[disabled],
+.modal input[disabled], .modal select[disabled] {
+	border-color: var(--dp-line-strong);
+	background-color: var(--dp-hover);
+	color: #a8abb2;
+	opacity: 1;
+	-webkit-text-fill-color: #a8abb2;
+	cursor: not-allowed;
+}
+html[data-theme="dark"] #maincontent input[disabled], html[data-theme="dark"] #maincontent select[disabled], html[data-theme="dark"] #maincontent textarea[disabled] { color: #6d717d; -webkit-text-fill-color: #6d717d; }
 #maincontent input[readonly], #maincontent textarea[readonly] { color: var(--dp-text-dim); }
-.cbi-input-invalid, .cbi-value-error input[type="text"] { border-color: var(--dp-danger) !important; color: var(--dp-danger) !important; }
+.cbi-input-invalid, .cbi-value-error input[type="text"] { border-color: var(--dp-danger-deep) !important; color: var(--dp-danger) !important; }
 
-/* checkbox and radio */
+/* checkbox and radio: 1Panel's small squares and circles, blue when set */
 #maincontent input[type="checkbox"], #maincontent input[type="radio"],
 .modal input[type="checkbox"], .modal input[type="radio"] {
 	-webkit-appearance: none;
@@ -779,22 +1081,25 @@ legend + .panel-title, .panel-title:first-child { display: none; }
 	position: relative;
 	display: inline-block;
 	flex: none;
-	width: 18px !important;
-	height: 18px !important;
-	min-width: 18px;
-	min-height: 18px;
+	width: 16px !important;
+	height: 16px !important;
+	min-width: 16px;
+	min-height: 16px;
 	margin: 0;
 	padding: 0;
-	border: 1.5px solid var(--dp-control-line);
-	border-radius: 5px;
-	background: var(--dp-surface) !important;
-	background-color: var(--dp-surface) !important;
+	border: 1px solid var(--dp-control-line);
+	border-radius: 3px;
+	background: var(--dp-field-bg) !important;
+	background-color: var(--dp-field-bg) !important;
 	box-shadow: none !important;
 	outline: none;
-	vertical-align: middle;
+	vertical-align: -3px;
 	cursor: pointer;
 	transition: background .12s var(--dp-ease), border-color .12s var(--dp-ease);
 }
+#maincontent input[type="checkbox"], #maincontent input[type="radio"] { margin: 0 6px 0 0; }
+#maincontent .td input[type="checkbox"], #maincontent .th input[type="checkbox"],
+#maincontent .td input[type="radio"], #maincontent .th input[type="radio"] { margin: 0; }
 #maincontent input[type="radio"], .modal input[type="radio"] { border-radius: 50%; }
 #maincontent input[type="checkbox"]::before, #maincontent input[type="checkbox"]::after,
 #maincontent input[type="radio"]::before, #maincontent input[type="radio"]::after {
@@ -813,25 +1118,25 @@ legend + .panel-title, .panel-title:first-child { display: none; }
 	border-color: var(--dp-accent-deep) !important;
 }
 #maincontent input[type="checkbox"]:checked::after {
-	left: 5px;
-	top: 2px;
-	width: 5px;
-	height: 9px;
-	border: solid #fff !important;
-	border-width: 0 2px 2px 0 !important;
+	left: 4.5px;
+	top: 1.5px;
+	width: 4px;
+	height: 8px;
+	border: solid var(--dp-btn-text) !important;
+	border-width: 0 1.8px 1.8px 0 !important;
 	border-radius: 0 !important;
 	background: transparent !important;
 	transform: rotate(45deg);
 }
 #maincontent input[type="radio"]:checked::after {
-	left: 4.5px;
-	top: 4.5px;
-	width: 7px;
-	height: 7px;
+	left: 4px;
+	top: 4px;
+	width: 6px;
+	height: 6px;
 	border-radius: 50% !important;
-	background: #fff !important;
+	background: var(--dp-btn-text) !important;
 }
-#maincontent input[type="checkbox"]:focus-visible, #maincontent input[type="radio"]:focus-visible { box-shadow: 0 0 0 3px var(--dp-focus); }
+#maincontent input[type="checkbox"]:focus-visible, #maincontent input[type="radio"]:focus-visible { box-shadow: var(--dp-focus) !important; }
 #maincontent label[for], .modal label[for] { cursor: pointer; }
 
 /* grouped controls: a unit after the field, two fields side by side */
@@ -855,24 +1160,33 @@ legend + .panel-title, .panel-title:first-child { display: none; }
 	min-width: 11rem;
 	max-width: 100%;
 	height: var(--dp-control-h);
-	padding: 0 8px 0 12px;
+	padding: 0 8px 0 11px;
 	border: 1px solid var(--dp-control-line);
 	border-radius: var(--dp-control-r);
 	background: var(--dp-field-bg);
 	color: var(--dp-text);
 	font: 400 14px/1.3 var(--dp-font);
 	vertical-align: middle;
+	transition: border-color .15s var(--dp-ease);
 }
+#maincontent .cbi-dropdown:not(.btn):hover, .modal .cbi-dropdown:not(.btn):hover { border-color: var(--dp-control-line-hover); }
+#maincontent .cbi-dropdown:not(.btn)[open], #maincontent .cbi-dropdown:not(.btn):focus-within, .modal .cbi-dropdown:not(.btn)[open] { border-color: var(--dp-accent); }
 #maincontent .cbi-dropdown:not(.btn) > ul > li { padding: 0 6px 0 0; }
 #maincontent .cbi-dropdown:not(.btn) > ul > li[display]:first-child { border-left: 0; padding-left: 0; }
-#maincontent .cbi-dropdown:not(.btn) > .more, #maincontent .cbi-dropdown:not(.btn) > .open { color: var(--dp-text-dim); }
-#maincontent .cbi-dropdown[open] > ul.dropdown { border-radius: 10px; box-shadow: var(--dp-shadow-float); }
-#maincontent .cbi-dropdown[open] > ul.dropdown > li { padding: 8px 12px; font-size: 13.5px; }
+#maincontent .cbi-dropdown:not(.btn) > .open { color: #a8abb2; }
+html[data-theme="dark"] #maincontent .cbi-dropdown:not(.btn) > .open { color: #6d717d; }
+#maincontent .cbi-dropdown > .more, #maincontent .cbi-dropdown > .more em,
+#maincontent .cbi-dropdown > ul > li[placeholder], #maincontent .cbi-dropdown > ul > li[placeholder] em { color: var(--dp-text-dim); font-style: normal; }
+#maincontent .cbi-dropdown[open] > ul.dropdown { margin-top: 4px; border-radius: var(--dp-control-r); box-shadow: var(--dp-shadow-float); }
+#maincontent .cbi-dropdown[open] > ul.dropdown > li { padding: 6px 12px; font-size: 14px; }
+#maincontent .cbi-dropdown[open] > ul.dropdown > li:hover,
+#maincontent .cbi-dropdown[open] > ul.dropdown > li.focus { background: var(--dp-hover); color: var(--dp-link); }
 #maincontent .cbi-dropdown[open] > ul.dropdown > li[selected],
 #maincontent .cbi-dropdown[open] > ul.dropdown > li[selected].focus,
-#maincontent .cbi-dropdown[open] > ul.dropdown > li[selected]:hover { background: var(--dp-accent-deep); color: #fff; }
+#maincontent .cbi-dropdown[open] > ul.dropdown > li[selected]:hover { background: var(--dp-hover); color: var(--dp-link); font-weight: 500; }
 .cbi-dynlist { width: 100%; max-width: var(--dp-field-max); gap: 6px; }
-.cbi-dynlist > .item { padding: 6px 8px 6px 12px; border: 1px solid var(--dp-control-line); border-radius: var(--dp-control-r); background: var(--dp-field-bg); color: var(--dp-text); font-size: 14px; }
+.cbi-dynlist > .item { padding: 4px 6px 4px 11px; border: 1px solid var(--dp-control-line); border-radius: var(--dp-control-r); background: var(--dp-field-bg); color: var(--dp-text); font-size: 14px; }
+.cbi-dynlist > .item:focus-within { border-color: var(--dp-accent); }
 .cbi-dynlist > .item::after { content: none; }
 .cbi-dynlist > .item > span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cbi-dynlist > .add-item { display: flex; flex-wrap: nowrap; gap: 6px; }
@@ -881,7 +1195,7 @@ legend + .panel-title, .panel-title:first-child { display: none; }
 .cbi-dynlist > .add-item > .cbi-button { flex: none; margin: 0; }
 .cbi-dynlist > .item > .cbi-button-remove { flex: none; margin: 0; }
 /* file upload widget */
-.cbi-filebrowser { width: 100%; max-width: var(--dp-field-max); margin-top: 6px; border-radius: 10px; }
+.cbi-filebrowser { width: 100%; max-width: var(--dp-field-max); margin-top: 6px; border-radius: var(--dp-control-r); }
 .cbi-filebrowser .cbi-filebrowser-field, .cbi-filebrowser input[type="text"] { max-width: none; }
 .cbi-filebrowser .cbi-button { margin: 0; }
 .cbi-value-field > output { display: inline-flex; gap: 8px; flex-wrap: wrap; }
@@ -890,10 +1204,12 @@ legend + .panel-title, .panel-title:first-child { display: none; }
 
 /* --------------------------------------------------------------------------
    8. Buttons
-   One filled button per page: "保存并应用". Save and add are tinted, neutral
-   actions are text buttons with a hover tint, destructive ones are outlined
-   in red. Colour, background and border carry !important because the stock
-   sheet pins them for several button classes. */
+   Element Plus buttons, in its four kinds: default (white, grey line), primary
+   (solid blue, for "保存并应用"), plain primary (pale blue: save and add) and
+   plain danger (pale red: delete). Row actions in tables are text buttons,
+   blue like the row links of 1Panel's lists, red for a destructive one.
+   Colour, background and border carry !important because the stock sheet
+   pins them for several button classes. */
 #maincontent .btn, #maincontent .cbi-button, #maincontent button,
 #maincontent input[type="submit"], #maincontent input[type="button"], #maincontent input[type="reset"],
 .modal .btn, .modal .cbi-button, .modal button,
@@ -907,15 +1223,15 @@ legend + .panel-title, .panel-title:first-child { display: none; }
 	width: auto;
 	min-width: 0;
 	max-width: 100%;
-	margin: 0 8px 0 0;
-	padding: 0 14px;
+	margin: 0 12px 0 0;
+	padding: 0 15px;
 	border: 1px solid var(--dp-control-line) !important;
 	border-radius: var(--dp-control-r);
-	color: var(--dp-text) !important;
+	color: var(--dp-text-dim) !important;
 	background-color: var(--dp-surface) !important;
 	background-image: none !important;
 	box-shadow: none !important;
-	font: 600 13.5px/1 var(--dp-font);
+	font: 500 14px/1 var(--dp-font);
 	letter-spacing: 0;
 	text-transform: none;
 	text-indent: 0;
@@ -925,106 +1241,123 @@ legend + .panel-title, .panel-title:first-child { display: none; }
 	cursor: pointer;
 	-webkit-appearance: none;
 	appearance: none;
-	transition: background-color .14s var(--dp-ease), border-color .14s var(--dp-ease), color .14s var(--dp-ease), transform .1s var(--dp-ease);
+	transition: color .14s var(--dp-ease), background-color .14s var(--dp-ease), border-color .14s var(--dp-ease);
 }
 #maincontent .btn:hover, #maincontent .cbi-button:hover, #maincontent input[type="button"]:hover,
 #maincontent button:hover, .modal .btn:hover, .modal .cbi-button:hover, .modal button:hover, .modal input[type="button"]:hover {
-	border-color: var(--dp-accent) !important;
-	background-color: var(--dp-hover) !important;
-	color: var(--dp-text) !important;
+	border-color: var(--dp-active-line) !important;
+	background-color: var(--dp-surface) !important;
+	color: var(--dp-link) !important;
 }
-#maincontent .btn:active, #maincontent .cbi-button:active, #maincontent button:active, .modal button:active { transform: translateY(1px); }
 
-/* filled: the one action that changes the running system */
+/* primary: the one action that changes the running system */
 #maincontent .cbi-button-apply, #maincontent .cbi-button-action.important, #maincontent .cbi-button-positive.important,
 #maincontent .btn.primary, #maincontent button.primary, #maincontent .cbi-input-apply,
 .modal .cbi-button-apply, .modal .cbi-button-positive.important, .modal .btn.primary, .modal button.primary, .modal input[type="submit"].primary {
-	border-color: var(--dp-btn-b) !important;
+	border-color: var(--dp-btn-a) !important;
 	background-color: var(--dp-btn-a) !important;
-	color: #fff !important;
+	color: var(--dp-btn-text) !important;
 }
 #maincontent .cbi-button-apply:hover, #maincontent .cbi-button-action.important:hover, #maincontent .cbi-button-positive.important:hover,
 #maincontent .btn.primary:hover, #maincontent button.primary:hover, #maincontent .cbi-input-apply:hover,
 .modal .cbi-button-apply:hover, .modal .cbi-button-positive.important:hover, .modal .btn.primary:hover, .modal button.primary:hover {
 	border-color: var(--dp-btn-b) !important;
 	background-color: var(--dp-btn-b) !important;
-	color: #fff !important;
+	color: var(--dp-btn-text) !important;
 }
 /* on a page that ends with "保存并应用", the important action of a single card
-   is tinted rather than filled, so the page keeps exactly one filled button */
+   (and an in-row "apply" such as "与浏览器同步") is plain rather than solid,
+   so the page keeps exactly one solid button */
 #maincontent:has(.cbi-page-actions .cbi-button-apply) .cbi-button-action.important,
-#maincontent:has(.cbi-page-actions .cbi-button-apply) .cbi-button-positive.important {
-	border-color: transparent !important;
+#maincontent:has(.cbi-page-actions .cbi-button-apply) .cbi-button-positive.important,
+#maincontent:has(.cbi-page-actions .cbi-button-apply) .cbi-value .cbi-button-apply:not(.cbi-dropdown) {
+	border-color: var(--dp-active-line) !important;
 	background-color: var(--dp-active-bg) !important;
 	color: var(--dp-link) !important;
 }
-#maincontent:has(.cbi-page-actions .cbi-button-apply) .cbi-button-action.important:hover {
-	border-color: transparent !important;
-	background-color: var(--dp-accent) !important;
-	color: #fff !important;
+#maincontent:has(.cbi-page-actions .cbi-button-apply) .cbi-button-action.important:hover,
+#maincontent:has(.cbi-page-actions .cbi-button-apply) .cbi-button-positive.important:hover,
+#maincontent:has(.cbi-page-actions .cbi-button-apply) .cbi-value .cbi-button-apply:not(.cbi-dropdown):hover {
+	border-color: var(--dp-btn-a) !important;
+	background-color: var(--dp-btn-a) !important;
+	color: var(--dp-btn-text) !important;
 }
-/* tinted: keeps changes for later, adds an entry */
-#maincontent .cbi-button-save, #maincontent .cbi-button-add, #maincontent .cbi-button-positive, #maincontent .cbi-input-save,
+/* plain primary: keeps changes for later, adds an entry */
+#maincontent .cbi-button-save, #maincontent .cbi-button-add, #maincontent .cbi-button-positive, #maincontent .cbi-input-save, #maincontent .cbi-input-add,
 .modal .cbi-button-save, .modal .cbi-button-add, .modal .cbi-button-positive {
-	border-color: transparent !important;
+	border-color: var(--dp-active-line) !important;
 	background-color: var(--dp-active-bg) !important;
 	color: var(--dp-link) !important;
 }
-#maincontent .cbi-button-save:hover, #maincontent .cbi-button-add:hover, #maincontent .cbi-button-positive:hover, #maincontent .cbi-input-save:hover,
+#maincontent .cbi-button-save:hover, #maincontent .cbi-button-add:hover, #maincontent .cbi-button-positive:hover, #maincontent .cbi-input-save:hover, #maincontent .cbi-input-add:hover,
 .modal .cbi-button-save:hover, .modal .cbi-button-add:hover, .modal .cbi-button-positive:hover {
-	border-color: transparent !important;
-	background-color: var(--dp-accent) !important;
-	color: #fff !important;
+	border-color: var(--dp-btn-a) !important;
+	background-color: var(--dp-btn-a) !important;
+	color: var(--dp-btn-text) !important;
 }
-/* neutral: text buttons */
+/* default: an ordinary button with a border ("重置", "安装", "执行") */
+#maincontent .cbi-button-reset, #maincontent .cbi-input-reset, #maincontent input[type="reset"],
+.modal .cbi-button-reset, .modal input[type="reset"] {
+	border-color: var(--dp-control-line) !important;
+	background-color: var(--dp-surface) !important;
+	color: var(--dp-text-dim) !important;
+}
+#maincontent .cbi-button-reset:hover, #maincontent .cbi-input-reset:hover, #maincontent input[type="reset"]:hover,
+.modal .cbi-button-reset:hover, .modal input[type="reset"]:hover {
+	border-color: var(--dp-active-line) !important;
+	background-color: var(--dp-surface) !important;
+	color: var(--dp-link) !important;
+}
+/* neutral: text buttons (edit, link, find, reload) */
 #maincontent .cbi-button-neutral, #maincontent .cbi-button-edit, #maincontent .cbi-button-action, #maincontent .cbi-button-link,
-#maincontent .cbi-button-find, #maincontent .cbi-input-find, #maincontent .cbi-button-reload, #maincontent .cbi-input-reload, .modal .cbi-button-neutral {
+#maincontent .cbi-button-find, #maincontent .cbi-input-find, #maincontent .cbi-button-reload, #maincontent .cbi-input-reload,
+#maincontent .cbi-input-link, .modal .cbi-button-neutral {
 	border-color: transparent !important;
 	background-color: transparent !important;
-	color: var(--dp-text) !important;
+	color: var(--dp-link) !important;
 }
 #maincontent .cbi-button-neutral:hover, #maincontent .cbi-button-edit:hover, #maincontent .cbi-button-action:hover, #maincontent .cbi-button-link:hover,
-#maincontent .cbi-button-find:hover, #maincontent .cbi-button-reload:hover, .modal .cbi-button-neutral:hover {
+#maincontent .cbi-button-find:hover, #maincontent .cbi-button-reload:hover, #maincontent .cbi-input-link:hover, .modal .cbi-button-neutral:hover {
 	border-color: transparent !important;
-	background-color: var(--dp-hover) !important;
-	color: var(--dp-text) !important;
+	background-color: var(--dp-active-bg) !important;
+	color: var(--dp-accent-strong) !important;
 }
-/* destructive */
-#maincontent .cbi-button-reset, #maincontent .cbi-button-remove, #maincontent .cbi-button-negative,
-#maincontent .btn.danger, #maincontent .btn.negative, #maincontent input[type="reset"], #maincontent .cbi-input-remove,
-.modal .cbi-button-reset, .modal .cbi-button-negative, .modal .btn.danger, .modal input[type="reset"] {
+/* plain danger: delete */
+#maincontent .cbi-button-remove, #maincontent .cbi-button-negative,
+#maincontent .btn.danger, #maincontent .btn.negative, #maincontent .cbi-input-remove,
+.modal .cbi-button-negative, .modal .btn.danger {
 	border-color: var(--dp-danger-line) !important;
-	background-color: transparent !important;
-	color: var(--dp-danger) !important;
-}
-#maincontent .cbi-button-reset:hover, #maincontent .cbi-button-remove:hover, #maincontent .cbi-button-negative:hover,
-#maincontent .btn.danger:hover, #maincontent input[type="reset"]:hover, #maincontent .cbi-input-remove:hover,
-.modal .cbi-button-reset:hover, .modal .cbi-button-negative:hover, .modal input[type="reset"]:hover {
-	border-color: var(--dp-danger) !important;
 	background-color: var(--dp-danger-bg) !important;
 	color: var(--dp-danger) !important;
 }
+#maincontent .cbi-button-remove:hover, #maincontent .cbi-button-negative:hover,
+#maincontent .btn.danger:hover, #maincontent .cbi-input-remove:hover,
+.modal .cbi-button-negative:hover, .modal .btn.danger:hover {
+	border-color: var(--dp-danger) !important;
+	background-color: var(--dp-danger) !important;
+	color: var(--dp-btn-text) !important;
+}
 
 /* icon-only controls: the × of a list entry, the arrows of an ordered list */
-#maincontent :is(button, input).cbi-button-remove.cbi-button, #maincontent :is(button, input).cbi-button-remove.btn { width: 30px; min-width: 30px; padding: 0; font-size: 0 !important; gap: 0; border-style: solid; }
-#maincontent :is(button, input).cbi-button-remove.cbi-button::before, #maincontent :is(button, input).cbi-button-remove.btn::before { content: "\00d7"; font: 400 17px/1 var(--dp-font); }
-#maincontent button.cbi-button-up, #maincontent button.cbi-button-down { width: 30px; padding: 0; margin: 0; font-size: 0; gap: 0; }
-#maincontent button.cbi-button-up::before, #maincontent button.cbi-button-down::before { content: ""; width: 8px; height: 8px; border: solid currentColor; border-width: 1.7px 1.7px 0 0; }
+#maincontent :is(button, input).cbi-button-remove.cbi-button, #maincontent :is(button, input).cbi-button-remove.btn { width: var(--dp-control-h-sm); min-width: var(--dp-control-h-sm); height: var(--dp-control-h-sm); min-height: var(--dp-control-h-sm); padding: 0; font-size: 0 !important; gap: 0; border-style: solid; border-color: transparent !important; background-color: transparent !important; color: #a8abb2 !important; }
+html[data-theme="dark"] #maincontent :is(button, input).cbi-button-remove.cbi-button, html[data-theme="dark"] #maincontent :is(button, input).cbi-button-remove.btn { color: #6d717d !important; }
+#maincontent :is(button, input).cbi-button-remove.cbi-button::before, #maincontent :is(button, input).cbi-button-remove.btn::before { content: "\00d7"; font: 400 18px/1 var(--dp-font); }
+#maincontent :is(button, input).cbi-button-remove.cbi-button:hover, #maincontent :is(button, input).cbi-button-remove.btn:hover { border-color: transparent !important; background-color: transparent !important; color: var(--dp-text) !important; }
+#maincontent button.cbi-button-up, #maincontent button.cbi-button-down { width: var(--dp-control-h-sm); height: var(--dp-control-h-sm); min-height: var(--dp-control-h-sm); padding: 0; margin: 0; font-size: 0; gap: 0; }
+#maincontent button.cbi-button-up::before, #maincontent button.cbi-button-down::before { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 1.6px 1.6px 0 0; }
 #maincontent button.cbi-button-up::before { transform: rotate(-45deg) translate(1px, 1px); }
 #maincontent button.cbi-button-down::before { transform: rotate(135deg) translate(1px, 1px); }
 #maincontent .cbi-dynlist > .item > button.cbi-button-remove { border-color: transparent; background: transparent; }
-#maincontent .cbi-dynlist > .item > button.cbi-button-remove::before { font-size: 16px; }
 
 /* disabled and busy */
 #maincontent .btn[disabled], #maincontent .cbi-button[disabled], #maincontent button[disabled],
 #maincontent input[disabled][type="button"], #maincontent input[disabled][type="submit"],
 .modal .btn[disabled], .modal button[disabled] {
-	border-color: var(--dp-line) !important;
-	background-color: transparent !important;
-	color: var(--dp-text-dim) !important;
-	opacity: .7;
+	border-color: var(--dp-line-strong) !important;
+	background-color: var(--dp-hover) !important;
+	color: #a8abb2 !important;
+	opacity: 1;
 	cursor: not-allowed;
-	transform: none;
 }
 .btn.spinning, .cbi-button.spinning { position: relative; color: transparent !important; pointer-events: none; }
 .btn.spinning::before, .cbi-button.spinning::before {
@@ -1032,22 +1365,24 @@ legend + .panel-title, .panel-title:first-child { display: none; }
 	position: absolute;
 	left: 50%;
 	top: 50%;
-	width: 16px;
-	height: 16px;
-	margin: -8px 0 0 -8px;
-	border: 2px solid rgba(255, 255, 255, .35);
-	border-top-color: #fff;
+	width: 14px;
+	height: 14px;
+	margin: -7px 0 0 -7px;
+	border: 2px solid currentColor;
+	border-top-color: transparent;
 	border-radius: 50%;
+	opacity: .8;
 	animation: dpSpin .75s linear infinite;
 }
+.cbi-button-apply.spinning::before, .cbi-button-action.important.spinning::before, .btn.primary.spinning::before { border-color: rgba(255, 255, 255, .9); border-top-color: transparent; }
 
-/* page actions: the filled action on the right, reset on its left */
+/* page actions: the solid action on the right, the others to its left */
 .cbi-page-actions, .actions, .button-row {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	justify-content: flex-end;
-	gap: 8px;
+	gap: 12px;
 	margin: 6px 0 0;
 	padding: 0;
 	border: 0;
@@ -1058,6 +1393,19 @@ legend + .panel-title, .panel-title:first-child { display: none; }
 .cbi-page-actions > *, .actions > *, .button-row > * { margin: 0 !important; }
 .cbi-section-actions { display: flex; justify-content: flex-end; align-items: center; gap: 6px; }
 .cbi-section-actions .cbi-button { margin: 0; }
+
+/* inside a dialog "取消" is the ordinary outlined button it is in 1Panel,
+   not a text button */
+.modal .cbi-button-neutral {
+	border-color: var(--dp-control-line) !important;
+	background-color: var(--dp-surface) !important;
+	color: var(--dp-text-dim) !important;
+}
+.modal .cbi-button-neutral:hover {
+	border-color: var(--dp-active-line) !important;
+	background-color: var(--dp-surface) !important;
+	color: var(--dp-link) !important;
+}
 
 /* combo button: "保存并应用" with a second choice behind "···". ui.js shows
    and hides these spans through the multiple / open attributes; the stock
@@ -1081,28 +1429,27 @@ legend + .panel-title, .panel-title:first-child { display: none; }
 	content: "";
 	width: 3px;
 	height: 3px;
-	margin: 0 10px 0 1px;
+	margin: 0 11px 0 1px;
 	border-radius: 50%;
 	background: currentColor;
 	box-shadow: 5px 0 0 currentColor, 10px 0 0 currentColor;
-	opacity: .8;
+	opacity: .9;
 }
 #maincontent .cbi-dropdown > .open::before, .modal .cbi-dropdown > .open::before {
 	content: "";
-	width: 7px;
-	height: 7px;
+	width: 6px;
+	height: 6px;
 	margin-top: -3px;
 	border: 0;
-	border-right: 1.7px solid currentColor;
-	border-bottom: 1.7px solid currentColor;
+	border-right: 1.6px solid currentColor;
+	border-bottom: 1.6px solid currentColor;
 	background: transparent;
 	transform: rotate(45deg);
 	opacity: .8;
 }
 .cbi-dropdown.btn { padding: 0; overflow: hidden; }
-.cbi-dropdown.btn > ul { display: flex; align-items: center; width: auto !important; height: 100%; padding: 0 14px; }
+.cbi-dropdown.btn > ul { display: flex; align-items: center; width: auto !important; height: 100%; padding: 0 15px; }
 .cbi-dropdown.btn > .more, .cbi-dropdown.btn > .open { height: 100%; padding: 0 11px; border-left: 1px solid rgba(255, 255, 255, .28); }
-.cbi-dropdown.btn > ul > li { justify-content: center; padding: 0; }
 /* a form dropdown always shows its chevron; "···" means more entries may be added */
 #maincontent .cbi-dropdown:not(.btn) > .open, .modal .cbi-dropdown:not(.btn) > .open { display: flex; }
 #maincontent .cbi-dropdown:not(.btn) > .open::before, .modal .cbi-dropdown:not(.btn) > .open::before { margin: 0 1px 3px 0; }
@@ -1116,32 +1463,36 @@ legend + .panel-title, .panel-title:first-child { display: none; }
    LuCI renders most tables as a grid of elements carrying table classes
    (.table > .tr > .th / .td), on native <table> elements or on <div>s. The
    stock sheet has no layout rule for them and centres every cell, so each
-   cell drops to its own line in the middle of the page. */
+   cell drops to its own line in the middle of the page. Cells are left
+   aligned: router tables carry long technical strings that read badly when
+   centred. */
 .table { display: table; width: 100% !important; table-layout: auto; border-collapse: collapse; }
 .thead, .tbody { display: table-row-group; }
 .tr { display: table-row; }
 .td, .th {
 	display: table-cell;
 	width: auto;
-	padding: 10px 12px;
+	padding: 9px 12px;
 	border: 0;
 	border-bottom: 1px solid var(--dp-line);
 	text-align: left;
 	vertical-align: middle;
 	white-space: normal;
-	font-size: 13.5px;
+	font-size: 14px;
 	line-height: 1.5;
 	color: var(--dp-text);
 	background: transparent;
 }
 .th, .tr.cbi-section-table-titles > .th, .tr.table-titles > .th, .tr.table-titles > .td {
-	padding: 11px 12px 9px;
-	border-bottom: 1px solid var(--dp-line);
-	color: var(--dp-text-dim);
-	font-size: 12px;
+	padding: 10px 12px;
+	border-bottom: 1px solid var(--dp-line-strong);
+	color: var(--dp-text);
+	background: #fafafa;
+	font-size: 13px;
 	font-weight: 600;
 	white-space: nowrap;
 }
+html[data-theme="dark"] .th, html[data-theme="dark"] .tr.cbi-section-table-titles > .th, html[data-theme="dark"] .tr.table-titles > .th, html[data-theme="dark"] .tr.table-titles > .td { background: #2a2d38; }
 .td.center, .th.center, .cbi-section-table-cell.center { text-align: center; }
 .td.right, .th.right { text-align: right; }
 .td.top, .th.top, .td.top > *, .th.top > * { vertical-align: top; }
@@ -1156,7 +1507,7 @@ legend + .panel-title, .panel-title:first-child { display: none; }
 
 /* section tables: the stock sheet fixes the width and centres the cells */
 .cbi-section-table-cell, .cbi-section-table-row, .cbi-section-table .tr .cbi-value-field { text-align: left; }
-.td.cbi-value-field, .th.cbi-value-field, .cbi-section-table tr .cbi-value-field { width: auto !important; padding: 10px 12px !important; }
+.td.cbi-value-field, .th.cbi-value-field, .cbi-section-table tr .cbi-value-field { width: auto !important; padding: 6px 12px !important; }
 .cbi-section-table tr .cbi-value-field input { width: 100%; }
 .td.cbi-section-actions, .th.cbi-section-actions { width: 1% !important; min-width: 0 !important; text-align: right; white-space: nowrap; }
 .td.cbi-section-actions > div { display: flex; justify-content: flex-end; align-items: center; flex-wrap: nowrap; gap: 2px; }
@@ -1164,53 +1515,68 @@ legend + .panel-title, .panel-title:first-child { display: none; }
 /* cells flush with the card edges */
 .cbi-section-table .tr > :first-child, .cbi-tblsection table > tbody > tr > :first-child { padding-left: 0; }
 .cbi-section-table .tr > :last-child, .cbi-tblsection table > tbody > tr > :last-child { padding-right: 0; }
+.cbi-section-table .tr.cbi-section-table-titles > .th:first-child { padding-left: 12px; }
 table.cbi-section-table { margin: 4px 0 0; }
-.cbi-section-table .tr.cbi-section-table-row > .td { padding-top: 12px; padding-bottom: 12px; }
+.cbi-section-table .tr.cbi-section-table-row > .td { padding-top: 8px; padding-bottom: 8px; }
 .cbi-section-table .tr.cbi-section-table-row:hover > .td { background: transparent; }
 .cbi-section-table .tr.cbi-section-table-row:hover > .td.cbi-section-actions { background: transparent; }
 .cbi-section-table .td > .cbi-value, .cbi-section-table .td .cbi-value { border: 0; padding: 0; margin: 0; }
 .cbi-section-table .td > .cbi-value-description, .cbi-section-table .td .cbi-value-description { margin-top: 4px; }
-/* row buttons are compact and quiet: text for ordinary actions, red text for
-   destructive ones; only an apply stays filled */
-#maincontent .td .btn, #maincontent .td .cbi-button, #maincontent .right .cbi-button, #maincontent .cbi-section-actions .cbi-button {
-	height: 30px;
-	min-height: 30px;
-	margin: 0 3px 0 0;
-	padding: 0 9px;
-	font-size: 12.5px;
+/* row buttons are the text links of a 1Panel list: blue, small, no border;
+   a destructive one red. These selectors carry the table cell (0,1,1) plus
+   the two classes of the button, so they outrank the filled and plain rules
+   above, which an "important" row action would otherwise take. */
+#maincontent .td .btn, #maincontent .td .cbi-button, #maincontent .right .cbi-button, #maincontent .cbi-section-actions .cbi-button,
+#maincontent .cbi-section-remove .cbi-button, #maincontent .cbi-section-remove .btn {
+	height: 28px;
+	min-height: 28px;
+	margin: 0 4px 0 0;
+	padding: 0 6px;
+	font-size: 13px;
 }
 .td .cbi-button:last-child, .cbi-section-actions .cbi-button:last-child { margin-right: 0; }
-#maincontent .td :is(.cbi-button-action, .cbi-button-add, .cbi-button-edit, .cbi-button-neutral, .cbi-button-save, .cbi-button-positive, .cbi-button-link):not(.important):not(.cbi-dropdown) {
+#maincontent .td :is(.cbi-button-action, .cbi-button-add, .cbi-button-edit, .cbi-button-neutral, .cbi-button-save, .cbi-button-positive, .cbi-button-link, .cbi-button-reset, .cbi-button-find, .cbi-button-reload):not(.cbi-button-apply):not(.cbi-dropdown),
+#maincontent .cbi-section-actions :is(.cbi-button-action, .cbi-button-add, .cbi-button-edit, .cbi-button-neutral, .cbi-button-save, .cbi-button-positive, .cbi-button-link):not(.cbi-button-apply):not(.cbi-dropdown) {
 	border-color: transparent !important;
 	background-color: transparent !important;
-	color: var(--dp-text-dim) !important;
+	color: var(--dp-link) !important;
 }
-#maincontent .td :is(.cbi-button-action, .cbi-button-add, .cbi-button-edit, .cbi-button-neutral, .cbi-button-save, .cbi-button-positive, .cbi-button-link):not(.important):not(.cbi-dropdown):hover {
+#maincontent .td :is(.cbi-button-action, .cbi-button-add, .cbi-button-edit, .cbi-button-neutral, .cbi-button-save, .cbi-button-positive, .cbi-button-link, .cbi-button-reset, .cbi-button-find, .cbi-button-reload):not(.cbi-button-apply):not(.cbi-dropdown):hover,
+#maincontent .cbi-section-actions :is(.cbi-button-action, .cbi-button-add, .cbi-button-edit, .cbi-button-neutral, .cbi-button-save, .cbi-button-positive, .cbi-button-link):not(.cbi-button-apply):not(.cbi-dropdown):hover {
 	border-color: transparent !important;
-	background-color: var(--dp-hover) !important;
-	color: var(--dp-text) !important;
+	background-color: transparent !important;
+	color: var(--dp-accent-strong) !important;
 }
-#maincontent .td .cbi-button-negative {
+#maincontent .td :is(.cbi-button-negative, .cbi-button-remove):not(:is(button, input).cbi-button-remove),
+#maincontent .td .btn.danger {
 	border-color: transparent !important;
 	background-color: transparent !important;
 	color: var(--dp-danger) !important;
 }
-#maincontent .td .cbi-button-negative:hover {
+#maincontent .td :is(.cbi-button-negative, .cbi-button-remove):not(:is(button, input).cbi-button-remove):hover,
+#maincontent .td .btn.danger:hover {
 	border-color: transparent !important;
-	background-color: var(--dp-danger-bg) !important;
-	color: var(--dp-danger) !important;
+	background-color: transparent !important;
+	color: var(--dp-danger-deep) !important;
 }
-.td button.cbi-button-remove, .cbi-section-actions button.cbi-button-remove { width: 30px; padding: 0; }
-.td input[type="checkbox"], .td input[type="radio"] { margin: 0; }
+#maincontent .td .cbi-button-negative.spinning, #maincontent .td .cbi-button-remove.spinning { color: transparent !important; }
+.td button.cbi-button-remove, .cbi-section-actions button.cbi-button-remove { width: 28px; padding: 0; }
 .td .cbi-dynlist { max-width: none; }
-.td .cbi-dynlist > .item { padding: 3px 8px; }
-.td .cbi-dynlist > .item > .cbi-button-remove { height: 24px; min-height: 24px; }
+.td .cbi-dynlist > .item { padding: 2px 6px 2px 11px; }
+.td .cbi-dynlist > .item > .cbi-button-remove { height: 20px; min-height: 20px; }
 #cbi-firewall-redirect table input[type="text"], #cbi-network-switch_vlan table input[type="text"], #cbi-firewall-zone table input[type="text"],
 #cbi-network .cbi-value-field ul input[type="text"], #cbi-wireless .cbi-value-field ul input[type="text"], #cbi-firewall .cbi-value-field ul input[type="text"] {
 	width: 100% !important;
 	max-width: none;
 	min-width: 6rem;
 }
+
+/* the package list stretches the buttons of its pager across the row; 1Panel
+   keeps a pager small and on the right */
+#maincontent .controls:has(> .pager:only-child) { justify-content: flex-end; margin: 0 0 10px; }
+#maincontent .controls > .pager { flex: 1 1 100%; justify-content: flex-end; align-items: center; gap: 12px; }
+#maincontent .controls > .pager > .btn { flex: 0 0 32px; width: 32px; min-width: 32px; height: var(--dp-control-h); min-height: var(--dp-control-h); margin: 0; padding: 0; }
+#maincontent .controls > .pager > .text { flex: 0 0 auto; color: var(--dp-text-dim); font-size: 13px; }
 
 /* native tables */
 #maincontent table, .modal table {
@@ -1221,20 +1587,21 @@ table.cbi-section-table { margin: 4px 0 0; }
 	font-size: 14px !important;
 }
 #maincontent table th, #maincontent table thead td, .modal table th {
-	padding: 11px 12px 9px;
+	padding: 10px 12px;
 	border: 0;
-	border-bottom: 1px solid var(--dp-line);
+	border-bottom: 1px solid var(--dp-line-strong);
 	text-align: left;
 	vertical-align: middle;
 	white-space: nowrap;
-	color: var(--dp-text-dim);
-	font-size: 12px;
+	color: var(--dp-text);
+	font-size: 13px;
 	font-weight: 600;
-	background: transparent;
+	background: #fafafa;
 }
+html[data-theme="dark"] #maincontent table th, html[data-theme="dark"] #maincontent table thead td, html[data-theme="dark"] .modal table th { background: #2a2d38; }
 #maincontent table > tbody > tr > td, #maincontent table > tbody > tr > th, #maincontent table td, .modal table td {
 	width: auto;
-	padding: 10px 12px;
+	padding: 9px 12px;
 	border: 0;
 	border-bottom: 1px solid var(--dp-line);
 	text-align: left;
@@ -1248,64 +1615,88 @@ table.cbi-section-table { margin: 4px 0 0; }
 #maincontent table td[width="33%"], #maincontent table .td[width="33%"], #maincontent .td[width="33%"], #maincontent .th[width="33%"] { width: 33%; }
 /* the key/value tables of the status page: the name column is muted */
 #maincontent table.td, table[class*="cbi-value"] { border: 0; }
+#maincontent table > tbody > tr:hover > td[width="33%"] { background: transparent; }
 
 /* --------------------------------------------------------------------------
    10. Chips, badges, interface boxes
    The stock sheet parks every .label in the top-right corner of the page and
    gives the field names of interface boxes a font size of 0. Chips belong next
-   to what they describe. */
+   to what they describe: as Element Plus tags, a pale field with a darker
+   text of the same hue. */
 #maincontent .label, .modal .label {
 	position: static;
 	display: inline-flex;
 	align-items: center;
 	gap: 5px;
-	height: auto;
-	padding: 3px 9px;
+	height: 24px;
+	max-width: 100%;
+	padding: 0 9px;
 	margin: 0 4px 2px 0;
-	border: 1px solid var(--dp-line);
-	border-radius: 999px;
-	color: var(--dp-text-dim);
-	background: var(--dp-surface-2);
-	font: 600 12px/1.5 var(--dp-font);
+	border: 1px solid var(--dp-info-line);
+	border-radius: var(--dp-control-r);
+	color: var(--dp-info);
+	background: var(--dp-info-bg);
+	font: 400 12px/1 var(--dp-font);
 	text-shadow: none;
 	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 	vertical-align: middle;
 }
-#maincontent .label.notice, .modal .label.notice { border-color: transparent; color: #fff; background: var(--dp-accent-deep); }
-#maincontent .label.warning, .modal .label.warning { border-color: transparent; color: var(--dp-warn); background: var(--dp-warn-bg); }
-#maincontent .label.danger, .modal .label.danger { border-color: transparent; color: var(--dp-danger); background: var(--dp-danger-bg); }
-#maincontent .label.success, .modal .label.success { border-color: transparent; color: var(--dp-ok); background: var(--dp-ok-bg); }
+#maincontent .label.notice, .modal .label.notice { border-color: var(--dp-active-line); color: var(--dp-link); background: var(--dp-active-bg); }
+#maincontent .label.warning, .modal .label.warning { border-color: #faecd8; color: var(--dp-warn); background: var(--dp-warn-bg); }
+#maincontent .label.danger, .modal .label.danger { border-color: #fde2e2; color: var(--dp-danger); background: var(--dp-danger-bg); }
+#maincontent .label.success, .modal .label.success { border-color: #e1f3d8; color: var(--dp-ok); background: var(--dp-ok-bg); }
+html[data-theme="dark"] #maincontent .label.warning, html[data-theme="dark"] .modal .label.warning,
+html[data-theme="dark"] #maincontent .label.danger, html[data-theme="dark"] .modal .label.danger,
+html[data-theme="dark"] #maincontent .label.success, html[data-theme="dark"] .modal .label.success { border-color: transparent; }
 #maincontent .label[data-clickable] { cursor: pointer; transition: color .14s var(--dp-ease), background-color .14s var(--dp-ease); }
-#maincontent .label[data-clickable]:hover { border-color: var(--dp-accent); color: var(--dp-link); }
-#maincontent .label.notice[data-clickable]:hover { background: var(--dp-btn-a); color: #fff; }
-/* the show/hide toggle of a status block reads as a small outlined control */
-#maincontent .cbi-title > h3 > .label { flex: none; width: auto; margin: 0 0 0 auto; padding: 2px 11px; }
+#maincontent .label[data-clickable]:hover { color: var(--dp-accent-strong); }
+#maincontent .label.notice[data-clickable]:hover { color: var(--dp-btn-text); background: var(--dp-btn-a); }
+/* the show/hide toggle of a status block reads as a small default button */
+#maincontent .cbi-title > h3 > .label {
+	flex: none;
+	width: auto;
+	height: var(--dp-control-h-sm);
+	margin: 0 0 0 auto;
+	padding: 0 11px;
+	border-color: var(--dp-control-line);
+	border-radius: var(--dp-control-r);
+	color: var(--dp-text-dim);
+	background: var(--dp-surface);
+	font-size: 12px;
+	font-weight: 500;
+}
+#maincontent .cbi-title > h3 > .label:hover { border-color: var(--dp-active-line); color: var(--dp-link); }
 
 .ifacebadge, #maincontent .badge, .modal .badge {
 	display: inline-flex;
 	align-items: center;
 	gap: 5px;
 	max-width: 100%;
-	padding: 3px 9px;
+	height: 24px;
+	padding: 0 9px;
 	margin: 0;
-	border: 1px solid var(--dp-line);
-	border-radius: 8px;
-	color: var(--dp-text-dim);
-	background: var(--dp-surface-2);
-	font: 500 12px/1.5 var(--dp-font);
+	border: 1px solid var(--dp-info-line);
+	border-radius: var(--dp-control-r);
+	color: var(--dp-info);
+	background: var(--dp-info-bg);
+	font: 400 12px/1 var(--dp-font);
 	text-align: left;
 	white-space: nowrap;
 	vertical-align: middle;
 }
 .ifacebadge > img, .ifacebadge img { flex: none; float: none; width: 16px; height: 16px; margin: 0; padding: 0 !important; background: none; }
-.ifacebadge-active, .ifacebadge.up, .ifacebadge[data-style="active"] { border-color: transparent; color: var(--dp-ok); background: var(--dp-ok-bg); }
-.ifacebadge-down, .ifacebadge.down { border-color: transparent; color: var(--dp-text-dim); background: var(--dp-surface-2); }
+.ifacebadge-active, .ifacebadge.up, .ifacebadge[data-style="active"] { border-color: #e1f3d8; color: var(--dp-ok); background: var(--dp-ok-bg); }
+html[data-theme="dark"] .ifacebadge-active, html[data-theme="dark"] .ifacebadge.up, html[data-theme="dark"] .ifacebadge[data-style="active"] { border-color: transparent; }
+.ifacebadge-down, .ifacebadge.down { border-color: var(--dp-info-line); color: var(--dp-info); background: var(--dp-info-bg); }
 /* the tooltip that explains a device is a card, not a chip */
 .cbi-tooltip.ifacebadge, .cbi-tooltip.ifacebadge.large {
 	display: block;
+	height: auto;
 	padding: 10px 12px;
-	border: 1px solid var(--dp-border);
-	border-radius: 10px;
+	border: 1px solid var(--dp-line-strong);
+	border-radius: var(--dp-control-r);
 	background: var(--dp-surface);
 	box-shadow: var(--dp-shadow-float);
 	font: 400 12.5px/1.55 var(--dp-font);
@@ -1327,45 +1718,60 @@ table.cbi-section-table { margin: 4px 0 0; }
 	min-width: 0;
 	max-width: 100%;
 	margin: 0;
-	border: 1px solid var(--dp-border);
-	border-radius: 12px;
+	border: 1px solid var(--dp-line-strong);
+	border-radius: var(--dp-control-r);
 	background: var(--dp-surface);
 	box-shadow: none;
 	overflow: hidden;
 	text-align: left;
 	vertical-align: top;
-	font: 400 12.5px/1.6 var(--dp-font);
+	font: 400 13px/1.5 var(--dp-font);
 }
 .network-status-table .ifacebox, .cbi-section-table .ifacebox { flex: 0 0 auto; min-width: 13rem; }
 .network-status-table .ifacebox { flex-basis: calc(25% - 10px); }
-.network-status-table { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 16px; }
+.network-status-table { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 14px; }
 .ifacebox-head {
 	display: flex;
 	align-items: center;
 	gap: 6px;
-	padding: 7px 14px;
+	padding: 8px 12px;
 	border: 0;
-	border-bottom: 1px solid var(--dp-border);
+	border-bottom: 1px solid var(--dp-line);
 	border-radius: 0;
 	color: var(--dp-text);
 	background: var(--dp-surface-2);
 	font: 600 13px/1.4 var(--dp-font);
 }
-.ifacebox-head.active { color: #fff; border-bottom-color: transparent; background: var(--dp-accent-deep) !important; }
+/* an interface that is up carries a green head, the "running" tag of 1Panel */
+.ifacebox-head.active { color: var(--dp-ok); border-bottom-color: var(--dp-ok-line); background: var(--dp-ok-bg) !important; }
+html[data-theme="dark"] .ifacebox-head.active { border-bottom-color: transparent; }
 .ifacebox-head strong { padding: 0; color: inherit; font-weight: 600; }
+/* an interface that belongs to a firewall zone gets the zone's colour from
+   LuCI as an inline background. Where color-mix() is understood it becomes a
+   pale tint of that colour over the card, readable in both modes; elsewhere
+   the colour stays as given and the text is dark on it. (The stock sheet
+   colours the name of an interface from --ifaceboxFontColor on its own.) */
+.node-network-network .ifacebox-head strong { color: inherit; padding: 0; }
+.ifacebox-head[style*="background-color"] { color: #1f2329; }
+@supports (color: color-mix(in srgb, red, blue)) {
+	.ifacebox-head[style*="background-color"] {
+		background-color: color-mix(in srgb, rgb(var(--zone-color-rgb)) 30%, var(--dp-surface)) !important;
+		color: var(--dp-text);
+	}
+}
 /* the colour strip under a port box */
 .ifacebox > .ifacebox-head[style*="display:flex"] { padding: 5px 10px; border-bottom: 0; background: transparent; }
 .ifacebox > .ifacebox-head[style*="display:flex"] > .zonebadge { margin: 0; border-radius: 2px; padding: 0; }
 .ifacebox-body {
 	display: block;
-	padding: 10px 14px;
+	padding: 10px 12px;
 	color: var(--dp-text);
-	font-size: 12.5px;
+	font-size: 13px;
 	line-height: 1.6;
 	text-align: left;
 }
 .ifacebox-body > span, .ifacebox-body > div { display: block; }
-.ifacebox-body strong { padding: 0; color: var(--dp-text-dim); font-size: inherit !important; font-weight: 500; }
+.ifacebox-body strong { padding: 0; color: var(--dp-text-dim); font-size: inherit !important; font-weight: 400; }
 .ifacebox-body small { display: block; margin-top: 2px; padding: 0; font-size: 12px; color: var(--dp-text-dim); }
 .ifacebox-body img { width: 20px !important; height: 20px !important; padding: 0 !important; background: none !important; filter: var(--dp-icon-filter); }
 .ifacebox-body img[src*="_disabled"] { filter: var(--dp-icon-filter-off); }
@@ -1383,26 +1789,39 @@ label.zonebadge, .zonebadge {
 	gap: 4px;
 	max-width: 100%;
 	margin: 0 4px 4px 0;
-	padding: 5px 10px !important;
-	border: 1px dashed var(--dp-line-strong);
-	border-radius: 9px !important;
+	padding: 4px 10px !important;
+	border: 1px dashed var(--dp-control-line);
+	border-radius: var(--dp-control-r) !important;
 	color: var(--dp-text);
-	font: 500 13px/1.4 var(--dp-font);
+	font: 400 13px/1.4 var(--dp-font);
 	white-space: normal;
 	cursor: pointer;
+}
+.zonebadge:hover, label.zonebadge:hover { border-color: var(--dp-accent); color: var(--dp-link); }
+/* a zone that exists in the firewall wears its colour the same way: as a pale
+   tint (see the interface heads above) */
+label.zonebadge[style*="background-color"] { color: #1f2329; }
+.node-network-firewall .zonebadge[style*="background-color"] strong { color: inherit; }
+@supports (color: color-mix(in srgb, red, blue)) {
+	:is(label, span, div).zonebadge[style*="background-color"] {
+		border-color: transparent;
+		background-color: color-mix(in srgb, rgb(var(--zone-color-rgb)) 30%, var(--dp-surface)) !important;
+		color: var(--dp-text);
+	}
 }
 .zonebadge .ifacebadge, .zonebadge > .ifacebadge { margin: 0; background: var(--dp-surface); }
 label.zonebadge.zonebadge-empty { background-color: var(--dp-surface-2) !important; }
 .zonebadge em { padding: 0; color: var(--dp-text-dim); }
 .zonebadge > input[type="text"] { width: auto; min-width: 8rem; margin: 2px 0 0; padding: 3px 8px; }
 .zonebadge-forward { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
-.cbi-progressbar { height: 8px; min-width: 120px; margin: 2px 0; border-radius: 999px; background: var(--dp-surface-2); }
+/* the progress line of Element Plus: 6px, round-ended, blue */
+.cbi-progressbar { height: 6px; min-width: 120px; margin: 6px 0 2px; border-radius: 999px; background: var(--dp-line); }
 .cbi-progressbar > div { height: 100%; border-radius: 999px; background: var(--dp-btn-a); }
 #maincontent [id$="-progressbar"] small, .cbi-progressbar + div > small { color: var(--dp-text-dim); }
 
 /* the realtime graphs sit in a box with an inline black border */
 #maincontent div[style*="border:1px solid #000"], #maincontent div[style*="border: 1px solid #000"],
-#maincontent svg[style*="border"] { border-color: var(--dp-line-strong) !important; border-radius: 8px; }
+#maincontent svg[style*="border"] { border-color: var(--dp-line-strong) !important; border-radius: var(--dp-control-r); }
 
 /* LuCI's icons on dark surfaces */
 html[data-theme="dark"] #maincontent img[src*="/resources/icons/"] { filter: var(--dp-icon-filter); }
@@ -1411,43 +1830,94 @@ html[data-theme="dark"] .ifacebadge img { filter: var(--dp-icon-filter); }
 
 /* --------------------------------------------------------------------------
    11. Notices
+   Element Plus alerts: a pale field of the kind's hue, its darker text and a
+   small line icon.
    -------------------------------------------------------------------------- */
 #maincontent .alert-message, .errorbox {
-	margin: 0 0 16px;
-	padding: 12px 16px 12px 16px;
+	position: relative;
+	margin: 0 0 12px;
+	padding: 10px 16px 10px 40px;
 	min-width: 0;
-	border: 1px solid var(--dp-border);
-	border-left: 3px solid var(--dp-accent);
-	border-radius: 12px;
+	border: 1px solid var(--dp-active-line);
+	border-radius: var(--dp-control-r);
 	color: var(--dp-text);
-	background: var(--dp-surface);
+	background: var(--dp-active-bg);
 	box-shadow: none;
-	font: 400 13.5px/1.6 var(--dp-font);
+	font: 400 14px/1.6 var(--dp-font);
 	overflow: visible;
 	text-align: left;
 }
-#maincontent .alert-message.warning { border-left-color: var(--dp-warn); background: var(--dp-warn-bg); }
-#maincontent .alert-message.notice { border-left-color: var(--dp-accent); }
-#maincontent .alert-message.error, #maincontent .alert-message.danger { border-left-color: var(--dp-danger); background: var(--dp-danger-bg); }
-#maincontent .alert-message.success { border-left-color: var(--dp-ok); background: var(--dp-ok-bg); }
-#maincontent .alert-message h4, #maincontent .alert-message h5, #maincontent .alert-message h3 { margin: 0 0 4px; padding: 0; border: 0; color: inherit; font-size: 14px; }
+#maincontent .alert-message::before, .errorbox::before {
+	content: "";
+	position: absolute;
+	left: 15px;
+	top: 12px;
+	width: 16px;
+	height: 16px;
+	background: var(--dp-ico-info) center / contain no-repeat;
+}
+#maincontent .alert-message.warning { border-color: var(--dp-warn-line); background: var(--dp-warn-bg) !important; }
+#maincontent .alert-message.warning::before { background-image: var(--dp-ico-warn); }
+/* the stock sheet paints anything called .warning solid orange with white
+   text (a view's "unsupported device" box). It is a warning alert like the
+   others, and its headings keep the alert's colour */
+#maincontent :is(div, fieldset, p).warning:not(.alert-message) {
+	position: relative;
+	margin: 0 0 12px;
+	padding: 10px 16px 10px 40px;
+	border: 1px solid var(--dp-warn-line);
+	border-radius: var(--dp-control-r);
+	background: var(--dp-warn-bg) !important;
+	color: var(--dp-warn);
+	box-shadow: none;
+	font: 400 14px/1.6 var(--dp-font);
+	text-shadow: none;
+}
+#maincontent :is(div, fieldset, p).warning:not(.alert-message)::before {
+	content: "";
+	position: absolute;
+	left: 15px;
+	top: 12px;
+	width: 16px;
+	height: 16px;
+	background: var(--dp-ico-warn) center / contain no-repeat;
+}
+#maincontent :is(div, fieldset, p).warning :is(h2, h3, h4, h5, p, a, strong) { margin: 0 0 2px; padding: 0; border: 0; color: inherit; text-shadow: none; }
+#maincontent :is(div, fieldset, p).warning :is(h2, h3, h4, h5) { font-size: 14px; font-weight: 600; }
+#maincontent .alert-message.error, #maincontent .alert-message.danger, .errorbox { border-color: var(--dp-danger-line); background: var(--dp-danger-bg); color: var(--dp-danger); }
+#maincontent .alert-message.error::before, #maincontent .alert-message.danger::before, .errorbox::before { background-image: var(--dp-ico-error); }
+#maincontent .alert-message.success { border-color: var(--dp-ok-line); background: var(--dp-ok-bg); }
+#maincontent .alert-message.success::before { background-image: var(--dp-ico-ok); }
+#maincontent .alert-message h4, #maincontent .alert-message h5, #maincontent .alert-message h3 { margin: 0 0 2px; padding: 0; border: 0; color: inherit; font: 600 14px/1.6 var(--dp-font); }
 #maincontent .alert-message p { margin: 0; }
-#maincontent .alert-message p + p, #maincontent .alert-message h4 + p, #maincontent .alert-message ul { margin-top: 4px; }
+#maincontent .alert-message p + p, #maincontent .alert-message h4 + p, #maincontent .alert-message ul { margin-top: 2px; }
 #maincontent .alert-message .label.notice, #maincontent .alert-message .btn, #maincontent .alert-message .cbi-button { margin-top: 8px; }
 #maincontent .alert-message .close { top: 8px; right: 10px; color: var(--dp-text-dim); font-size: 18px; opacity: .6; }
 #maincontent .alert-message > button, #maincontent .alert-message > .btn, #maincontent .alert-message > .cbi-button {
 	float: right;
-	height: 28px;
-	min-height: 28px;
+	height: var(--dp-control-h-sm);
+	min-height: var(--dp-control-h-sm);
 	margin: 0 0 0 16px;
 	padding: 0 10px;
 	border-color: transparent !important;
 	background-color: transparent !important;
-	font-size: 12.5px;
+	font-size: 12px;
 }
 #maincontent .alert-message > button:hover { border-color: transparent !important; }
-#maincontent > .container > .alert-message.warning > a { display: inline; margin: 0; font-weight: 500; text-align: left; white-space: normal; }
-.cbi-section-error { margin: 0 0 10px; padding: 10px 14px; border: 1px solid var(--dp-danger-line); border-radius: 10px; color: var(--dp-danger); font-size: 13px; }
+#maincontent > .container > .alert-message.warning > a {
+	display: inline;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--dp-warn);
+	font: inherit;
+	font-weight: 500;
+	text-align: left;
+	white-space: normal;
+}
+#maincontent > .container > .alert-message.warning > a:hover { text-decoration: underline; }
+.cbi-section-error { margin: 0 0 10px; padding: 8px 12px 8px 36px; border: 1px solid var(--dp-danger-line); border-radius: var(--dp-control-r); color: var(--dp-danger); background: var(--dp-danger-bg); font-size: 13px; }
 
 /* --------------------------------------------------------------------------
    12. Overlays: modal, tooltip, loading
@@ -1455,77 +1925,108 @@ html[data-theme="dark"] .ifacebadge img { filter: var(--dp-icon-filter); }
 /* the dialog layer sits above the sidebar and the top row, which this theme
    keeps above the page; LuCI's own values (900 / 910) were chosen for a theme
    whose shell sits much lower */
-#modal_overlay { z-index: 1200; background: rgba(10, 14, 16, .5); }
+#modal_overlay { z-index: 1200; background: rgba(0, 0, 0, .5); }
 .modal { z-index: 1210; }
 .modal {
-	padding: 22px 24px;
-	border: 1px solid var(--dp-border);
-	border-radius: 16px;
+	padding: 16px 20px 20px;
+	border: 1px solid var(--dp-line-strong);
+	border-radius: 5px;
 	box-shadow: var(--dp-shadow-float);
 }
-.modal > h4:first-child { margin: 0 0 14px; font-size: 16px; }
-.modal > .right, .modal > .button-row { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 18px; }
+.modal > h4:first-child { margin: 0 0 16px; font: 500 17px/1.4 var(--dp-font); color: var(--dp-text); }
+.modal > .right, .modal > .button-row { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 16px; }
 .modal > .right::before, .modal > .right br { display: none; }
 .modal > .right > * { margin: 0 !important; }
 .modal :is(fieldset.cbi-section, div.cbi-section):not([data-tab]) { box-shadow: none; }
 .modal > .left { text-align: left; }
-.cbi-tooltip { border-radius: 10px; box-shadow: var(--dp-shadow-float); }
+.cbi-tooltip { border-radius: var(--dp-control-r); box-shadow: var(--dp-shadow-float); }
 .main > .loading { position: fixed; z-index: 2000; background: var(--dp-veil); }
 .main > .loading > span { color: var(--dp-text-dim); font-size: 13px; }
-.darkMask { z-index: 954; background: rgba(10, 14, 16, .45); }
+.main > .loading > span > .loading-img { display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px; border: 2px solid var(--dp-control-line); border-top-color: var(--dp-accent); border-radius: 50%; animation: dpSpin .75s linear infinite; }
+.main > .loading > span > .loading-img::before { content: none; }
+.darkMask { z-index: 954; background: rgba(0, 0, 0, .3); }
 
 /* --------------------------------------------------------------------------
    13. Theme switch button
-   Sits in the top row next to the status indicators: a floating button in the
-   bottom corner covered the page actions of short pages. (quickstart's own
-   selector replaces it there.)
+   On a desktop it is the small round button on the sidebar's right edge where
+   1Panel puts its "fold the menu" button; on narrow screens it sits in the
+   top bar. (quickstart's own selector replaces it there.)
    -------------------------------------------------------------------------- */
 .design-theme-toggle {
-	top: calc((var(--dp-top-h) - var(--dp-toggle-h)) / 2);
-	right: calc(18px + env(safe-area-inset-right, 0px));
+	top: calc((var(--dp-rail-logo-h) - 24px) / 2);
+	left: calc(var(--dp-rail) - 12px);
+	right: auto;
 	bottom: auto;
-	height: var(--dp-toggle-h);
-	padding: 0 13px 0 11px;
-	border-radius: 999px;
-	box-shadow: var(--dp-shadow-card);
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border-radius: 50%;
+	box-shadow: var(--dp-rail-glow);
+	color: var(--dp-text-dim);
 }
+.design-theme-toggle .dt-ico, .design-theme-toggle .dt-ico svg { width: 14px; height: 14px; }
+.design-theme-toggle .dt-ico svg { background: transparent; }
+.design-theme-toggle .dt-ico svg { stroke-width: 2; }
+.design-theme-toggle .dt-label { display: none; }
+.design-theme-toggle:hover { background: var(--dp-active-bg); }
 
 /* --------------------------------------------------------------------------
    14. Narrow screens: the sidebar becomes a drawer (script.js animates its
-   width and toggles body.nav-open), form rows stack, wide tables scroll
-   sideways inside their card
+   width and toggles body.nav-open), a bar with the menu button takes its
+   place, form rows stack, wide tables scroll sideways inside their card
    -------------------------------------------------------------------------- */
 @media (max-width: 992px) {
-	:root { --dp-rail: 17rem; }
-	header > .container { background: var(--dp-rail-bg); border-bottom: 1px solid var(--dp-border); }
+	header > .container { background: var(--dp-surface); border-bottom: 1px solid var(--dp-line-strong); box-shadow: none !important; }
 	header > .container > .brand {
+		position: static;
+		justify-content: flex-start;
 		flex: 1 1 auto;
 		width: auto;
-		padding: 0 14px 0 58px !important;
-		border-right: 0;
-		border-bottom: 0;
+		max-width: none;
+		height: 100%;
+		padding: 0 14px 0 60px !important;
+		border: 0;
 	}
+	header > .container > .brand::before { width: 24px; height: 24px; }
+	header > .container > .pull-right {
+		position: static;
+		flex: 0 1 auto;
+		width: auto;
+		height: auto;
+		top: auto;
+		right: auto;
+		bottom: auto;
+		left: auto;
+		margin: 0 calc(var(--dp-toggle-w) + 16px) 0 auto;
+		padding: 0;
+		background: transparent;
+		border: 0;
+		overflow: visible;
+	}
+	header [data-indicator], #xhr_poll_status .label { background: var(--dp-surface); }
 	header > .container > .showSide {
 		position: fixed;
-		top: 10px;
-		left: 10px;
+		top: 11px;
+		left: 12px;
 		z-index: 2;
 		display: block;
-		width: 36px;
-		height: 36px;
+		width: 34px;
+		height: 34px;
 		margin: 0;
 		padding: 0;
-		border-radius: 10px;
+		border: 0;
+		border-radius: var(--dp-control-r);
 		color: var(--dp-text);
 		cursor: pointer;
 	}
-	header > .container > .showSide:hover { background: var(--dp-hover); }
+	header > .container > .showSide:hover { background: var(--dp-hover); color: var(--dp-link); }
 	header > .container > .showSide::before {
 		content: "" !important;
 		position: absolute;
 		left: 9px;
-		top: 11px;
-		width: 18px;
+		top: 10px;
+		width: 16px;
 		height: 14px;
 		font-size: 0;
 		background:
@@ -1533,25 +2034,50 @@ html[data-theme="dark"] .ifacebadge img { filter: var(--dp-icon-filter); }
 			linear-gradient(currentColor, currentColor) 0 6px / 100% 2px no-repeat,
 			linear-gradient(currentColor, currentColor) 0 12px / 100% 2px no-repeat;
 	}
-	#indicators { top: 14px; right: calc(12px + var(--dp-toggle-w) + 8px); }
 	/* a closed drawer must take no room at all: with box-sizing: border-box a
-	   width of 0 still leaves the padding, so the padding moves to the list */
+	   width of 0 still leaves the padding, so the padding belongs to the list */
 	.main-left {
 		top: var(--dp-top-h);
 		width: 0;
-		padding: 12px 0 96px;
+		padding: 0;
 		border-right: 0;
 		overflow: hidden;
 	}
-	body.nav-open .main-left { border-right: 1px solid var(--dp-border); box-shadow: 14px 0 34px -10px rgba(10, 14, 16, .35); }
-	/* script.js hides the hamburger while the drawer is open; keep it so the
+	body.nav-open .main-left { box-shadow: 14px 0 34px -10px rgba(0, 0, 0, .3); }
+	/* script.js hides the menu button while the drawer is open; keep it so the
 	   drawer can be closed the way it was opened (the dark mask still works) */
 	body.nav-open header > .container > .showSide { display: block !important; }
 	/* script.js slides the drawer to 18rem */
-	.main > .main-left > .nav { width: calc(18rem - 20px) !important; padding: 0 10px; box-sizing: border-box; }
-	.main { padding: calc(var(--dp-top-h) + 18px) 16px 96px; }
-	.cbi-tblsection, fieldset.cbi-section, div.cbi-section:not([data-tab]),
-	.cbi-section-node > .cbi-value:has(> table) { display: block; padding: 14px 16px 16px; }
+	.main > .main-left > .nav { width: 100% !important; min-height: 0; padding: 8px 7px 20px; }
+	.main > .main-left > .nav > .slide:first-child { margin-top: 7px; }
+	/* in the drawer "退出" is an ordinary last entry again */
+	.main > .main-left > .nav:not(:has(> .slide > a[href*="logout"])) { padding-bottom: 20px; }
+	.main > .main-left > .nav > .slide:has(> a[href*="logout"]) { position: static; height: auto; margin-top: 7px; border-top: 0; }
+	.main > .main-left > .nav > .slide > a:is(.menu, .menu2)[href*="logout"] {
+		justify-content: flex-start;
+		width: auto;
+		height: 42px;
+		margin: 0;
+		padding: 0 12px 0 23px;
+		border: 0;
+		border-radius: var(--dp-control-r);
+		color: var(--dp-text);
+		background: var(--dp-rail-item);
+		box-shadow: var(--dp-rail-glow);
+	}
+	.main > .main-left > .nav > .slide > a:is(.menu, .menu2)[href*="logout"]:hover { color: var(--dp-link); background: var(--dp-rail-hover); }
+	.main > .main-left > .nav > .slide > a[href*="logout"] > .nav-lbl { display: block; }
+	.main > .main-left > .nav > .slide > a:is(.menu, .menu2)[href*="logout"]::before {
+		content: "" !important;
+		display: block !important;
+		-webkit-mask: var(--nav-ico-logout);
+		mask: var(--nav-ico-logout);
+	}
+	.main { padding: calc(var(--dp-top-h) + 14px) 14px 90px; }
+	#maincontent > footer.footer { margin-left: 0 !important; margin-right: 0 !important; padding: 10px 14px; }
+	.cbi-tblsection, fieldset.cbi-section, div.cbi-section:not([data-tab]) { display: block; padding: 14px 14px 16px; }
+	div.cbi-section[data-tab]:not(.cbi-tblsection):not(:has(.cbi-section, .cbi-tblsection)) { display: block; padding: 14px 14px 16px; }
+	.cbi-section-node > .cbi-value:has(> table) { display: block; padding: 14px 14px 16px; }
 	.cbi-value { flex-direction: column; align-items: stretch; gap: 6px; padding: 12px 0; }
 	.cbi-value[data-widget="CBI.FlagValue"] { align-items: stretch; }
 	.cbi-value > .cbi-value-title, .cbi-value > label.cbi-value-title, .cbi-value > div.cbi-value-title { flex-basis: auto; width: auto; max-width: none; padding: 0; }
@@ -1560,9 +2086,12 @@ html[data-theme="dark"] .ifacebadge img { filter: var(--dp-icon-filter); }
 	#maincontent .cbi-value-field > .cbi-dropdown:not(.btn), .modal input[type="text"], .modal select { width: 100% !important; max-width: none; }
 	#maincontent textarea { max-width: none; }
 	.cbi-dynlist { max-width: none; }
-	.cbi-page-actions { margin-top: 12px; }
+	.cbi-page-actions { margin-top: 12px; gap: 10px; }
 	.cbi-page-actions .cbi-button { flex: 1 1 auto; }
 	.cbi-page-actions .cbi-dropdown.btn { flex: 2 1 auto; }
+	#tabmenu { overflow-x: auto; scrollbar-width: none; }
+	#tabmenu::-webkit-scrollbar { display: none; }
+	#tabmenu > .tabs { flex-wrap: nowrap; width: max-content; }
 	/* tables with form controls keep their columns and scroll; data tables wrap */
 	table.cbi-section-table:has(input):not(:has(input[type="hidden"]:only-child)), table.cbi-section-table:has(select), .cbi-tblsection:has(table.cbi-section-table) { overflow-x: auto; }
 	table.cbi-section-table:has(input[type="text"]), table.cbi-section-table:has(select) { min-width: 40rem; }
@@ -1571,21 +2100,40 @@ html[data-theme="dark"] .ifacebadge img { filter: var(--dp-icon-filter); }
 	.td.cbi-section-actions { width: auto !important; white-space: normal; }
 	.td.cbi-section-actions > div { flex-wrap: wrap; }
 	.network-status-table .ifacebox { flex-basis: calc(50% - 5px); }
+	/* the theme switch moves into the top bar and names the mode */
+	.design-theme-toggle {
+		top: calc((var(--dp-top-h) - var(--dp-toggle-h)) / 2);
+		left: auto;
+		right: calc(12px + env(safe-area-inset-right, 0px));
+		bottom: auto;
+		justify-content: flex-start;
+		width: auto;
+		height: var(--dp-toggle-h);
+		padding: 0 12px 0 10px;
+		border-radius: var(--dp-control-r);
+		box-shadow: none;
+	}
+	.design-theme-toggle .dt-ico, .design-theme-toggle .dt-ico svg { width: 16px; height: 16px; }
+	.design-theme-toggle .dt-label { display: inline; }
+	.design-theme-toggle:hover { background: var(--dp-active-bg); }
+	.navbar { background: var(--dp-surface); border-top: 1px solid var(--dp-line-strong); }
+	html[data-theme="dark"] .navbar { background: #242633; }
 }
 
 @media (max-width: 700px) {
 	:root { --dp-toggle-w: 46px; }
-	.design-theme-toggle { right: calc(12px + env(safe-area-inset-right, 0px)); padding: 0 11px; }
+	.design-theme-toggle { width: 32px; padding: 0; justify-content: center; }
+	.design-theme-toggle .dt-label { display: none; }
 }
 
 @media (max-width: 600px) {
-	#maincontent h2 { font-size: 19px; }
+	#maincontent h2 { font-size: 17px; }
 	.td, .th, #maincontent table td, #maincontent table th { padding: 8px 8px; }
-	#maincontent .cbi-tabmenu > li > a, #tabmenu > .tabs > li > a { padding: 8px 10px; }
+	#maincontent .cbi-tabmenu > li > a, #tabmenu > .tabs > li > a { padding: 0 12px; }
 }
 
 @media print {
-	header, .main-left, .navbar, .darkMask, .design-theme-toggle { display: none !important; }
+	header, .main-left, .navbar, .darkMask, .design-theme-toggle, #maincontent > footer.footer { display: none !important; }
 	.main { padding: 0; }
 	.cbi-tblsection, fieldset.cbi-section, div.cbi-section:not([data-tab]), #maincontent table { border-color: #bbb !important; box-shadow: none !important; }
 }

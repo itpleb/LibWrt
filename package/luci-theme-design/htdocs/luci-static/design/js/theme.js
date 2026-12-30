@@ -106,7 +106,8 @@
 			h.style.colorScheme = eff;
 		}
 
-		/* meta theme-color */
+		/* meta theme-color: the page colour of the inner pages, the first stop
+		   of the gradient behind the login card */
 		var meta = d.querySelector('meta[name="theme-color"]');
 		if (!meta) {
 			meta = d.createElement('meta');
@@ -119,7 +120,10 @@
 				metas[i].setAttribute('data-dp-disabled', '1');
 			}
 		}
-		meta.setAttribute('content', eff === 'dark' ? '#0b0b0c' : '#f1f4f5');
+		var onLogin = !!(b && b.classList && b.classList.contains('node-main-login'));
+		meta.setAttribute('content', onLogin
+			? (eff === 'dark' ? '#151a27' : '#f1f7fe')
+			: (eff === 'dark' ? '#2e313d' : '#f4f4f4'));
 
 		syncUI(pref, eff);
 

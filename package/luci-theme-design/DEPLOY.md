@@ -1,19 +1,32 @@
 # luci-theme-design · 美化 / 三态 / 兼容改造
 
-## 当前状态（r14）
+## 当前状态（r15）
 
 - 设备：`192.168.2.1`（JDCloud RE-CS-02，aarch64，APK 格式，LuCI 26 的 ucode 调度器），主题 = `/luci-static/design`
-- 设备上装的是 r14（12-21 通过 SSH 更新；r14 重做了登录后内页的样式，见下方 r14 一节），
-  和仓库里 `25.12-nss` 的主题一致
-- 打包：先 `make package/luci-theme-design/clean`，再 `make package/luci-theme-design/compile V=s`，
-  产物在 `bin/packages/aarch64_cortex-a53/base/`，r14 也复制了一份到 `dist/`
-- 装机（在仓库根目录执行）。设备的 SSH 没有开 sftp，`scp` 会失败，用管道传文件：
+- 仓库里的主题是 r15：整体按 1Panel 的风格重做，内页和登录页都是（见下方 r15 一节）。
+  设备状态：设备上是 r15（12-30 你执行了下面的四条命令，从 r14 升级；我从网页核对过，
+  结果记在 r15 一节的“真机”）。安装命令由你自己执行（12-30 你说“你把命令给我，我来执行”）。
+- 打包：先 `make package/luci-theme-design/clean`，再 `make package/luci-theme-design/compile`，
+  产物在 `bin/packages/aarch64_cortex-a53/base/`，r15 也复制了一份到 `dist/`
+- 装机（在仓库根目录执行，四条命令按顺序来）。设备的 SSH 只接受密码、没有开 sftp，`scp` 会失败，
+  文件用管道传。第 1 条打开一条保持一小时的通道并要一次密码，后面三条不用再输：
   ```bash
-  ssh root@192.168.2.1 "cat > /tmp/luci-theme-design-5.8.0.20240106-r14.apk" < dist/luci-theme-design-5.8.0.20240106-r14.apk
+  ssh -fN -o ControlMaster=yes -o ControlPath=/tmp/libwrt-ssh-root -o ControlPersist=3600 root@192.168.2.1
   ```
   ```bash
-  ssh root@192.168.2.1 "apk add --allow-untrusted /tmp/luci-theme-design-5.8.0.20240106-r14.apk"
+  ssh -o ControlPath=/tmp/libwrt-ssh-root root@192.168.2.1 "cat > /tmp/r15-sysauth.ut" < tmp/sysauth-wrap.ut && ssh -o ControlPath=/tmp/libwrt-ssh-root root@192.168.2.1 "ucode -T -R '/usr/share/ucode/luci/*.uc' /tmp/r15-sysauth.ut > /tmp/r15-login.html 2>&1 && grep -q 'class=\"dl-box\"' /tmp/r15-login.html && echo template-ok || echo TEMPLATE-FAILED"
   ```
+  第 2 条先用路由器自带的 `ucode` 把登录页模板渲染一遍（`tmp/sysauth-wrap.ut` 是给模板加了一段前缀、补上调度器传入的变量的副本，不进版本库），
+  打印 `template-ok` 说明通过。打印 `TEMPLATE-FAILED` 时什么都还没装，先看 `/tmp/r15-login.html` 里的报错再决定：
+  12-30 实际执行时这一条打印的就是 `TEMPLATE-FAILED`，而登录页模板本身没有问题（装上以后由调度器渲染是正常的），
+  是这条离线检查的写法在路由器上跑不通，原因还没有查清。所以它现在只能当参考，不能当成“模板一定坏了”。
+  ```bash
+  ssh -o ControlPath=/tmp/libwrt-ssh-root root@192.168.2.1 "cat > /tmp/luci-theme-design-5.8.0.20240106-r15.apk" < dist/luci-theme-design-5.8.0.20240106-r15.apk && ssh -o ControlPath=/tmp/libwrt-ssh-root root@192.168.2.1 "apk add --allow-untrusted /tmp/luci-theme-design-5.8.0.20240106-r15.apk"
+  ```
+  ```bash
+  ssh -o ControlPath=/tmp/libwrt-ssh-root root@192.168.2.1 "apk list --installed | grep luci-theme-design; uci get luci.main.mediaurlbase"
+  ```
+  最后一条应该打印带 `-r15` 的版本号和 `/luci-static/design`。
 - 装完如果看到的还是别的主题，先看设备上生效的主题路径：
   ```bash
   ssh root@192.168.2.1 "uci get luci.main.mediaurlbase"
@@ -52,16 +65,17 @@
 | 文件 | 说明 |
 |---|---|
 | `ucode/template/themes/design/header.ut`、`footer.ut` | **r12 新增** LuCI 26 的 ucode 页壳；r14 加载 `design-ui.css`，主题文件改用包数据库时间做缓存版本 |
-| `ucode/template/themes/design/sysauth.ut` | **r13 新增** 自带样式的登录页 |
-| `htdocs/luci-static/design/css/design-ui.css` | **r14 新增** 登录后内页的视觉系统，最后加载，决定内页长什么样 |
+| `ucode/template/themes/design/sysauth.ut` | **r13 新增** 自带样式的登录页；r15 改成 1Panel 的布局（左插画、右表单的方形白卡） |
+| `htdocs/luci-static/design/images/login-art.svg` | **r15 新增** 登录页插画 |
+| `htdocs/luci-static/design/css/design-ui.css` | **r14 新增** 登录后内页的视觉系统，最后加载，决定内页长什么样；r15 整体换成 1Panel 的风格 |
 | `htdocs/luci-static/resources/menu-design.js` | **r12 新增** 客户端侧栏菜单、标签、面包屑；r14 加分区图标，并直接标出当前子页面 |
 | `htdocs/luci-static/design/js/script.js` | 菜单交互；r12 改成事件委托，并在菜单就绪后标记当前节点；r14 抽屉开合时切换 `body.nav-open` |
 | `htdocs/luci-static/design/js/theme.js` | 三态 + 插件桥接；r12 与 quickstart 主题选择器共用偏好 |
-| `htdocs/luci-static/design/css/design-plus.css` | 对比度 / 布局 / 插件覆盖；r12 加主题选择器菜单样式；r14 去掉两条强制文字色的规则 |
+| `htdocs/luci-static/design/css/design-plus.css` | 对比度 / 布局 / 插件覆盖；r12 加主题选择器菜单样式；r14 去掉两条强制文字色的规则；r15 调色板换成 1Panel 的 |
 | `htdocs/luci-static/design/css/design-luci26-compat.css` | r11 新增，LuCI26 控件兼容；r14 修了下拉框两个指示符号同时显示 |
 | `luasrc/view/themes/design/header.htm`、`footer.htm` | 旧版 Lua 调度器用的页壳（r8、r11 的修改在这里） |
 | `.backup/` | 原文件备份 |
-| `dist/*.apk` | r9、r11、r12、r13、r14 的包 |
+| `dist/*.apk` | r9、r11、r12、r13、r14、r15 的包 |
 
 
 ### r7 —— 全页面 × 全模式 WCAG 对比度系统审计（本轮核心）
@@ -134,6 +148,99 @@ CBI view 无法实例化。
    MutationObserver 桥接改为纯发散检查（自证无环）。
 
 r10 已并入 r11 和 r12 的包。
+
+### r15 —— 按 1Panel 的风格重做（12-25）
+
+需求：你说“请按 1panel 的风格来做”。内页和登录页都按这个方向重做。
+
+先把 1Panel 的界面规范查准，没有凭印象做：
+
+- 拉了 1Panel 仓库（v2.6.1）前端的样式源码，读出它的颜色和尺寸
+  （`frontend/src/styles/element.scss`、`element-dark.scss`，`layout/` 下的侧栏、页脚，以及登录页）
+- 看了官方界面截图和公开演示站的登录页
+
+1Panel 的控件是 Element Plus。对照如下，右边是本主题 r15 的取值：
+
+| 1Panel | 本主题 |
+|---|---|
+| 主色 `#005EEB`，悬停 `#196EED`，浅底 `#E5EEFD` | 相同 |
+| 页面底 `#F4F4F4`，卡片白色 | 相同 |
+| 文字 `#1F2329`，次要文字 `#646A73` | 相同 |
+| 分隔线 `#E4E7ED`，控件边线 `#DCDFE6` | 相同 |
+| 侧栏 180px；底色是 10% 的主色；菜单项 42px 高、4px 圆角的半透明白块；选中项白底、蓝色描边、左侧一根蓝条 | 相同 |
+| 卡片标题 16px，前面一根 4×14 的蓝色竖条 | 相同 |
+| 输入框、下拉框 32px 高、4px 圆角、1px 灰线，聚焦时线变蓝 | 相同 |
+| 按钮四种：默认（白底灰线）、主要（实心蓝）、朴素（浅蓝底）、危险（浅红底） | 相同 |
+| 深色：页面 `#2E313D`、卡片 `#242633`、线 `#434552`，主色 `#3D8EFF` | 相同 |
+| 字体 Helvetica Neue、PingFang SC | 相同 |
+| 登录页：浅蓝渐变背景，1000×415 的直角白卡，左边插画、右边表单 | 布局相同；插画是自己画的 SVG，没有用 1Panel 的品牌图 |
+
+和 1Panel 不一样的地方（有意为之）：
+
+- **表格内容左对齐**。1Panel 的表格全部居中；路由器页面里长字符串多（SSID、速率列表、进程命令行），居中不好读。
+- **没有顶栏，也没有“已打开页面”标签栏**，LuCI 没有这个概念。防火墙这类页面顶部切换同级页面的标签（`#tabmenu`）做成了 1Panel 那种带边框的标签卡。
+- **页面上方的标题保留**。1Panel 的标题都在卡片里，LuCI 每个分区自带的标题和说明照旧显示在卡片上方。
+- 状态指示（“刷新”那个小标签）在侧栏底部那一条的左边，“退出”在右边，对应 1Panel 侧栏底部的“节点名 + 退出”。
+- 语义色的文字比 Element Plus 的深一些（例如成功色文字用 `#3F8A1E`，不是 `#67C23A`），否则白底上只有 2:1，看不清。
+
+按钮的分工沿用 r14：每页只有一个实心的“保存并应用”；“保存”“添加”是浅蓝底；表格行里的操作是蓝色文字，删除类是红色文字；
+“重置”在 1Panel 里对应“取消”，所以是白底灰线的默认按钮，不再是红框。
+
+顺带修掉的问题：
+
+- **r14 遗留的悬停样式**：原版样式表里 `.main>.main-left>.nav>.slide>.menu:hover{background:var(--activeColor);color:#fff}`
+  的优先级比 r14 的悬停规则高，鼠标移到侧栏一级菜单上会出现实色底加白字（r14 没有测悬停）。现在的选择器带上 `.menu / .menu2`，优先级压过它。
+  同样原因，r14 里给一级菜单写的内边距其实一直没生效（用的是原版的 2.5rem）。
+- **用 Lua 控制器的插件页**（OpenClash、PassWall 2、AppFilter）走旧页壳 `header.htm`，侧栏菜单是服务端生成的：
+  没有图标，也没有“退出”这一项。r15 给这种菜单用 CSS 补上同一套图标（遮罩图，跟随文字颜色）；
+  侧栏底部那一条只认真正带 `logout` 的那一项，没有时菜单底部留出位置，不会被状态条盖住。
+- **卡片规则里混着 `:has()` 的选择器**拆成了单独的规则。老浏览器不认识 `:has()` 时会整条丢弃，原来会连卡片底一起丢掉。
+- **深色模式的修正有一半没生效**（r14 起就有）：原版样式表的变量名是驼峰写法（`--ifaceboxFontColor`），r13 及以前打包时被压缩工具改成全小写，
+  所以深色修正只写了小写名。r14 关掉了 CSS 压缩，原版变量名保持驼峰，这些小写名就对不上了。
+  后果之一：深色模式下防火墙区域标签里的接口名是深灰色（原版留下的 `#404040`）。现在两种写法都有。
+- **文字对比度**：写了个审计脚本，逐个文字节点算对比度（29 个页面 × 浅色 / 深色）。修完后所有可见文字都 ≥ 4.5:1（大号字 ≥ 3:1），禁用项和隐藏项除外。改了这些：
+  - 浅色下成功色的文字（“已连接”的接口卡片标题、“刷新”标签）由 `#3F8A1E` 加深到 `#387A17`；
+  - 深色下侧栏当前项、页脚链接、浅色按钮上的文字调亮（`#86BDFF`、`#8C919D`）；
+  - 协议名、端口这类 `<var>` 元素原版写死了另一个主题的蓝色（`#0069D6`），深色下看不清，改成主题的链接色；
+  - 原版把所有叫 `.warning` 的元素刷成橙底白字（有的页面用它做“不支持的设备”提示框），深色下变成浅灰字压在橙色上，现在按警告提示条的样式来；
+  - 接口卡片标题和防火墙区域标签带的区域颜色（lan 绿、wan 红）改成在卡片底色上兑 30% 的淡色，两种模式下都能读，不再是整块实色；
+  - 下拉框的“未指定”、文件选择框的按钮（原版是蓝色底、悬停变紫）一并改成主题的样子。
+
+验证（本地真实页面环境，窗口 1444 宽）：
+
+- 34 个页面逐页跑诊断：页面脚本没有因为样式报错，没有页面级横向溢出。
+  跑不通的几页（实时曲线、管理权、统计设置、tailscale、cloudflared）是本地环境缺页面文件或预设数据，和 r14 时一样。
+- 浅色、深色各看一遍；手机宽度（390px）看概览、无线、系统、软件包、DNS 和打开的侧栏抽屉；
+  平板宽度（820px）看系统页和无线页（深色）。
+- 弹窗（浅、深、手机）、通知条、展开的下拉框、侧栏展开和收起、窗口很矮时侧栏底部的“退出”条都截图看过。
+- 模拟了 Lua 页壳生成的侧栏（去掉图标和“退出”）：图标、底部留白、抽屉都正常。
+- 文字对比度审计：29 个页面 × 浅色 / 深色，低于 4.5:1 的文字节点为 0（禁用项和隐藏项除外）。
+  提示条四种（信息、成功、警告、错误）和原版的 `.warning` 提示框在两种模式下都看过。
+- 登录页：模板渲染成静态页后加载真实的 `theme.js`，看了正常、密码错误、警告提示、附加字段、深色、手机宽度、平板宽度。
+  模板里内嵌的 CSS 和 JS 避开了 ucode 的模板符号，括号配对。
+
+r15 包（344639 B，62 个文件，`dist/` 里有一份，sha256 `0624bdba03126a9b639b645ba13eea7e57c244dc13a1a143d647c660daedf1ac`）：
+
+- 包里的四份样式表、登录页插画、`manifest.json`、三份 ucode 模板和旧版 Lua 页头都和源文件逐字节一致；
+  四个脚本压缩后语法通过，这一版新增的内容都在
+- 把验证环境指到包里的文件再跑 10 个页面：页面脚本零报错、无页面级横向溢出，截图和用源文件时一样；
+  登录页的静态预览用包里的 `theme.js`（压缩后）和插画渲染正常
+
+真机（12-30，你执行了开头“装机”一节的四条命令之后，我从网页核对，没有登录）：
+
+- `apk add` 从 r14 升级到 r15，执行了 post-upgrade；`apk list --installed` 里是 `luci-theme-design-5.8.0.20240106-r15`；
+  主题仍是 `/luci-static/design`
+- 设备通过 HTTP 提供的 12 个主题文件（四份样式表、三个脚本、菜单脚本、插画、图标、favicon、manifest）
+  和包里的文件逐一比对哈希，全部一致；主题文件的版本号是 `1798641047`
+- 登录页由新模板渲染：标题“JDC · 需要授权”，插画、主题按钮都在，没有报错文字；
+  用无头浏览器打开 `http://192.168.2.1/` 截图正常，脚本能跑（主题按钮的文字是“浅色”）
+- 第 2 条命令的离线模板检查打印了 `TEMPLATE-FAILED`，是误报，原因没查清（见开头“装机”一节）
+- 你装上之后看了状态页，反馈是：**样式和 1Panel 还是有很大差别，两边空白太多**。
+  空白的原因在这一版样式里：内容区设了最大宽度 1760px 并居中，屏幕更宽时多出来的宽度平分到了左右两边；
+  1Panel 的内容区是铺满的。这个在下一版里改。
+
+- 用 Lua 控制器 + CBI 的插件页（OpenClash、PassWall 2、AppFilter）在本地跑不起来，只按同一套类名和模拟出来的侧栏推断，没有实际看过。
+- 真机上登录后的页面我看不到（拿不到登录会话），需要你过一遍。
 
 ### r14 —— 重做登录后内页的样式（12-21）
 
@@ -238,6 +345,8 @@ LuCI 26 的基础登录模板换成了 `<div>` 和 `.cbi-input-text`，这些规
 - 右侧表单：带图标的输入框、整宽的登录按钮、右上角的明暗切换
 - 适配手机宽度，尊重“减弱动效”，支持密码错误提示和第三方登录插件附加的字段
 
+（这一版的登录页外观已经被 r15 换成 1Panel 的布局，上面两条描述的是 r13 当时的样子。）
+
 r12 的 ucode 页壳和 quickstart 协同本身没有问题，r12 的验证记录之所以写着“语法通过”，
 是因为当时浏览器窗格不可用，没能实际运行这段脚本。
 
@@ -332,9 +441,12 @@ jsview 页（软件包、新版应用页）渲染异常；另缺官方主题的 
 
 ## 主题切换
 
-登录后的页面，右上角的胶囊按钮点击循环：`白天 / 夜间 / 跟随系统`，选择存入 localStorage。
-首页有 quickstart 主题选择器时，这个按钮会隐藏，改用它自己的菜单（r12）。
-登录页的切换按钮在表单的右上角（r13）。
+点击循环：`浅色 / 深色 / 跟随系统`，选择存入 localStorage。
+
+- 电脑上（宽于 992px）：侧栏右上角、贴着侧栏右边缘的小圆按钮，位置和 1Panel 的“收起菜单”按钮一样，只有图标，鼠标停上去有提示（r15）。
+- 手机和平板：顶栏右侧的按钮，宽度大于 700px 时带文字。
+- 登录页：表单标题右边的“☀ 浅色 ⌄”文字按钮（r15）。
+- 首页有 quickstart 主题选择器时，上面这个按钮会隐藏，改用它自己的菜单（r12）。
 
 ## 构建环境
 

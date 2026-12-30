@@ -58,20 +58,23 @@ return baseclass.extend({
 		return ul;
 	},
 
-	/* Line icons for the sidebar sections, keyed by the section's menu name.
+	/* Line icons for the sidebar sections, keyed by the section's menu name:
+	   a gauge for status, sliders for system, a globe for network, a box for
+	   services, a shield for VPN, a rack for NAS, bars for statistics.
 	   Paths are constants; LuCI's E() does not create SVG nodes in the right
 	   namespace, so the icon is parsed from a fixed string. */
 	icons: {
-		status: 'M3 12h4l3-7.5 4 15 3-7.5h4',
-		system: 'M4 7h16M4 12h16M4 17h16',
+		status: 'M4 19h16M5.5 16.5a7.5 7.5 0 1 1 13 0M12 16.5l2.8-4.6',
+		system: 'M4 7h16M4 12h16M4 17h16M9 4.5v5M15 9.5v5M7 14.5v5',
 		network: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c-2.6 2.6-2.6 15.4 0 18M12 3c2.6 2.6 2.6 15.4 0 18',
 		services: 'M4 7.5 12 3l8 4.5v9L12 21l-8-4.5zM12 12l8-4.5M12 12 4 7.5M12 12v9',
 		vpn: 'M12 3 5 6v5c0 4.4 3 8.4 7 10 4-1.6 7-5.6 7-10V6zM9.5 12l1.8 1.8 3.2-3.6',
 		nas: 'M4 5.5h16v5H4zM4 13.5h16v5H4zM7.5 8h.01M7.5 16h.01',
+		statistics: 'M4 20h16M7.5 20v-6M12 20V6M16.5 20v-9',
 		admin: 'M12 8.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 20c.8-3.6 3.9-5.6 7.5-5.6s6.6 2 7.5 5.6',
 		logout: 'M14 4h-8v16h8M10 12h11M18 9l3 3-3 3'
 	},
-	fallbackIcon: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 4v16M4 12h16',
+	fallbackIcon: 'M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z',
 
 	icon(name) {
 		const span = E('span', { 'class': 'nav-ico', 'aria-hidden': 'true' });

@@ -8,35 +8,43 @@
    Dual-version safe: the shipped style.css on device is csstidy-minified
    (lowercase var names like --sectionbgcolor); the source tree uses camelCase
    (--sectionbgColor). Every base-var reference carries a lowercase fallback.
+
+   The palette follows 1Panel: primary #005EEB, page #F4F4F4, ink #1F2329,
+   secondary text #646A73, lines #E4E7ED / #DCDFE6 (dark: #3D8EFF on #2E313D /
+   #242633 / #434552). design-ui.css adds the measurements.
    ========================================================================== */
 
 :root {
-	--dp-radius: 10px;
-	--dp-radius-sm: 6px;
+	--dp-radius: 4px;
+	--dp-radius-sm: 4px;
 	--dp-ease: cubic-bezier(.4, 0, .2, 1);
-	--dp-accent: #5ea69b;          /* decorative: borders, backgrounds, icons */
-	--dp-accent-strong: #4a8f85;
-	--dp-accent-ink: #2f6f64;      /* legible on light surfaces (~5.3:1 on white) */
-	--dp-bg: #f1f4f5;
+	--dp-accent: #005eeb;          /* 1Panel primary: borders, backgrounds, icons */
+	--dp-accent-strong: #196eed;
+	--dp-accent-ink: #005eeb;      /* 5.5:1 on white */
+	--dp-bg: #f4f4f4;
 	--dp-surface: #ffffff;
-	--dp-surface-2: #f7f9f9;
-	--dp-text: #2a3234;
-	--dp-text-dim: #6b7779;
-	--dp-border: rgba(0, 0, 0, .09);
-	--dp-shadow: 0 2px 12px -4px rgba(20, 40, 40, .16);
-	--dp-focus: 0 0 0 3px rgba(94, 166, 155, .28);
+	--dp-surface-2: #f5f7fa;
+	--dp-text: #1f2329;
+	--dp-text-dim: #646a73;
+	--dp-border: #e4e7ed;
+	--dp-shadow: 0 0 6px rgba(31, 35, 41, .08);
+	--dp-focus: 0 0 0 2px rgba(0, 94, 235, .25);
 	color-scheme: light;
 }
 
 html[data-theme="dark"] {
-	--dp-bg: #101113;
-	--dp-surface: #1b1d20;
-	--dp-surface-2: #22252a;
-	--dp-text: #eceff1;
-	--dp-text-dim: #a3acb0;
-	--dp-border: rgba(255, 255, 255, .08);
-	--dp-shadow: 0 4px 18px -6px rgba(0, 0, 0, .6);
-	--dp-focus: 0 0 0 3px rgba(94, 166, 155, .34);
+	--dp-bg: #2e313d;
+	--dp-surface: #242633;
+	--dp-surface-2: #2e313d;
+	--dp-text: #c0c2cf;
+	--dp-text-dim: #adb0bc;
+	--dp-border: #434552;
+	--dp-shadow: 0 0 8px rgba(0, 0, 0, .3);
+	--dp-focus: 0 0 0 2px rgba(61, 142, 255, .35);
+	/* the accent as text: lighter than the fill, 4.9:1 on the lighter box of
+	   the current sidebar entry */
+	--dp-accent-strong: #a9d3ff;
+	--dp-accent-ink: #86bdff;
 	color-scheme: dark;
 }
 
@@ -46,23 +54,64 @@ html[data-theme="dark"] {
    and lowercase (minified device CSS) variable spellings. */
 html[data-theme="light"] body[data-theme="light"],
 body[data-theme="light"] {
-	--textColor: #2a3234 !important;
-	--textcolor: #2a3234 !important;
-	--inputtextColor: #394245 !important;
-	--inputtextcolor: #394245 !important;
-	--ifaceboxFontColor: #2a3234 !important;
-	--ifaceboxfontcolor: #2a3234 !important;
-	--bttextColor: #2a3234 !important;
-	--bttextcolor: #2a3234 !important;
-	--logo_color: #1f2729 !important;
-	color: #2a3234;
+	--bg: #f4f4f4 !important;
+	--textColor: #1f2329 !important;
+	--textcolor: #1f2329 !important;
+	--activeColor: #005eeb !important;
+	--activecolor: #005eeb !important;
+	--activeBottom: #005eeb 2px solid !important;
+	--activebottom: #005eeb 2px solid !important;
+	--borderColor: #e4e7ed !important;
+	--bordercolor: #e4e7ed !important;
+	--sectionbgColor: #ffffff !important;
+	--sectionbgcolor: #ffffff !important;
+	--sectionbgColor2: #ffffff !important;
+	--sectionbgcolor2: #ffffff !important;
+	--sectionnodeBorder: #ebeef5 1px solid !important;
+	--sectionnodeborder: #ebeef5 1px solid !important;
+	--cbilineColor: #ebeef5 1px solid !important;
+	--cbilinecolor: #ebeef5 1px solid !important;
+	--tabmenuBottom: #e4e7ed 1px solid !important;
+	--tabmenubottom: #e4e7ed 1px solid !important;
+	--tabbgColor: #ffffff !important;
+	--tabbgcolor: #ffffff !important;
+	--inputbgColor: #ffffff !important;
+	--inputbgcolor: #ffffff !important;
+	--inputtextColor: #1f2329 !important;
+	--inputtextcolor: #1f2329 !important;
+	--inputBorder: 1px solid #dcdfe6 !important;
+	--inputborder: 1px solid #dcdfe6 !important;
+	--mainleftbgColor: #e6effd !important;
+	--mainleftbgcolor: #e6effd !important;
+	--ifaceboxFontColor: #1f2329 !important;
+	--ifaceboxfontcolor: #1f2329 !important;
+	--ifaceboxBorderColor: #e4e7ed !important;
+	--ifaceboxbordercolor: #e4e7ed !important;
+	--bttextColor: #ffffff !important;
+	--bttextcolor: #ffffff !important;
+	--badgebgColor: #f4f4f5 !important;
+	--badgebgcolor: #f4f4f5 !important;
+	--badgeBorder: 1px solid #e9e9eb !important;
+	--badgeborder: 1px solid #e9e9eb !important;
+	--progressbarColor: #e4e7ed !important;
+	--progressbarcolor: #e4e7ed !important;
+	--progressbar: #005eeb !important;
+	--alertColor: #1f2329 !important;
+	--alertcolor: #1f2329 !important;
+	--alertBackground: #e5eefd !important;
+	--alertbackground: #e5eefd !important;
+	--logo_color: #005eeb !important;
+	--scrollbarColor: #dddee0 !important;
+	--scrollbarcolor: #dddee0 !important;
+	--liSelectedColor: #f5f7fa !important;
+	--liselectedcolor: #f5f7fa !important;
+	color: #1f2329;
 }
 
 /* --- 0c. LEGIBLE ACCENT-AS-TEXT (light mode) ------------------------------
    The stock theme paints nav links, h1/h2/h3 and active tabs with
-   --activeColor #5ea69b, which is only 2.84:1 on white — unreadable.
-   Keep the bright teal for backgrounds/borders, but use a darker ink
-   wherever it is used as TEXT. Covers both the source selectors and the
+   --activeColor, the raw accent. design-ui.css gives those elements their
+   own colours; this keeps any the stock sheet still reaches legible. Covers both the source selectors and the
    minified device selectors. */
 html[data-theme="light"] .tabs>li[class~="active"]>a,
 html[data-theme="light"] .cbi-tabmenu>li[class~="cbi-tab"] a,
@@ -83,11 +132,11 @@ html { scroll-behavior: smooth; }
 @media screen and (min-width: 4320px) { html { font-size: 22px; } }
 
 /* Firefox scrollbar theming (the rules above only style WebKit) */
-html { scrollbar-width: thin; scrollbar-color: #c5c5c5 transparent; }
-html[data-theme="dark"] { scrollbar-color: #3a3f45 transparent; }
+html { scrollbar-width: thin; scrollbar-color: #dddee0 transparent; }
+html[data-theme="dark"] { scrollbar-color: #5b5e6a transparent; }
 
-::selection { background: rgba(94, 166, 155, .30); }
-html[data-theme="dark"] ::selection { background: rgba(94, 166, 155, .38); }
+::selection { background: rgba(0, 94, 235, .22); }
+html[data-theme="dark"] ::selection { background: rgba(61, 142, 255, .38); }
 
 body {
 	transition: background-color .25s var(--dp-ease), color .25s var(--dp-ease);
@@ -119,13 +168,13 @@ body.logged-in #view { width: 100% !important; }
 a { transition: color .18s var(--dp-ease); }
 :focus-visible { outline: none; box-shadow: var(--dp-focus); border-radius: var(--dp-radius-sm); }
 
-::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-	background: var(--scrollbarColor, var(--scrollbarcolor, #c5c5c5));
-	border-radius: 8px; border: 2px solid transparent; background-clip: content-box;
+	background: var(--scrollbarColor, var(--scrollbarcolor, #dddee0));
+	border-radius: 4px; border: 2px solid transparent; background-clip: content-box;
 }
-html[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #3a3f45; background-clip: content-box; }
+html[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #5b5e6a; background-clip: content-box; }
 
 [hidden] { display: none !important; }
 
@@ -138,7 +187,7 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #3a3f45; backgro
 
 /* bottom icon bar (phones and tablets) */
 .navbar a { transition: background .18s var(--dp-ease); }
-.navbar a:hover { background: rgba(94, 166, 155, .10); }
+.navbar a:hover { background: rgba(0, 94, 235, .08); }
 
 /* inputs & buttons */
 input[type=text], input[type=password], input[type=number], select, textarea {
@@ -153,10 +202,7 @@ table { border-collapse: collapse; }
 
 /* tabs / alerts / progress */
 .tabs li a, .cbi-tab, .cbi-tab-disabled { border-radius: var(--dp-radius-sm) var(--dp-radius-sm) 0 0; }
-.alert-message, .cbi-section-error {
-	border-radius: var(--dp-radius-sm);
-	border-left: 3px solid var(--dp-accent);
-}
+.alert-message, .cbi-section-error { border-radius: var(--dp-radius-sm); }
 
 /* --- 2. theme switcher --------------------------------------------------- */
 .design-theme-toggle {
@@ -169,33 +215,35 @@ table { border-collapse: collapse; }
 	z-index: 9999;
 	display: inline-flex;
 	align-items: center;
-	gap: 8px;
-	padding: 9px 14px 9px 11px;
-	font: 500 12px/1 system-ui, -apple-system, "PingFang SC", sans-serif;
-	color: var(--dp-text);
+	gap: 6px;
+	padding: 0 12px 0 10px;
+	height: 32px;
+	font: 500 13px/1 "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+	color: var(--dp-text-dim);
 	background: var(--dp-surface);
-	border: 1px solid var(--dp-border);
-	border-radius: 999px;
-	box-shadow: 0 6px 22px -8px rgba(0, 0, 0, .42);
+	border: 1px solid #dcdfe6;
+	border-radius: 4px;
+	box-shadow: var(--dp-shadow);
 	cursor: pointer;
 	user-select: none;
 	transition: transform .18s var(--dp-ease), box-shadow .18s var(--dp-ease), background .25s var(--dp-ease);
 }
 @media (hover: hover) {
-	.design-theme-toggle:hover { transform: translateY(-2px); box-shadow: 0 10px 28px -8px rgba(0, 0, 0, .5); }
-	.design-theme-toggle:active { transform: translateY(0); }
+	.design-theme-toggle:hover { color: var(--dp-accent); border-color: var(--dp-accent); }
+	.design-theme-toggle:active { border-color: var(--dp-accent); }
 }
 /* compact, icon-only on phones so it never crowds the bottom icon bar */
 @media screen and (max-width: 700px) {
-	.design-theme-toggle { padding: 10px; right: calc(12px + env(safe-area-inset-right, 0px)); }
+	.design-theme-toggle { padding: 0; width: 32px; justify-content: center; right: calc(12px + env(safe-area-inset-right, 0px)); }
 	.design-theme-toggle .dt-label { display: none; }
 }
 .design-theme-toggle .dt-ico {
 	display: inline-flex; align-items: center; justify-content: center;
-	width: 18px; height: 18px; color: var(--dp-accent);
+	width: 16px; height: 16px; color: inherit;
 }
+.design-theme-toggle:hover .dt-ico { color: var(--dp-accent); }
 .design-theme-toggle .dt-label { white-space: nowrap; }
-html[data-theme="dark"] .design-theme-toggle { background: #26292e; color: #eceff1; }
+html[data-theme="dark"] .design-theme-toggle { background: #2e313d; border-color: #5b5e6a; color: var(--dp-text-dim); }
 body.node-main-login .design-theme-toggle,
 body[class*="MainLogin"] .design-theme-toggle,
 body[class*="login"] .design-theme-toggle { display: none !important; }
@@ -209,50 +257,64 @@ html[data-theme="dark"] body {
 	color: var(--dp-text) !important;
 }
 html[data-theme="dark"] [data-theme="dark"] {
-	--bg: #101113;
-	--bgwhite: #1b1d20;
-	--mainbg: #101113;
-	--mainleftbgcolor: #16181b;
-	--sectionbgcolor: #1b1d20;
-	--sectionbgcolor2: #22252a;
-	--tabbgcolor: #1b1d20;
-	--tabmenubgcolor: #16181b;
-	--inputbgcolor: #26292e;
-	--inputtextcolor: #eceff1;
-	--inputborder: 1px solid #3a3f45;
-	--textcolor: #eceff1;
-	--bttextcolor: #eceff1;
-	--logo_color: #eceff1;
-	--badgebgcolor: #33383e;
-	--ifaceboxfontcolor: #eceff1;   /* was #404040 -> invisible on black */
-	--badgeborder: 1px solid #3a3f45;
-	--alertbackground: #2a2020;
-	--alertcolor: #f0e6e6;
-	--scrollbarcolor: #3a3f45;
+	--bg: #2e313d;
+	--bgwhite: #242633;
+	--mainbg: #2e313d;
+	--mainleftbgColor: #242633;
+	--sectionbgColor: #242633;
+	--sectionbgColor2: #2e313d;
+	--sectionnodeBorder: #343742 1px solid;
+	--cbilineColor: #343742 1px solid;
+	--tabmenuBottom: #434552 1px solid;
+	--tabbgColor: #242633;
+	--tabmenubgColor: #2e313d;
+	--borderColor: #434552;
+	--activeColor: #3d8eff;
+	--activeBottom: #3d8eff 2px solid;
+	--inputbgColor: #242633;
+	--inputtextColor: #c0c2cf;
+	--inputBorder: 1px solid #434552;
+	--textColor: #c0c2cf;
+	--bttextColor: #242633;
+	--logo_color: #86bdff;
+	--badgebgColor: #2e313d;
+	--ifaceboxFontColor: #c0c2cf;   /* the stock sheet leaves it #404040: dark grey on dark */
+	--ifaceboxBorderColor: #434552;
+	--badgeBorder: 1px solid #434552;
+	--progressbarColor: #434552;
+	--progressbar: #3d8eff;
+	--alertBackground: #2e313d;
+	--alertColor: #c0c2cf;
+	--scrollbarColor: #5b5e6a;
+	--liSelectedColor: #434552;
 }
-/* lowercase aliases for the minified device stylesheet */
+/* The stock sheet names its variables in camelCase (the block above). A
+   csstidy-minified copy of it, as shipped up to r13, lowercased them; these
+   aliases cover that case. */
 html[data-theme="dark"] [data-theme="dark"],
 html[data-theme="dark"] body[data-theme="dark"] {
-	--bgwhite: #1b1d20;
-	--mainleftbgcolor: #16181b;
-	--sectionbgcolor: #1b1d20;
-	--sectionbgcolor2: #22252a;
-	--inputbgcolor: #26292e;
-	--inputtextcolor: #eceff1;
-	--textcolor: #eceff1;
-	--bttextcolor: #eceff1;
-	--logo_color: #eceff1;
-	--badgebgcolor: #33383e;
-	--ifaceboxfontcolor: #eceff1;
-	--alertbackground: #2a2020;
-	--alertcolor: #f0e6e6;
+	--bgwhite: #242633;
+	--mainleftbgcolor: #242633;
+	--sectionbgcolor: #242633;
+	--sectionbgcolor2: #2e313d;
+	--inputbgcolor: #242633;
+	--inputtextcolor: #c0c2cf;
+	--inputborder: 1px solid #434552;
+	--textcolor: #c0c2cf;
+	--bttextcolor: #242633;
+	--logo_color: #86bdff;
+	--badgebgcolor: #2e313d;
+	--ifaceboxfontcolor: #c0c2cf;
+	--badgeborder: 1px solid #434552;
+	--alertbackground: #2e313d;
+	--alertcolor: #c0c2cf;
 }
 /* soften any hardcoded pure-black containers left in the base CSS */
 html[data-theme="dark"] [style*="background:#000"],
 html[data-theme="dark"] [style*="background-color:#000"],
 html[data-theme="dark"] [style*="background: #000"],
 html[data-theme="dark"] body,
-html[data-theme="dark"] html { background-color: #101113 !important; }
+html[data-theme="dark"] html { background-color: #2e313d !important; }
 
 /* Readable text on the near-black containers the base theme paints in dark
    mode: design-ui.css sets every foreground from --dp-text / --dp-text-dim,
@@ -276,11 +338,11 @@ body[data-theme="dark"] #app { background: transparent; }
 .theme-selector [role="radiogroup"] {
 	min-width: 220px;
 	padding: 10px 8px 8px;
-	background: var(--dp-surface, #1b1d20);
-	border: 1px solid var(--dp-border, rgba(255,255,255,.08));
-	border-radius: 10px;
+	background: var(--dp-surface, #242633);
+	border: 1px solid var(--dp-border, #e4e7ed);
+	border-radius: var(--dp-radius);
 	box-shadow: var(--dp-shadow, 0 8px 28px rgba(0,0,0,.45));
-	color: var(--dp-text, #eceff1);
+	color: var(--dp-text, #c0c2cf);
 }
 .theme-selector .theme-menu strong {
 	display: block;
@@ -298,7 +360,7 @@ body[data-theme="dark"] #app { background: transparent; }
 	margin: 0;
 	padding: 8px 10px;
 	border: 0;
-	border-radius: 8px;
+	border-radius: var(--dp-radius-sm);
 	background: transparent;
 	color: inherit;
 	text-align: left;
@@ -327,7 +389,7 @@ body[data-theme="dark"] #app { background: transparent; }
 }
 .theme-selector .theme-menu button.selected,
 .theme-selector .theme-menu button[aria-checked="true"] {
-	background: rgba(94, 166, 155, .16);
+	background: rgba(0, 94, 235, .1);
 }
 .theme-selector .theme-menu p {
 	margin: 8px 10px 4px;
@@ -378,9 +440,9 @@ html[data-theme="dark"] .graph-bg { background: var(--dp-surface) !important; }
 /* openclash links / stats */
 html[data-theme="dark"] .mihomo-link,
 html[data-theme="dark"] .oc a,
-html[data-theme="dark"] a[href*="skk.moe"] { color: #8fd3c8 !important; }
+html[data-theme="dark"] a[href*="skk.moe"] { color: #86bdff !important; }
 html[data-theme="light"] .mihomo-link,
-html[data-theme="light"] a[href*="skk.moe"] { color: #2f6f64 !important; }
+html[data-theme="light"] a[href*="skk.moe"] { color: #005eeb !important; }
 html[data-theme="light"] .stat-num { color: #047857 !important; }
 html[data-theme="dark"] .stat-num { color: #34d399 !important; }
 /* openclash dashboard button — override plugin CSS with max specificity */
@@ -388,14 +450,18 @@ html[data-theme="light"] button.dashboard-btn,
 html[data-theme="dark"] button.dashboard-btn,
 button.dashboard-btn {
 	background-image: none !important;
-	background-color: #1d4ed8 !important;
+	background-color: #005eeb !important;
 	color: #ffffff !important;
 }
+/* openclash's own tabs: the stock sheet forces their text to black */
+html[data-theme="dark"] .node-services-openclash #tab-header ul li.selected,
+html[data-theme="dark"] .node-services-openclash #tab-header ul li { color: var(--dp-text) !important; }
+html[data-theme="dark"] .cbi-section-table-row.fast { background-color: rgba(0, 94, 235, .16) !important; }
 /* passwall / openclash JS links (javascript:void(0)) — force legible link ink */
 html[data-theme="light"] a[href^="javascript:"],
-html[data-theme="light"] a[onclick] { color: #2f6f64 !important; }
+html[data-theme="light"] a[onclick] { color: #005eeb !important; }
 html[data-theme="dark"] a[href^="javascript:"],
-html[data-theme="dark"] a[onclick] { color: #8fd3c8 !important; }
+html[data-theme="dark"] a[onclick] { color: #86bdff !important; }
 /* passwall / ssr red warnings: inline style AND the legacy color="red" attribute.
    Pure #f00 is ~4:1 — too dim; use a legible red in each mode. */
 html[data-theme="dark"] [style*="color:red"],
@@ -409,12 +475,12 @@ html[data-theme="light"] [style*="color: red"],
 html[data-theme="light"] [style*="color:#f00"],
 html[data-theme="light"] [style*="color: #f00"],
 html[data-theme="light"] [color="red"],
-html[data-theme="light"] font[color] { color: #c1121f !important; }
+html[data-theme="light"] font[color] { color: #b94a4a !important; }
 /* code / h4 grey-blue text that plugins hardcode */
 html[data-theme="light"] code,
 html[data-theme="light"] h4,
 html[data-theme="light"] .cbi-map-descr { color: var(--dp-text) !important; }
-html[data-theme="dark"] code { color: #a5d6ff !important; }
+html[data-theme="dark"] code { color: #a9c8ff !important; }
 
 /* zone badges / network iface boxes */
 /* wide plugin tables / dashboards */
