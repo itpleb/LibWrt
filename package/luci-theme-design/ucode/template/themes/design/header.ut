@@ -21,7 +21,7 @@
 		navbar_proxy = cfg.get_first('design', 'global', 'navbar_proxy') ?? 'shadowsocksr';
 	}
 
-	const uci_theme = (mode == 'normal') ? 'light' : mode;
+	const uci_theme = (mode == 'normal') ? 'auto' : mode;
 
 	/* LuCI's own version never changes between theme releases, so it cannot
 	   version the theme's files in the browser cache. The package database

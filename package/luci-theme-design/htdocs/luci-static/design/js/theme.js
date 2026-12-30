@@ -1,6 +1,8 @@
 /* ==========================================================================
    luci-theme-design · unified theme controller
    Three modes: light / dark / auto (follow system).
+   The default is AUTO: a browser that has not chosen a mode follows the
+   system's light or dark setting, as 1Panel does, without any clicking.
    - Default is LIGHT so the UI is never unexpectedly dark/unreadable.
    - Persists user choice in localStorage (and quickstart's key).
    - Syncs every attribute third-party apps look at:
@@ -33,14 +35,15 @@
 
 	/* UCI mode injected by header.
 	   - light/dark -> fixed initial preference
-	   - normal / missing -> LIGHT (never auto-follow on first load, so a
-	     dark OS preference cannot turn the whole UI black unexpectedly)
-	   The user can still pick "auto / 跟随系统" via the header menu.
+	   - auto / normal / missing -> follow the system (since r15's successor;
+	     up to r16 the default was light, because the stock dark mode was
+	     unreadable. The dark palette is sound now.)
+	   The user can still pick a fixed mode with the header button.
 	   localStorage always wins. */
 	function uciMode() {
 		var m = w.__designUciMode;
 		if (m === 'light' || m === 'dark') return m;
-		return 'light';
+		return 'auto';
 	}
 
 	function urlPref() {

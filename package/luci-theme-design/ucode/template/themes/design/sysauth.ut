@@ -32,7 +32,7 @@
 	const page_title = zh ? copy['title'] : _('Log in');
 
 	const design_mode = uci.get('design', 'global', 'mode') ?? 'normal';
-	const uci_theme = (design_mode == 'normal') ? 'light' : design_mode;
+	const uci_theme = (design_mode == 'normal') ? 'auto' : design_mode;
 
 	/* when HTTPS is reachable with an already trusted certificate, the base
 	   login page upgrades to it; keep that behaviour */

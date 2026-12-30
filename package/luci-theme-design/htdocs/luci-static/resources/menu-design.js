@@ -5,6 +5,70 @@
 return baseclass.extend({
 	__init__() {
 		ui.menu.load().then((tree) => this.render(tree));
+		this.watchTables();
+	},
+
+	/* 1Panel centres every column of its tables. A column that carries long
+	   text — a rate list, a command line, a description — would read badly
+	   centred, so the columns of every table that has a header row are
+	   measured and the long ones are marked (.dp-long) to stay left. The
+	   pass runs once the menu is ready and again whenever a view adds or
+	   replaces rows. It only sets classes, and the observer watches child
+	   lists only, so the two cannot keep re-triggering each other. */
+	alignTables() {
+		const root = document.getElementById('maincontent');
+		if (!root) return;
+
+		const skip = 'select, textarea, button, .cbi-dropdown, .cbi-dynlist, script, style';
+
+		const textOf = (node) => {
+			let out = '';
+			for (let i = 0; i < node.childNodes.length; i++) {
+				const child = node.childNodes[i];
+				if (child.nodeType === 3) out += child.nodeValue;
+				else if (child.nodeType === 1 && !child.matches(skip)) out += textOf(child);
+			}
+			return out.replace(/\s+/g, ' ').trim();
+		};
+
+		root.querySelectorAll('table, .table').forEach((table) => {
+			if (table.parentElement.closest('table, .table')) return;
+			const native = (table.tagName === 'TABLE');
+			const rows = native ? table.rows : table.querySelectorAll(':scope > .tr, :scope > .thead > .tr, :scope > .tbody > .tr');
+			if (!rows || rows.length < 2) return;
+			const cellsOf = (row) => native ? row.cells : row.querySelectorAll(':scope > .th, :scope > .td');
+			const head = Array.from(cellsOf(rows[0])).filter((cell) => cell.tagName === 'TH' || cell.classList.contains('th'));
+			if (!head.length) return;
+			const ncol = head.length;
+			const long = [];
+			for (let c = 0; c < ncol; c++) long[c] = false;
+			for (let r = 1; r < rows.length; r++) {
+				const cells = cellsOf(rows[r]);
+				for (let c = 0; c < cells.length && c < ncol; c++) {
+					if (head[c].classList.contains('cbi-section-actions')) continue;
+					if (textOf(cells[c]).length > 28) long[c] = true;
+				}
+			}
+			for (let r = 0; r < rows.length; r++) {
+				const cells = cellsOf(rows[r]);
+				for (let c = 0; c < cells.length && c < ncol; c++) cells[c].classList.toggle('dp-long', long[c]);
+			}
+			table.classList.add('dp-table');
+		});
+	},
+
+	watchTables() {
+		const root = document.getElementById('maincontent');
+		if (!root || !window.MutationObserver || root.dataset.dpTables) return;
+		root.dataset.dpTables = '1';
+		let timer = null;
+		const schedule = () => {
+			if (timer !== null) return;
+			timer = window.setTimeout(() => { timer = null; this.alignTables(); }, 120);
+		};
+		new MutationObserver(schedule).observe(root, { childList: true, subtree: true });
+		this.alignTables();
+		schedule();
 	},
 
 	render(tree) {

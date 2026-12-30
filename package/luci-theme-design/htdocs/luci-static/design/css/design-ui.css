@@ -306,14 +306,19 @@ header [data-indicator][data-style="active"]::before, #xhr_poll_status .label.su
 
 .main {
 	position: static;
+	display: flex;
+	flex-direction: column;
 	width: auto;
 	height: auto;
 	min-height: 100vh;
-	padding: 14px 20px 20px calc(var(--dp-rail) + 20px);
+	padding: 8px 20px 20px calc(var(--dp-rail) + 20px);
 	box-sizing: border-box;
 }
 .main-right {
 	float: none;
+	display: flex;
+	flex-direction: column;
+	flex: 1 0 auto;
 	width: auto;
 	height: auto;
 	border-left: 0;
@@ -331,16 +336,26 @@ body.logged-in #view {
 	text-align: left !important;
 }
 body.logged-in #maincontent { overflow: visible !important; }
+/* a column, so that the footer can be pushed to the bottom of a short page */
+body.logged-in #maincontent { display: flex !important; flex-direction: column; flex: 1 1 auto; }
 body.logged-in #view { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 body.logged-in #maincontent > .container {
 	width: 100% !important;
 	max-width: var(--dp-content-max) !important;
 	height: auto;
-	margin: 0 auto !important;
+	/* the bottom margin is the least gap there is between the page and the
+	   footer strip, which an auto top margin pushes to the bottom */
+	margin: 0 auto 12px !important;
 	padding: 0 !important;
 }
-/* 1Panel ends every page with a white strip of small grey text */
+/* 1Panel ends every page with a white strip of small grey text, always at the
+   bottom of the window. The strip reaches the edges of the content area: its
+   side margins cancel the page padding, the bottom one puts it flush with the
+   bottom. */
 #maincontent > footer.footer {
+	position: sticky;
+	bottom: 0;
+	z-index: 5;
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -350,14 +365,17 @@ body.logged-in #maincontent > .container {
 	width: 100% !important;
 	max-width: var(--dp-content-max) !important;
 	height: auto;
+	flex: none;
+	width: auto !important;
+	max-width: none !important;
 	min-height: 48px;
-	margin: 10px auto 0 !important;
+	margin: auto -20px -20px !important;
 	padding: 10px 20px;
 	background: var(--dp-surface);
 	border: 0;
 	border-top: 1px solid var(--dp-line-strong);
-	border-radius: var(--dp-control-r);
-	box-shadow: var(--dp-shadow-card);
+	border-radius: 0;
+	box-shadow: none;
 	font-size: 0;                /* hides the "|" text nodes between the links */
 	letter-spacing: 0;
 	color: var(--dp-foot-ink);
@@ -882,6 +900,21 @@ div.cbi-section > h3::before, div.cbi-section > .cbi-title > h3::before, .cbi-tb
 	background: var(--dp-accent);
 	vertical-align: -1px;
 }
+/* The title row of a status block or of a list section is the header of its
+   card, set off by a line as in 1Panel. A form section gets no such line: its
+   rows are separated by their own. Where the title has a description, the
+   line runs under the description. */
+div.cbi-section > h3:not(:has(+ .cbi-tabmenu)):not(:has(+ .cbi-section-descr)),
+div.cbi-section > .cbi-title:not(:has(+ .cbi-tabmenu)):not(:has(+ .cbi-section-descr)),
+.cbi-tblsection > h3:not(:has(+ .cbi-tabmenu)):not(:has(+ .cbi-section-descr)) {
+	padding-bottom: 12px;
+	border-bottom: 1px solid var(--dp-line);
+}
+div.cbi-section > :is(h3, .cbi-title) + .cbi-section-descr,
+.cbi-tblsection > h3 + .cbi-section-descr {
+	padding-bottom: 12px;
+	border-bottom: 1px solid var(--dp-line);
+}
 /* the status page lays its title and toggle out with an inline flex box */
 #maincontent div.cbi-section > .cbi-title > h3[style*="flex"] { display: flex !important; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; }
 .cbi-section > .cbi-section-descr, fieldset.cbi-section > legend + .cbi-section-descr, legend + .cbi-section-descr {
@@ -945,6 +978,22 @@ legend + .panel-title, .panel-title:first-child { display: none; }
 }
 .cbi-section-create > .cbi-button-add, .cbi-section-create > .cbi-button { margin: 0; }
 .cbi-tblsection > .cbi-section-create:last-child { margin-bottom: -6px; }
+.cbi-section-create .cbi-button-add::before { content: "+"; font: 500 16px/1 var(--dp-font); }
+/* On a wide screen the add button moves to the right of the card's title row,
+   where 1Panel puts the "新建" button of a list. Only for cards with a title:
+   a card that starts with text would have the button cover it. */
+@media (min-width: 993px) {
+	:is(.cbi-tblsection, fieldset.cbi-section, div.cbi-section:not([data-tab])):has(> .cbi-section-create):is(:has(> h3:first-child), :has(> legend:first-child), :has(> .cbi-title:first-child)) { position: relative; }
+	:is(.cbi-tblsection, fieldset.cbi-section, div.cbi-section:not([data-tab])):has(> .cbi-section-create):is(:has(> h3:first-child), :has(> legend:first-child), :has(> .cbi-title:first-child)) > .cbi-section-create {
+		position: absolute;
+		top: 14px;
+		right: 20px;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		white-space: nowrap;
+	}
+}
 
 /* plain text blocks a view puts between its sections */
 #view > p, #view > .cbi-map > p, .cbi-map-descr + p { margin: 0 0 12px; font-size: 13.5px; color: var(--dp-text-dim); }
@@ -1555,6 +1604,22 @@ html[data-theme="dark"] .th, html[data-theme="dark"] .tr.cbi-section-table-title
 .tr.drag-over-above > .td { box-shadow: inset 0 2px 0 var(--dp-accent); }
 .tr.drag-over-below > .td { box-shadow: inset 0 -2px 0 var(--dp-accent); }
 .th[data-sortable-row] { cursor: pointer; }
+/* 1Panel centres every column of its tables. menu-design.js measures the
+   columns of each table that has a header row (class dp-table) and marks the
+   ones that carry long text — a rate list, a command line, a description —
+   which stay left so that they still read. The helper classes .left / .right
+   / .center of individual views give way to that, as does the stock sheet,
+   which pins them. */
+#maincontent .dp-table > .tr > :is(.td, .th),
+#maincontent .dp-table > :is(thead, tbody, tfoot) > tr > :is(td, th) { text-align: center; }
+#maincontent .dp-table > .tr > :is(.td, .th):is(.left, .right, .center),
+#maincontent .dp-table > :is(thead, tbody, tfoot) > tr > :is(td, th):is(.left, .right, .center) { text-align: center !important; }
+#maincontent .dp-table .dp-long { text-align: left !important; }
+#maincontent .dp-table .td.cbi-section-actions, #maincontent .dp-table .th.cbi-section-actions { text-align: center !important; }
+#maincontent .dp-table .td.cbi-section-actions > div { justify-content: center; }
+@media (min-width: 993px) {
+	#maincontent .dp-table .td.cbi-section-actions, #maincontent .dp-table .th.cbi-section-actions { min-width: 8rem !important; }
+}
 
 /* section tables: the stock sheet fixes the width and centres the cells */
 .cbi-section-table-cell, .cbi-section-table-row, .cbi-section-table .tr .cbi-value-field { text-align: left; }
@@ -1611,7 +1676,47 @@ table.cbi-section-table { margin: 4px 0 0; }
 	color: var(--dp-danger-deep) !important;
 }
 #maincontent .td .cbi-button-negative.spinning, #maincontent .td .cbi-button-remove.spinning { color: transparent !important; }
-.td button.cbi-button-remove, .cbi-section-actions button.cbi-button-remove { width: 28px; padding: 0; }
+/* in the action cell of a row the remove button is the word “删除” in red,
+   as in a 1Panel list; elsewhere it stays an icon (the × of a list entry). The
+   cell is in the selector so that this outranks the icon rule, whose
+   dark-mode twin ties on specificity and comes later in this file. The cell
+   itself carries .td and .cbi-section-actions on one element. */
+#maincontent :is(.td, .th, td).cbi-section-actions button.cbi-button-remove.cbi-button {
+	width: auto;
+	min-width: 0;
+	padding: 0 6px;
+	margin: 0;
+	border-color: transparent !important;
+	background-color: transparent !important;
+	color: var(--dp-danger) !important;
+	font-size: 13px !important;
+}
+#maincontent :is(.td, .th, td).cbi-section-actions button.cbi-button-remove.cbi-button::before { content: none !important; display: none; }
+#maincontent :is(.td, .th, td).cbi-section-actions button.cbi-button-remove.cbi-button:hover { border-color: transparent !important; background-color: transparent !important; color: var(--dp-danger-deep) !important; }
+#maincontent :is(.td, .th, td).cbi-section-actions button.cbi-button-remove.cbi-button.spinning { color: transparent !important; }
+/* the actions of a row are separated by short lines; the handle that drags a
+   row is a quiet icon */
+#maincontent .cbi-section-actions :is(.cbi-button, .btn):has(~ :is(.cbi-button, .btn))::after {
+	content: "";
+	flex: none;
+	align-self: center;
+	width: 1px;
+	height: 12px;
+	margin: 0 0 0 12px;
+	background: var(--dp-control-line);
+}
+#maincontent .cbi-section-actions button[draggable] {
+	width: auto;
+	min-width: 0;
+	height: 28px;
+	min-height: 28px;
+	margin: 0 2px 0 0;
+	padding: 0 2px;
+	border-color: transparent !important;
+	background-color: transparent !important;
+	color: var(--dp-text-dim);
+	cursor: move;
+}
 .td .cbi-dynlist { max-width: none; }
 .td .cbi-dynlist > .item { padding: 2px 6px 2px 11px; }
 .td .cbi-dynlist > .item > .cbi-button-remove { height: 20px; min-height: 20px; }
@@ -2133,8 +2238,9 @@ html[data-theme="dark"] .ifacebadge img { filter: var(--dp-icon-filter); }
 		-webkit-mask: var(--nav-ico-logout);
 		mask: var(--nav-ico-logout);
 	}
-	.main { padding: calc(var(--dp-top-h) + 14px) 14px 90px; }
-	#maincontent > footer.footer { margin-left: 0 !important; margin-right: 0 !important; padding: 10px 14px; }
+	.main { padding: calc(var(--dp-top-h) + 8px) 14px 90px; }
+	/* above the icon bar at the bottom of the screen */
+	#maincontent > footer.footer { bottom: var(--vssrBottom, 0px); margin: auto -14px calc(var(--vssrBottom, 0px) - 90px) !important; padding: 10px 14px; }
 	.cbi-tblsection, fieldset.cbi-section, div.cbi-section:not([data-tab]) { display: block; padding: 14px 14px 16px; }
 	div.cbi-section[data-tab]:not(.cbi-tblsection):not(:has(.cbi-section, .cbi-tblsection)) { display: block; padding: 14px 14px 16px; }
 	.cbi-section-node > .cbi-value:has(> table) { display: block; padding: 14px 14px 16px; }
