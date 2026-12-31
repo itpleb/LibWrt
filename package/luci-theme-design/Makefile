@@ -8,7 +8,7 @@ include $(TOPDIR)/rules.mk
 LUCI_TITLE:=Design Theme
 LUCI_DEPENDS:=+luci-compat
 PKG_VERSION:=5.8.0.20240106
-PKG_RELEASE:=17
+PKG_RELEASE:=18
 
 # csstidy truncates values like calc(var(--x) + 26px) after the nested
 # parenthesis, which silently drops the padding that keeps the page clear of

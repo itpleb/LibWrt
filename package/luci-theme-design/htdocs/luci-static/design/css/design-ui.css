@@ -1599,22 +1599,23 @@ html[data-theme="dark"] .th, html[data-theme="dark"] .tr.cbi-section-table-title
 .td:last-child, .th:last-child { border-bottom: 0; }
 .tr:last-child > .td, .tr:last-child > .th { border-bottom: 0; }
 .tr:not(.table-titles):not(.cbi-section-table-titles):not(.placeholder):hover > .td { background: var(--dp-hover); }
+.tr.placeholder, .tr.placeholder > .td { display: block; width: 100%; border-bottom: 0; }
 .tr.placeholder > .td { padding: 26px 12px; text-align: center; color: var(--dp-text-dim); }
 .tr.placeholder > .td em { color: inherit; }
 .tr.drag-over-above > .td { box-shadow: inset 0 2px 0 var(--dp-accent); }
 .tr.drag-over-below > .td { box-shadow: inset 0 -2px 0 var(--dp-accent); }
 .th[data-sortable-row] { cursor: pointer; }
 /* 1Panel centres every column of its tables. menu-design.js measures the
-   columns of each table that has a header row (class dp-table) and marks the
-   ones that carry long text — a rate list, a command line, a description —
-   which stay left so that they still read. The helper classes .left / .right
-   / .center of individual views give way to that, as does the stock sheet,
-   which pins them. */
+   columns of each table that has a header row: a table made of short cells
+   (class dp-table) is centred as a whole; a table with a column that carries
+   long text — a rate list, a command line, a description — is left as a
+   whole, so that it still reads and no row mixes the two. The helper classes
+   .left / .right / .center of individual views give way to that in a centred
+   table, as does the stock sheet, which pins them. */
 #maincontent .dp-table > .tr > :is(.td, .th),
 #maincontent .dp-table > :is(thead, tbody, tfoot) > tr > :is(td, th) { text-align: center; }
 #maincontent .dp-table > .tr > :is(.td, .th):is(.left, .right, .center),
 #maincontent .dp-table > :is(thead, tbody, tfoot) > tr > :is(td, th):is(.left, .right, .center) { text-align: center !important; }
-#maincontent .dp-table .dp-long { text-align: left !important; }
 #maincontent .dp-table .td.cbi-section-actions, #maincontent .dp-table .th.cbi-section-actions { text-align: center !important; }
 #maincontent .dp-table .td.cbi-section-actions > div { justify-content: center; }
 @media (min-width: 993px) {
@@ -1827,22 +1828,31 @@ html[data-theme="dark"] #maincontent .label.success, html[data-theme="dark"] .mo
 
 .ifacebadge, #maincontent .badge, .modal .badge {
 	display: inline-flex;
-	align-items: center;
-	gap: 5px;
+	align-items: flex-start;
+	gap: 6px;
 	max-width: 100%;
-	height: 24px;
-	padding: 0 9px;
-	margin: 0;
+	height: auto;
+	min-height: 24px;
+	padding: 3px 9px;
+	margin: 0 4px 4px 0;
 	border: 1px solid var(--dp-info-line);
 	border-radius: var(--dp-control-r);
 	color: var(--dp-info);
 	background: var(--dp-info-bg);
-	font: 400 12px/1 var(--dp-font);
+	font: 400 12px/1.5 var(--dp-font);
 	text-align: left;
-	white-space: nowrap;
-	vertical-align: middle;
+	white-space: normal;
+	vertical-align: top;
 }
-.ifacebadge > img, .ifacebadge img { flex: none; float: none; width: 16px; height: 16px; margin: 0; padding: 0 !important; background: none; }
+/* A badge is not always a one-line chip: the status page describes a wireless
+   network with five or six lines (SSID, mode, BSSID …). The height follows the
+   content; a fixed one let those lines spill over their neighbours. */
+.ifacebadge > img, .ifacebadge img { flex: none; float: none; width: 16px; height: 16px; margin: 2px 0 0; padding: 0 !important; background: none; }
+.ifacebadge em { display: block; margin-top: 1px; padding: 0; font-style: normal; }
+/* the networks of a radio are listed one under the other */
+.ifacebox-body > div > .ifacebadge { display: flex; margin: 8px 0 0; }
+.ifacebox-body > div > .ifacebadge:first-child { margin-top: 6px; }
+.ifacebox-body > div > .ifacebadge > .cbi-button { margin: 6px 0 0; }
 .ifacebadge-active, .ifacebadge.up, .ifacebadge[data-style="active"] { border-color: #e1f3d8; color: var(--dp-ok); background: var(--dp-ok-bg); }
 html[data-theme="dark"] .ifacebadge-active, html[data-theme="dark"] .ifacebadge.up, html[data-theme="dark"] .ifacebadge[data-style="active"] { border-color: transparent; }
 .ifacebadge-down, .ifacebadge.down { border-color: var(--dp-info-line); color: var(--dp-info); background: var(--dp-info-bg); }
@@ -1861,6 +1871,7 @@ html[data-theme="dark"] .ifacebadge-active, html[data-theme="dark"] .ifacebadge.
 }
 .cbi-tooltip.ifacebadge > img { margin-bottom: 4px; }
 .ifacebadge .nowrap, .ifacebadge .left { font-weight: 400; }
+.ifacebadge .left { min-width: 0; }
 .ifacebadge strong { padding: 0; color: var(--dp-text-dim); font-weight: 500; }
 .ifacebadge .left { text-align: left; }
 /* key/value tables of the status page: names are secondary, values stand out */
@@ -2266,6 +2277,9 @@ html[data-theme="dark"] .ifacebadge img { filter: var(--dp-icon-filter); }
 	.td.cbi-section-actions { width: auto !important; white-space: normal; }
 	.td.cbi-section-actions > div { flex-wrap: wrap; }
 	.network-status-table .ifacebox { flex-basis: calc(50% - 5px); }
+	/* a narrow screen cannot hold the long lines of an interface box: they wrap
+	   instead of being cut off at the edge of the box */
+	.ifacebox-body, .ifacebox-body .nowrap { white-space: normal; overflow-wrap: anywhere; }
 	/* the theme switch moves into the top bar and names the mode */
 	.design-theme-toggle {
 		top: calc((var(--dp-top-h) - var(--dp-toggle-h)) / 2);
@@ -2288,6 +2302,7 @@ html[data-theme="dark"] .ifacebadge img { filter: var(--dp-icon-filter); }
 
 @media (max-width: 700px) {
 	:root { --dp-toggle-w: 46px; }
+	.network-status-table .ifacebox { flex-basis: 100%; }
 	.design-theme-toggle { width: 32px; padding: 0; justify-content: center; }
 	.design-theme-toggle .dt-label { display: none; }
 }

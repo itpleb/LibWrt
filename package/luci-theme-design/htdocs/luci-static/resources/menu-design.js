@@ -8,13 +8,14 @@ return baseclass.extend({
 		this.watchTables();
 	},
 
-	/* 1Panel centres every column of its tables. A column that carries long
-	   text — a rate list, a command line, a description — would read badly
-	   centred, so the columns of every table that has a header row are
-	   measured and the long ones are marked (.dp-long) to stay left. The
-	   pass runs once the menu is ready and again whenever a view adds or
-	   replaces rows. It only sets classes, and the observer watches child
-	   lists only, so the two cannot keep re-triggering each other. */
+	/* 1Panel centres every column of its tables. Long text — a rate list, a
+	   command line, a description — would read badly centred, so the columns of
+	   every table that has a header row are measured: a table made of short
+	   cells (longest 28 characters) is centred as a whole (class dp-table), any
+	   table with a long column stays left as a whole, so that no row mixes the
+	   two. The pass runs once the menu is ready and again whenever a view adds
+	   or replaces rows. It only sets a class on the table, and the observer
+	   watches child lists only, so the two cannot keep re-triggering each other. */
 	alignTables() {
 		const root = document.getElementById('maincontent');
 		if (!root) return;
@@ -40,20 +41,15 @@ return baseclass.extend({
 			const head = Array.from(cellsOf(rows[0])).filter((cell) => cell.tagName === 'TH' || cell.classList.contains('th'));
 			if (!head.length) return;
 			const ncol = head.length;
-			const long = [];
-			for (let c = 0; c < ncol; c++) long[c] = false;
-			for (let r = 1; r < rows.length; r++) {
+			let long = false;
+			for (let r = 1; r < rows.length && !long; r++) {
 				const cells = cellsOf(rows[r]);
 				for (let c = 0; c < cells.length && c < ncol; c++) {
 					if (head[c].classList.contains('cbi-section-actions')) continue;
-					if (textOf(cells[c]).length > 28) long[c] = true;
+					if (textOf(cells[c]).length > 28) { long = true; break; }
 				}
 			}
-			for (let r = 0; r < rows.length; r++) {
-				const cells = cellsOf(rows[r]);
-				for (let c = 0; c < cells.length && c < ncol; c++) cells[c].classList.toggle('dp-long', long[c]);
-			}
-			table.classList.add('dp-table');
+			table.classList.toggle('dp-table', !long);
 		});
 	},
 
