@@ -41,7 +41,7 @@
 	--dp-control-r: 4px;
 	--dp-card-pad-x: 20px;
 	--dp-label-w: 180px;
-	--dp-toggle-w: 100px;        /* room the theme switch takes in the top bar */
+	--dp-toggle-w: 124px;        /* room the theme switch takes in the top bar */
 	--dp-toggle-h: 32px;
 	--dp-field-max: 30rem;
 	--dp-line: #ebeef5;          /* hairlines inside a card */
@@ -2123,10 +2123,11 @@ html[data-theme="dark"] .ifacebadge img { filter: var(--dp-icon-filter); }
 .darkMask { z-index: 954; background: rgba(0, 0, 0, .3); }
 
 /* --------------------------------------------------------------------------
-   13. Theme switch button
+   13. Theme switch
    On a desktop it is the small round button on the sidebar's right edge where
    1Panel puts its "fold the menu" button; on narrow screens it sits in the
-   top bar. (quickstart's own selector replaces it there.)
+   top bar and names the mode. (quickstart's own selector replaces it there.)
+   The button opens the menu that lists 白天 / 夜间 / 跟随系统.
    -------------------------------------------------------------------------- */
 .design-theme-toggle {
 	top: calc((var(--dp-rail-logo-h) - 24px) / 2);
@@ -2145,7 +2146,66 @@ html[data-theme="dark"] .ifacebadge img { filter: var(--dp-icon-filter); }
 .design-theme-toggle .dt-ico svg { background: transparent; }
 .design-theme-toggle .dt-ico svg { stroke-width: 2; }
 .design-theme-toggle .dt-label { display: none; }
+.design-theme-toggle .dt-caret { display: none; }
 .design-theme-toggle:hover { background: var(--dp-active-bg); }
+/* while its menu is open the button keeps the look it has under the pointer */
+#designThemeToggle[aria-expanded="true"] { background: var(--dp-active-bg); color: var(--dp-link); }
+
+/* The menu, built by theme.js: three rows of 32px, the one in use in the
+   link colour and ticked, as an Element Plus dropdown (5px above and below,
+   22px lines). theme.js sets --dtm-top, --dtm-left and --dtm-right from the
+   button: the button straddles the sidebar's edge, and 20px on from it is
+   where the cards begin. */
+.design-theme-menu {
+	position: fixed;
+	top: var(--dtm-top, 0px);
+	right: auto;
+	bottom: auto;
+	left: calc(var(--dtm-left, 0px) + 20px);
+	z-index: 9998;
+	display: none;
+	min-width: 148px;
+	padding: 5px 0;
+	background: var(--dp-surface);
+	border: 1px solid var(--dp-line-strong);
+	border-radius: var(--dp-control-r);
+	box-shadow: var(--dp-shadow-float);
+	color: var(--dp-text);
+	font: 400 14px/22px var(--dp-font);
+}
+.design-theme-menu.dtm-open { display: block; }
+#designThemeMenu .dtm-item {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	height: 32px;
+	margin: 0;
+	padding: 0 12px 0 14px;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	white-space: nowrap;
+	cursor: pointer;
+	-webkit-appearance: none;
+	appearance: none;
+}
+#designThemeMenu .dtm-item:hover,
+#designThemeMenu .dtm-item:focus-visible { background: var(--dp-active-bg); color: var(--dp-link); outline: none; }
+#designThemeMenu svg { background: transparent; }
+#designThemeMenu .dt-ico { display: inline-flex; flex: none; width: 16px; height: 16px; color: var(--dp-text-dim); }
+#designThemeMenu .dt-ico svg { width: 16px; height: 16px; }
+#designThemeMenu .dtm-label { flex: 1 1 auto; }
+#designThemeMenu .dtm-check { display: inline-flex; flex: none; width: 16px; height: 16px; color: transparent; }
+#designThemeMenu .dtm-check svg { width: 14px; height: 14px; }
+#designThemeMenu .dtm-item:hover .dt-ico,
+#designThemeMenu .dtm-item:focus-visible .dt-ico { color: var(--dp-link); }
+#designThemeMenu .dtm-item[aria-checked="true"] { color: var(--dp-link); font-weight: 500; }
+#designThemeMenu .dtm-item[aria-checked="true"] .dt-ico,
+#designThemeMenu .dtm-item[aria-checked="true"] .dtm-check { color: var(--dp-link); }
 
 /* --------------------------------------------------------------------------
    14. Narrow screens: the sidebar becomes a drawer (script.js animates its
@@ -2295,7 +2355,11 @@ html[data-theme="dark"] .ifacebadge img { filter: var(--dp-icon-filter); }
 	}
 	.design-theme-toggle .dt-ico, .design-theme-toggle .dt-ico svg { width: 16px; height: 16px; }
 	.design-theme-toggle .dt-label { display: inline; }
+	/* the caret says that the button opens a list */
+	.design-theme-toggle .dt-caret { display: inline-flex; margin-left: -2px; }
 	.design-theme-toggle:hover { background: var(--dp-active-bg); }
+	/* under the top bar's button, right edges in line */
+	.design-theme-menu { left: auto; right: var(--dtm-right, 0px); }
 	.navbar { background: var(--dp-surface); border-top: 1px solid var(--dp-line-strong); }
 	html[data-theme="dark"] .navbar { background: #242633; }
 }
@@ -2304,7 +2368,7 @@ html[data-theme="dark"] .ifacebadge img { filter: var(--dp-icon-filter); }
 	:root { --dp-toggle-w: 46px; }
 	.network-status-table .ifacebox { flex-basis: 100%; }
 	.design-theme-toggle { width: 32px; padding: 0; justify-content: center; }
-	.design-theme-toggle .dt-label { display: none; }
+	.design-theme-toggle .dt-label, .design-theme-toggle .dt-caret { display: none; }
 }
 
 @media (max-width: 600px) {
@@ -2314,7 +2378,7 @@ html[data-theme="dark"] .ifacebadge img { filter: var(--dp-icon-filter); }
 }
 
 @media print {
-	header, .main-left, .navbar, .darkMask, .design-theme-toggle, #maincontent > footer.footer { display: none !important; }
+	header, .main-left, .navbar, .darkMask, .design-theme-toggle, .design-theme-menu, #maincontent > footer.footer { display: none !important; }
 	.main { padding: 0; }
 	.cbi-tblsection, fieldset.cbi-section, div.cbi-section:not([data-tab]), #maincontent table { border-color: #bbb !important; box-shadow: none !important; }
 }

@@ -27,8 +27,8 @@
 	const lang = dispatcher.lang ?? '';
 	const zh = (index(lang, 'zh') === 0);
 	const copy = zh
-		? { 'title': '登录', 'user': '用户名', 'pass': '密码', 'mode': '切换浅色 / 深色 / 跟随系统', 'light': '浅色', 'dark': '深色', 'auto': '跟随系统' }
-		: { 'title': 'Sign in', 'user': 'Username', 'pass': 'Password', 'mode': 'Switch light / dark / follow system', 'light': 'Light', 'dark': 'Dark', 'auto': 'Auto' };
+		? { 'title': '登录', 'user': '用户名', 'pass': '密码', 'mode': '主题', 'light': '白天', 'dark': '夜间', 'auto': '跟随系统' }
+		: { 'title': 'Sign in', 'user': 'Username', 'pass': 'Password', 'mode': 'Theme', 'light': 'Light', 'dark': 'Dark', 'auto': 'Auto' };
 	const page_title = zh ? copy['title'] : _('Log in');
 
 	const design_mode = uci.get('design', 'global', 'mode') ?? 'normal';
@@ -72,6 +72,7 @@ body.dl-body{
 	--dl-placeholder:#a8abb2;
 	--dl-btn:#005eeb;
 	--dl-btn-hover:#196eed;
+	--dl-link:#005eeb;
 	--dl-on-btn:#ffffff;
 	--dl-ring:rgba(0,94,235,.3);
 	--dl-bad-bg:#fef0f0;
@@ -80,6 +81,7 @@ body.dl-body{
 	--dl-warn-bg:#fdf6ec;
 	--dl-warn-line:#f3d19e;
 	--dl-warn:#9a6510;
+	--dl-menu-hover:rgba(0,94,235,.1);
 	margin:0;
 	min-height:100vh;
 	padding:24px;
@@ -108,6 +110,7 @@ html[data-theme="dark"] body.dl-body{
 	--dl-placeholder:#6d717d;
 	--dl-btn:#3d8eff;
 	--dl-btn-hover:#5b9fff;
+	--dl-link:#86bdff;
 	--dl-on-btn:#0b0d12;
 	--dl-ring:rgba(61,142,255,.4);
 	--dl-bad-bg:rgba(226,50,79,.16);
@@ -116,6 +119,7 @@ html[data-theme="dark"] body.dl-body{
 	--dl-warn-bg:rgba(237,172,44,.14);
 	--dl-warn-line:rgba(237,172,44,.42);
 	--dl-warn:#edac2c;
+	--dl-menu-hover:rgba(61,142,255,.18);
 }
 body.dl-body .design-theme-toggle{display:none}
 .dl-box,.dl-box *{box-sizing:border-box;}
@@ -154,6 +158,7 @@ html[data-theme="dark"] .dl-art img{filter:brightness(.94);}
 	transition:color .15s ease;
 }
 .dl-mode:hover{color:var(--dl-btn);}
+.dl-mode[aria-expanded="true"]{color:var(--dl-btn);}
 .dl-mode-ico{display:inline-flex;width:16px;height:16px;}
 .dl-mode-ico svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
 .dl-mode-caret{width:10px;height:7px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.8;}
@@ -228,6 +233,59 @@ html[data-theme="dark"] .dl-art img{filter:brightness(.94);}
 body.dl-body :focus-visible{outline:none;}
 .dl-mode:focus-visible,.dl-submit:focus-visible{box-shadow:0 0 0 2px var(--dl-ring);}
 
+/* ---- the menu the theme button opens (built by theme.js): 白天 / 夜间 / 跟随系统,
+   three rows of 32px, the mode in use in the link colour and ticked; it hangs
+   under the button, right edges in line. The same rules are in design-ui.css
+   for the signed-in pages. ---- */
+.design-theme-menu{
+	position:fixed;
+	top:var(--dtm-top,0px);
+	right:var(--dtm-right,0px);
+	bottom:auto;
+	left:auto;
+	z-index:9998;
+	display:none;
+	min-width:148px;
+	padding:5px 0;
+	background:var(--dl-box);
+	border:1px solid var(--dl-line);
+	border-radius:4px;
+	box-shadow:var(--dl-shadow);
+	color:var(--dl-ink);
+	font-size:14px;
+	line-height:22px;
+}
+.design-theme-menu.dtm-open{display:block;}
+#designThemeMenu .dtm-item{
+	display:flex;
+	align-items:center;
+	gap:10px;
+	width:100%;
+	height:32px;
+	margin:0;
+	padding:0 12px 0 14px;
+	border:0;
+	border-radius:0;
+	background:transparent;
+	color:inherit;
+	font:inherit;
+	font-weight:400;
+	text-align:left;
+	white-space:nowrap;
+	cursor:pointer;
+	-webkit-appearance:none;
+	appearance:none;
+}
+#designThemeMenu .dtm-item:hover,#designThemeMenu .dtm-item:focus-visible{background:var(--dl-menu-hover);color:var(--dl-link);outline:none;}
+#designThemeMenu .dt-ico{display:inline-flex;flex:none;width:16px;height:16px;color:var(--dl-dim);}
+#designThemeMenu .dt-ico svg{width:16px;height:16px;}
+#designThemeMenu .dtm-label{flex:1 1 auto;}
+#designThemeMenu .dtm-check{display:inline-flex;flex:none;width:16px;height:16px;color:transparent;}
+#designThemeMenu .dtm-check svg{width:14px;height:14px;}
+#designThemeMenu .dtm-item:hover .dt-ico,#designThemeMenu .dtm-item:focus-visible .dt-ico{color:var(--dl-link);}
+#designThemeMenu .dtm-item[aria-checked="true"]{color:var(--dl-link);font-weight:500;}
+#designThemeMenu .dtm-item[aria-checked="true"] .dt-ico,#designThemeMenu .dtm-item[aria-checked="true"] .dtm-check{color:var(--dl-link);}
+
 /* ---- phones: the form alone, the card keeps its height ---- */
 @media (max-width:700px){
 	body.dl-body{padding:16px;}
@@ -261,7 +319,7 @@ body.dl-body :focus-visible{outline:none;}
 	<section class="dl-col">
 		<div class="dl-head">
 			<h2 class="dl-title">{{ page_title }}</h2>
-			<button type="button" class="dl-mode" id="dlMode" title="{{ entityencode(copy.mode, true) }}" aria-label="{{ entityencode(copy.mode, true) }}"><span class="dl-mode-ico" aria-hidden="true"></span><span class="dl-mode-txt"></span><svg class="dl-mode-caret" viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.8 6 6.2l4.5-4.4"/></svg></button>
+			<button type="button" class="dl-mode" id="dlMode" title="{{ entityencode(copy.mode, true) }}" aria-label="{{ entityencode(copy.mode, true) }}" aria-haspopup="menu" aria-expanded="false"><span class="dl-mode-ico" aria-hidden="true"></span><span class="dl-mode-txt"></span><svg class="dl-mode-caret" viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.8 6 6.2l4.5-4.4"/></svg></button>
 		</div>
 
 		<form class="dl-form" method="post" action="{{ entityencode(http.getenv('REQUEST_URI'), true) }}">
@@ -305,10 +363,12 @@ body.dl-body :focus-visible{outline:none;}
 	var pass = document.getElementsByName('luci_password')[0];
 	if (pass) { pass.focus(); }
 
-	/* ---- theme button: one shared light / dark / follow-system preference ---- */
+	/* ---- theme button: one shared light / dark / follow-system preference.
+	   Clicking opens the menu that lists the three choices. ---- */
 	var mode = document.getElementById('dlMode');
-	var ORDER = ['light', 'dark', 'auto'];
 	var NAMES = { light: "{{ copy.light }}", dark: "{{ copy.dark }}", auto: "{{ copy.auto }}" };
+	var MODE = "{{ copy.mode }}";
+	var SEP = "{{ (zh ? '：' : ': ') }}";
 	var ICONS = {
 		light: 'M12 4V2m0 20v-2m8-8h2M2 12h2m13.66-5.66 1.41-1.41M4.93 19.07l1.41-1.41m0-11.32L4.93 4.93m14.14 14.14-1.41-1.41M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
 		dark: 'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z',
@@ -322,15 +382,16 @@ body.dl-body :focus-visible{outline:none;}
 		var txt = mode.querySelector('.dl-mode-txt');
 		if (ico) ico.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (ICONS[pref] || ICONS.auto) + '"/></svg>';
 		if (txt) txt.textContent = NAMES[pref] || pref;
+		var desc = MODE + SEP + (NAMES[pref] || pref);
 		mode.setAttribute('data-pref', pref);
+		mode.setAttribute('title', desc);
+		mode.setAttribute('aria-label', desc);
 	}
 
 	if (mode) {
 		mode.addEventListener('click', function () {
-			if (!window.__designTheme) { return; }
-			var i = ORDER.indexOf(window.__designTheme.get());
-			window.__designTheme.set(ORDER[(i + 1) % ORDER.length]);
-			syncMode();
+			if (!window.__designTheme || !window.__designTheme.menu) { return; }
+			window.__designTheme.menu(mode, { names: NAMES, label: MODE });
 		});
 	}
 	syncMode();
